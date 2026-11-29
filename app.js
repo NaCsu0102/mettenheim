@@ -107,7 +107,7 @@ const BOOK = [
     ['launcher', 'Лаунчер и моды', [['launcher', 'Лаунчер'], ['modlist', 'Модлист']]],
     ['faq', 'Частые вопросы', [['faq', 'Частые вопросы'], ['glossary', 'Словарь терминов']]]]],
   ['Меттенхейм', [['city', 'История города и Люмерит', [['city', 'Город'], ['history', 'История города'], ['lumerite', 'Люмерит']]],
-    ['houses', 'Дома и фракции', [['houses', 'Дома Талбот и Дорн'], ['factions', 'Фракции, счёт и ступени']]],
+    ['houses', 'Дома и фракции', [['houses', 'Дома Меттенхейма'], ['factions', 'Фракции, счёт и ступени']]],
     ['laws', 'Городская власть и законы']]],
   ['Мировой кодекс', [['limn', 'Мифология Лимна', [['limn', 'Лимн и его боги'], ['world', 'История мира'], ['chronicle', 'Хроники'], ['faith', 'Вера'], ['map', 'Карта мира']]],
     ['noctorn', 'Нокторн', [['noctorn', 'Нокторн'], ['cursed', 'Проклятые'], ['deck', 'Безделицы']]],
@@ -614,14 +614,44 @@ ${M.eras.map(e => `<article class="panel" style="margin-bottom:6px"><div class="
 }
 function pageHouses() {
   const H = M.houses;
-  return head({ eyebrow: 'Жёлтые и Красные', title: 'Дома Талбот и Дорн', lead: 'Два предприятия. Два взгляда на то, кому должен служить прогресс.', bg: 'assets/house-talbot-banner.webp', crumbs: 'Мир' }) + subnav(CITY_NAV, 'houses') + `
+  return head({ eyebrow: 'Совет и стороны', title: 'Дома Меттенхейма', lead: 'Пять Домов за столом Совета. Два завода, две стороны и те, кто держит казну, Запад и Нижний город.', bg: 'assets/house-talbot-banner.webp', crumbs: 'Мир' }) + subnav(CITY_NAV, 'houses') + `
 <section class="content"><div class="wrap">
 <div class="houses">${['talbot', 'dorn'].map(k => `<article class="panel house-card ${k === house ? 'lit' : ''}" data-hcard="${k}"><img src="${H[k].img}" alt="">${H[k].crest ? `<img class="hc-crest" src="${H[k].crest}" alt="Герб: ${H[k].name}" loading="lazy">` : ''}<div><div class="eyebrow ${k[0]}">${H[k].side}</div><h3>${H[k].name}</h3><p>${H[k].head}</p>${ul(H[k].points)}<p style="margin-top:14px"><button class="btn small" data-pick="${k}" aria-pressed="false">Выбрать сторону</button></p></div></article>`).join('')}</div>
 <div class="prose" style="margin-top:40px">
 <h2>Развод и раздел заводов</h2><p>Прежде оба крупных завода принадлежали Виктору. После развода Табита получила производство деталей и протезов, Виктор сохранил крупнейший завод машин, танкеров и оружия. Противоположные взгляды владельцев стали основой городского раскола.</p>
 <h2>Борьба за Люмерит</h2><p>Контроль над месторождениями даёт энергию заводам. Оба дома нуждаются в Люмерите, но расходятся в том, для чего строить машины и на каких условиях делиться разработками с другими землями.</p>
 <p class="note">Принадлежность к Дому отражает взгляды и интересы персонажа. Красные и Жёлтые не являются названиями светлой и тёмной репутации. Фракционная репутация описана в разделе «Ролевая система».</p>
-</div></div></section>`;
+</div>${councilHTML()}</div></section>`;
+}
+/* Пять Домов Совета: лор. Игровые стороны остаются только Талбот и Дорн. */
+function councilHTML() {
+  const C = M.council; if (!C) return '';
+  const by = Object.fromEntries(C.houses.map(h => [h.id, h]));
+  const nm = id => id === 'crown' ? 'Западная Корона' : (by[id] || {}).name || id;
+  const crest = h => `<span class="cn-crest" style="--hc:${h.tone}"><img src="${h.crest}" alt="Герб: ${esc(h.name)}" loading="lazy" onerror="this.remove()"><b>${h.initial}</b></span>`;
+  const chip = id => { const h = by[id]; return `<button type="button" class="cn-chip" data-goto="cn-${id}" style="--hc:${h.tone}">${crest(h)}<span><b>${esc(h.name)}</b><small>${esc(h.sum)}</small></span></button>`; };
+  const card = h => {
+    const rel = C.relations.filter(r => r[0] === h.id || r[1] === h.id).map(r => `<li><b>${esc(nm(r[0] === h.id ? r[1] : r[0]))}</b> — ${esc(r[2])}</li>`).join('');
+    return `<article class="panel cn-card" id="cn-${h.id}" style="--hc:${h.tone}">
+<header class="cn-head">${crest(h)}<div><div class="eyebrow">${esc(h.role)}</div><h3>${esc(h.name)}</h3>${h.motto ? `<p class="cn-motto">«${esc(h.motto)}»${h.mottoNote ? ` <small>· ${esc(h.mottoNote)}</small>` : ''}</p>` : ''}<p class="cn-person">${esc(h.person)}</p></div></header>
+<p>${esc(h.story[0])}</p>
+<details class="cn-more"><summary>История Дома полностью</summary>${h.story.slice(1).map(t => `<p>${esc(t)}</p>`).join('')}${h.quote ? `<blockquote class="cult-q">${esc(h.quote)}</blockquote>` : ''}</details>
+<h4>Связи</h4><ul class="cn-rel">${rel}</ul></article>`;
+  };
+  return `<div class="council">
+<h2 class="cn-title">Совет Меттенхейма</h2><p class="cn-lead">${esc(C.lead)}</p>
+<div class="cn-scheme">
+<div class="cn-tier"><span class="cn-tier-l">Во главе Совета</span>${chip('haltenbaum')}</div>
+<div class="cn-tier"><span class="cn-tier-l">Промышленное ядро</span>${chip('dorn')}${chip('talbot')}</div>
+<div class="cn-tier"><span class="cn-tier-l">Свои ресурсы и своя игра</span>${chip('mirindal')}${chip('gunt')}</div>
+</div>
+<div class="cn-cards">${C.houses.map(card).join('')}</div>
+<h2 class="cn-title">Карта отношений</h2>
+<table class="cn-table"><thead><tr><th>Пара</th><th>Отношения</th><th>Суть</th></tr></thead><tbody>${C.relations.map(r => `<tr><td data-l="Пара">${esc(nm(r[0]))} <span class="muted">и</span> ${esc(nm(r[1]))}</td><td data-l="Отношения"><b>${esc(r[2])}</b></td><td data-l="Суть">${r[3]}</td></tr>`).join('')}</tbody></table>
+<h2 class="cn-title">Последний совет</h2><p class="cn-lead">${esc(C.lastCouncil.text)}</p>
+<table class="cn-table cn-goals"><thead><tr><th>Дом</th><th>Чего добивается</th></tr></thead><tbody>${C.lastCouncil.goals.map(g => `<tr><td data-l="Дом">${esc(nm(g[0]))}</td><td data-l="Чего добивается">${esc(g[1])}</td></tr>`).join('')}</tbody></table>
+<p class="note">Появление Дома в лоре не делает его игровой стороной. В анкете по-прежнему выбирают Талбот или Дорн.</p>
+</div>`;
 }
 function pageLumerite() {
   return head({ eyebrow: 'Энергия лей-линий', title: 'Люмерит', lead: 'Застывшая магия мира. Источник энергии для заводов и единственный источник силы для плетения.', bg: 'assets/codex/magic.webp', crumbs: 'Мир' }) + subnav(CITY_NAV, 'lumerite') + `
@@ -1303,7 +1333,7 @@ const ROUTES = {
   guild: [pageGuild, arg => window.Guilds.page($('#gdMount'), arg)],
   inferno: [pageInferno],
   cabinet: [() => pageCabinet('player'), () => window.Cabinet.mount($('#cabMount'), 'player')], admin: [() => pageCabinet('admin'), () => window.Cabinet.mount($('#cabMount'), 'admin')],
-  city: [pageCity], history: [pageHistory, mountChrono], houses: [pageHouses, () => { $$('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick !== house) applyHouse(b.dataset.pick, true); })); setVars(); MH.onHouse(hcards); }],
+  city: [pageCity], history: [pageHistory, mountChrono], houses: [pageHouses, () => { $$('[data-goto]').forEach(b => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); $$('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick !== house) applyHouse(b.dataset.pick, true); })); setVars(); MH.onHouse(hcards); }],
   lumerite: [pageLumerite], faith: [pageFaith], magic: [pageMagic], limn: [pageLimn], map: [pageMap, mountMap], world: [pageWorld], deck: [pageDeck, mountDeck],
   rules: [pageRules, mountRuleSearch], discord: [pageDiscord, mountRuleSearch], start: [pageStart], faq: [pageFaq], modlist: [pageModlist],
   races: [pageRaces, mountRaces], classes: [pageClasses, mountClasses], system: [pageSystem, () => mountDice($('[data-dice]').parentElement)], eloquence: [pageEloquence, () => window.Eloquence.mount($('#eloqMount'))], healing: [pageHealing, () => window.Healing.mount($('#healMount'))],
