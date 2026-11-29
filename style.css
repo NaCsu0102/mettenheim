@@ -3273,3 +3273,7 @@ body.intro .hero-core .ring { animation: none !important; }
   .cn-table td:first-child { font-family: var(--f-display); font-size: 19px; margin-bottom: 4px; }
   .cn-table td[data-l="Отношения"] { margin-bottom: 6px; }
 }
+
+/* Пул Талбота в конструкторе тела */
+.bl-lv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px}.bl-lv>span{font-weight:600}.bl-lv select{min-width:220px;max-width:100%}.bl-lv small{flex-basis:100%;color:var(--muted,#a89a86);font-size:12.5px}.bl-organ{margin:0 0 18px}
+

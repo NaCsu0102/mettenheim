@@ -1370,7 +1370,7 @@ function craftItems() {
   POTIONS.forEach(p => out.push({ aid: p[0], cat: 'potion', grp: p[2], st: 'alch', tier: tierOf(p[2]), name: p[1], sub: `${p[2]} · ${p[6]}`, img: '', stats: p[5], note: '', rec: recipeQ(p[4]) }));
   DISHES.forEach(p => out.push({ aid: p[0], cat: 'food', grp: p[2], st: 'kitchen', tier: tierOf(p[2]), name: p[1], sub: `${p[2]} · ${p[6]}`, img: '', stats: p[5], note: '', rec: recipeQ(p[4]) }));
   MEDS.forEach(m => out.push({ aid: m[0], cat: 'med', grp: `${T(m[2])} тир — лекарства`, st: 'medic', tier: m[2], name: m[1], sub: `${T(m[2])} тир · лекарство`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
-  PARTS.filter(p => !p[7]).forEach(p => out.push({ aid: p[0], cat: 'body', grp: `Протезы и импланты · ${p[1] === 'arm' ? 'Руки' : BODY_SLOTS[p[1]][0]}`, st: 'prosth', tier: p[3], name: p[2], sub: `${T(p[3])} тир · нагрузка ${p[4]} · ${p[6] === 'c' ? 'только конструкты' : p[6] === 'l' ? 'только живые' : 'живые и конструкты'}`, img: '', stats: p[5], note: p[3] > 1 ? `Талбот: пул ${p[3] === 2 ? 2 : 4}-го уровня` : '', rec: partRec(p) }));
+  PARTS.filter(p => !p[7]).forEach(p => out.push({ aid: p[0], cat: 'body', grp: `Протезы и импланты · ${p[1] === 'arm' ? 'Руки' : BODY_SLOTS[p[1]][0]}`, st: 'prosth', tier: p[3], name: p[2], sub: `${T(p[3])} тир · нагрузка ${p[4]} · ${p[6] === 'c' ? 'только конструкты' : p[6] === 'l' ? 'только живые' : 'живые и конструкты'}`, img: '', stats: p[5], note: poolNote(p), rec: partRec(p) }));
   CONSTRUCT_CONS.forEach(c => out.push({ aid: c[0], cat: 'body', grp: 'Батареи и обслуживание конструктов', st: 'prosth', tier: c[2], name: c[1], sub: `${T(c[2])} тир · для конструктов`, img: '', stats: c[5], note: '', rec: c[3], out: c[4] }));
   DORN_MAT.forEach(m => out.push({ aid: m[0], cat: 'comp', grp: 'Материалы Дома Дорн', st: 'forge', tier: Math.min(3, Math.ceil(m[2] / 2) + 1), name: m[1], sub: `Дорн · пул ${m[2]}-го уровня · ${MAT_FOR[m[6]]}`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
   Object.entries(COMP).forEach(([id, c]) => out.push({ aid: id, cat: 'comp', grp: COMP_GRP[c[2]] || 'Прочие заготовки', st: c[2], tier: c[1], name: c[0], sub: `${T(c[1])} тир · заготовка`, img: RES_IMG.has(id) ? 'res:' + id : '', stats: c[5], note: '', rec: c[3], out: c[4] }));
@@ -2034,6 +2034,12 @@ const PARTS = [
   ['kick', 'legs', 'Пневмоудар', 3, 3, 'Удар ногой 2 ЕУ, цель отлетает на 2 тайла.', 'lc']
 ];
 const PART_BY = Object.fromEntries(PARTS.map(p => [p[0], p]));
+// Органы — импланты головы и торса. Улучшать их нельзя никому, пока общий пул Дома Талбот не дойдёт до II уровня.
+// Стартовые органы конструкта остаются у всех.
+const ORGAN_SLOTS = ['brain', 'eyes', 'ears', 'voice', 'heart', 'lungs', 'spine', 'skin'];
+const isOrgan = p => ORGAN_SLOTS.includes(p[1]) && !p[7];
+const partPool = p => Math.max({ 1: 0, 2: 2, 3: 4 }[p[3]], isOrgan(p) ? 2 : 0); // уровень пула Талбота, 0 — открыто сразу
+const poolNote = p => { const n = partPool(p); return n ? `Талбот: пул ${n}-го уровня${isOrgan(p) && p[3] < 3 ? ' · орган' : ''}` : ''; };
 const CORE_CAP = { core1: 18, core2: 26, core3: 36 };
 const FLESH_LIMIT = 10;
 function partRec(p) {
@@ -2221,7 +2227,7 @@ function figHTML(kind, pick) {
 
 const BodyLab = {
   mount(el) {
-    const st = Object.assign({ mode: 'l', pick: {}, pickC: {} }, MH.store.get('body', {}));
+    const st = Object.assign({ mode: 'l', pick: {}, pickC: {}, lv: 1 }, MH.store.get('body', {}));
     const startC = () => Object.fromEntries(Object.keys(BODY_SLOTS).filter(k => BODY_SLOTS[k][2].includes('c')).map(k => { const p = PARTS.find(x => x[7] && (x[1] === k || (x[1] === 'arm' && k.startsWith('arm')))); return [k, p ? p[0] : '']; }));
     if (!Object.keys(st.pickC).length) st.pickC = startC();
     const save = () => MH.store.set('body', st);
@@ -2229,17 +2235,21 @@ const BodyLab = {
     const fits = (p, slot) => p[6].includes(st.mode) && (p[1] === slot || (p[1] === 'arm' && slot.startsWith('arm')));
     const zones = [...new Set(Object.values(BODY_SLOTS).map(s => s[1]))];
     el.innerHTML = `<div class="bl-mode" role="radiogroup" aria-label="Тело"><button type="button" data-mode="l"><b>Живое тело</b><small>Протезы и импланты. Предел плоти ${FLESH_LIMIT}</small></button><button type="button" data-mode="c"><b>Конструкт</b><small>Детали, ядро и ёмкость 18–36. Стартовый набор</small></button></div>
+      <label class="bl-lv"><span>Пул Дома Талбот</span><select id="bLv">${FACTION_LV.map(([t, n], i) => `<option value="${i + 1}"${st.lv === i + 1 ? ' selected' : ''}>${'I II III IV V'.split(' ')[i]} · ${n} (${t} ОФ)</option>`).join('')}</select><small>Что из протезов и органов уже открыл Дом. Закрытое в списках помечено замком.</small></label>
       <div class="bl-wrap"><section class="bl-body" id="bBody"></section><aside class="panel bl-side" id="bSide"></aside></div>
       <div id="bExtra"></div>
-      <div class="sec-head" style="margin:44px 0 16px"><div class="eyebrow">Каталог</div><h2>Протезы, импланты и детали</h2><p>I тир делает любой инженер. II и III тир — улучшенные и мастерские протезы Талботов: открываются уровнем общего пула фракции (II — 2-й уровень, III — 4-й). Нажми на карточку, чтобы раскрыть рецепт.</p></div>
+      <div class="sec-head" style="margin:44px 0 16px"><div class="eyebrow">Каталог</div><h2>Протезы, импланты и детали</h2><p>I тир рук, ног и деталей корпуса делает любой инженер. II и III тир — улучшенные и мастерские протезы Талботов: открываются уровнем общего пула фракции (II — 2-й уровень, III — 4-й). Нажми на карточку, чтобы раскрыть рецепт.</p></div>
+      <p class="note bl-organ">Органы — импланты головы и торса: мозг, глаза, уши, голос, сердце, лёгкие, позвоночник и кожа. Сначала их не улучшить ни живым, ни конструктам: технологию открывает Дом Талбот, когда его общий пул доходит до II уровня. После этого органы I и II тира доступны, III тир — с 4-го уровня. Стартовые органы конструкта есть у всех.</p>
       <div id="bCat"></div>`;
     function drawBody() {
       qa('[data-mode]', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === st.mode)));
       const pick = st.mode === 'l' ? st.pick : st.pickC;
+      const locked = p => partPool(p) > st.lv;
+      Object.keys(pick).forEach(k => { const p = PART_BY[pick[k]]; if (p && locked(p)) pick[k] = st.mode === 'c' ? (startC()[k] || '') : ''; });
       const slots = Object.entries(BODY_SLOTS).filter(([, s]) => s[2].includes(st.mode));
       q('#bBody', el).innerHTML = zones.filter(z => slots.some(([, s]) => s[1] === z)).map(z => `<div class="bl-zone"><div class="al-sub">${z}</div>${slots.filter(([, s]) => s[1] === z).map(([k, s]) => {
         const opts = PARTS.filter(p => fits(p, k)), cur = PART_BY[pick[k]];
-        return `<label class="bl-slot${cur ? ' on' : ''}"><span>${s[0]}</span><select data-slot="${k}">${st.mode === 'l' ? '<option value="">— своё, живое —</option>' : ''}${opts.map(p => `<option value="${p[0]}"${pick[k] === p[0] ? ' selected' : ''}>${p[2]} · ${T(p[3])}${p[4] ? ' · нагрузка ' + p[4] : ''}</option>`).join('')}</select>${cur ? `<small>${cur[5]}</small>` : ''}</label>`; }).join('')}</div>`).join('');
+        return `<label class="bl-slot${cur ? ' on' : ''}"><span>${s[0]}</span><select data-slot="${k}">${st.mode === 'l' ? '<option value="">— своё, живое —</option>' : ''}${opts.map(p => `<option value="${p[0]}"${pick[k] === p[0] ? ' selected' : ''}${locked(p) ? ' disabled' : ''}>${locked(p) ? '🔒 ' : ''}${p[2]} · ${T(p[3])}${p[4] ? ' · нагрузка ' + p[4] : ''}${locked(p) ? ` · пул Талбота ${'I II III IV V'.split(' ')[partPool(p) - 1]}` : ''}</option>`).join('')}</select>${cur ? `<small>${cur[5]}</small>` : ''}</label>`; }).join('')}</div>`).join('');
       const used = Object.values(pick).filter(Boolean).map(id => PART_BY[id]).filter(Boolean);
       const load = used.reduce((a, p) => a + p[4], 0), cap = st.mode === 'l' ? FLESH_LIMIT : CORE_CAP[pick.core] || 18, over = load - cap;
       q('#bSide', el).innerHTML = `<div class="c-fig bl-fig">${figHTML(st.mode, pick)}</div><div class="eyebrow">${st.mode === 'l' ? 'Предел плоти' : 'Ёмкость ядра'}</div>
@@ -2257,10 +2267,10 @@ const BodyLab = {
       const slotGroups = [...new Set(list.map(p => p[1]))];
       const sname = k => k === 'arm' ? 'Руки' : BODY_SLOTS[k][0];
       q('#bCat', el).innerHTML = slotGroups.map(k => `<section class="craft-sec"><h3 class="craft-grp">${sname(k)} <i>${list.filter(p => p[1] === k).length}</i></h3><div class="craft-grid">${list.filter(p => p[1] === k).map(p => { const rec = partRec(p); return `<article class="craft-card" data-card="${p[0]}">
-        <button type="button" class="cc-head" aria-expanded="false"><span class="cc-pic">${ITEM_ART.has(p[0]) ? `<img src="${artSrc(p[0])}" alt="" loading="lazy">` : `<span class="cc-glyph">${{ 1: '⚙', 2: '⛭', 3: '✦' }[p[3]]}</span>`}</span><span class="cc-ht"><span class="cc-tag">${T(p[3])} тир${p[3] > 1 ? ` · Талбот, пул ${p[3] === 2 ? 2 : 4}` : ''}${p[7] ? ' · стартовая' : ''}</span><b>${p[2]}</b><small>нагрузка ${p[4]} · ${p[6] === 'c' ? 'только конструкты' : p[6] === 'l' ? 'только живые' : 'живые и конструкты'}</small></span><span class="cc-arr">▾</span></button>
+        <button type="button" class="cc-head" aria-expanded="false"><span class="cc-pic">${ITEM_ART.has(p[0]) ? `<img src="${artSrc(p[0])}" alt="" loading="lazy">` : `<span class="cc-glyph">${{ 1: '⚙', 2: '⛭', 3: '✦' }[p[3]]}</span>`}</span><span class="cc-ht"><span class="cc-tag">${T(p[3])} тир${partPool(p) ? ` · Талбот, пул ${partPool(p)}` : ''}${p[7] ? ' · стартовая' : ''}</span><b>${p[2]}</b><small>нагрузка ${p[4]} · ${p[6] === 'c' ? 'только конструкты' : p[6] === 'l' ? 'только живые' : 'живые и конструкты'}</small></span><span class="cc-arr">▾</span></button>
         <div class="cc-body"><div class="cc-stats">${p[5]}</div>${rec ? `<div class="al-sub">Рецепт · Протезная мастерская</div><div class="cc-rec">${rec.map(([i, n]) => matChip(i, n)).join('')}</div><button type="button" class="cc-chain" data-pchain="${p[0]}">Цепочка до сырья</button>` : '<p class="cc-note">Выдаётся при создании конструкта.</p>'}</div></article>`; }).join('')}</div></section>`).join('');
     }
-    el.addEventListener('change', e => { const s = e.target.closest('[data-slot]'); if (!s) return; (st.mode === 'l' ? st.pick : st.pickC)[s.dataset.slot] = s.value; play('click'); save(); drawBody(); });
+    el.addEventListener('change', e => { if (e.target.id === 'bLv') { st.lv = +e.target.value; play('click'); save(); drawBody(); return; } const s = e.target.closest('[data-slot]'); if (!s) return; (st.mode === 'l' ? st.pick : st.pickC)[s.dataset.slot] = s.value; play('click'); save(); drawBody(); });
     el.addEventListener('click', e => {
       const fp = e.target.closest('#bSide [data-fig]');
       if (fp) { const sel = q(`[data-slot="${fp.dataset.fig}"]`, el); if (sel) { sel.scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus({ preventScroll: true }); } return; }
@@ -2564,8 +2574,8 @@ const CurseLab = {
 const FACTION_LV = [[0, 'Основание'], [150, 'Признание'], [400, 'Влияние'], [800, 'Власть'], [1500, 'Наследие']];
 const FP_SOURCES = [['Участие в ивенте на стороне Дома', '+10'], ['Выполненный заказ или поручение Дома', '+5'], ['Победа в стычке с другим Домом', '+15'], ['Сдача в казну: 10 слитков, 50 трав или 5 заготовок II тира', '+1'], ['Новый игрок принят в Дом', '+5'], ['Проваленное поручение или предательство', '−5 … −20']];
 const TALBOT_LV = [
-  ['Знак Талботов', 'Протезы и импланты I тира, собранные в мастерских Дома: −1 нагрузка у протезов рук и ног.'],
-  ['Улучшенные протезы', 'Открыт рецепт протезов и имплантов II тира: Подавитель боли, Нейроускоритель, Скрытый клинок, Паровой насос и другие.'],
+  ['Знак Талботов', 'Протезы и импланты I тира, собранные в мастерских Дома: −1 нагрузка у протезов рук и ног. Органы пока не улучшить никому — ни живым, ни конструктам.'],
+  ['Улучшенные протезы', 'Открыто улучшение органов: импланты головы и торса I и II тира для живых и конструктов — мозг, глаза, уши, голос, сердце, лёгкие, позвоночник, кожа. И рецепт протезов II тира: Скрытый клинок, Гидравлический поршень, Паровые ускорители и другие.'],
   ['Мастерские Дома', 'Ремонт протезов и деталей конструктов членам Дома — без затрат. Люмеритовые батареи II тира в лавке Дома.'],
   ['Мастерские протезы', 'Открыт III тир: Люмеритовый нейроконтур, Прицельная сетка, Люмеритовая катушка, Сердце Талботов, детали конструктов III тира.'],
   ['Наследие Табиты', 'Предел плоти членов Дома +2. Батарея Талботов и Сердце Талботов — по одной за ивент без крафта.']
@@ -2646,7 +2656,7 @@ const ConstructArmor = {
     el.innerHTML = `<div class="armor"><div class="panel mannequin c-man"><div class="c-fig" id="cFig"></div><span class="corpus-badge" id="cBadge"></span><div class="c-cap" id="cCap"></div></div>
       <div class="panel lit"><div class="bench-top" style="margin-bottom:12px"><div><div class="eyebrow">Конструкт · улучшение частей тела</div><h3 style="margin:4px 0 0">Сборка корпуса</h3></div><button type="button" class="btn small ghost" id="cReset">Стартовый набор</button></div>
         <div class="gauges" id="cG"></div><div class="c-slots" id="cSlots"></div></div></div>
-      <p class="note" style="margin-top:18px">Конструкт не носит доспехи — защиту даёт обшивка и каркас. Каждую часть тела меняют на деталь выше тиром: I тир делает любой инженер, II и III — мастерские Талботов по уровню пула фракции. Сумма нагрузки деталей не больше ёмкости ядра. Полный каталог, батареи и правила — в разделе <a href="#body">Протезы и конструкты</a>.</p>`;
+      <p class="note" style="margin-top:18px">Конструкт не носит доспехи — защиту даёт обшивка и каркас. Каждую часть тела меняют на деталь выше тиром: I тир делает любой инженер, II и III — мастерские Талботов по уровню пула фракции. Органы головы — мозг, глаза, уши и голос — сначала остаются стартовыми: их улучшение открывает Дом Талбот со II уровня пула. Сумма нагрузки деталей не больше ёмкости ядра. Полный каталог, батареи и правила — в разделе <a href="#body">Протезы и конструкты</a>.</p>`;
     function draw() {
       const cur = { ...C_BASE };
       const used = C_ORDER.map(k => PART_BY[st.pick[k]]).filter(Boolean);
@@ -2659,7 +2669,7 @@ const ConstructArmor = {
       q('#cSlots', el).innerHTML = C_ORDER.map(k => {
         const opts = PARTS.filter(p => fits(p, k)), cur = PART_BY[st.pick[k]];
         return `<div class="slot c-slot${cur ? ' filled' : ''}" data-cslot="${k}"><div class="sl"><span>${BODY_SLOTS[k][0]}</span><span>${BODY_SLOTS[k][1]}</span></div>
-          <div class="c-tiers" role="group" aria-label="${BODY_SLOTS[k][0]}">${opts.map(p => `<button type="button" data-cs="${k}" data-cp="${p[0]}" aria-pressed="${st.pick[k] === p[0]}" title="${p[5]}"><b>${TIER_ROMAN(p[3])}</b>${p[2]}${p[4] ? `<small>нагр. ${p[4]}</small>` : ''}</button>`).join('')}</div>
+          <div class="c-tiers" role="group" aria-label="${BODY_SLOTS[k][0]}">${opts.map(p => `<button type="button" data-cs="${k}" data-cp="${p[0]}" aria-pressed="${st.pick[k] === p[0]}" title="${p[5]}"><b>${TIER_ROMAN(p[3])}</b>${p[2]}${p[4] ? `<small>нагр. ${p[4]}</small>` : ''}${isOrgan(p) ? `<small>🔒 пул Талбота ${'I II III IV V'.split(' ')[partPool(p) - 1]}</small>` : ''}</button>`).join('')}</div>
           ${cur ? `<p class="c-eff">${cur[5]}</p>` : ''}</div>`;
       }).join('');
     }
