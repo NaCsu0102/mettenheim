@@ -695,7 +695,7 @@ function pageFaith() {
 </div>
 <div class="sec-head" style="margin-top:56px"><div class="eyebrow">Запад · Дом Гриммар</div><h2>Инквизиторы Коллегии</h2><p>${M.inquisition.lead}</p></div>
 <div class="grid2">
-<article class="panel prose"><img class="inq-crest" src="assets/crests/grimmar.webp" alt="Герб дома Гриммар">${M.inquisition.about.map(x => `<p>${x}</p>`).join('')}</article>
+<article class="panel prose"><img class="inq-crest" src="assets/crests/grimmar.webp?v=2" alt="Герб дома Гриммар">${M.inquisition.about.map(x => `<p>${x}</p>`).join('')}</article>
 <div style="display:grid;gap:18px;align-content:start">
 <article class="panel"><div class="eyebrow">Кого ищут</div>${kvRows(M.inquisition.hunt)}</article>
 <article class="panel"><div class="eyebrow">Чины</div>${kvRows(M.inquisition.ranks)}</article>
