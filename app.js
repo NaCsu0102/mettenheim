@@ -1041,7 +1041,7 @@ function loreHTML(L) {
   return `<div class="lore-block">
   <div class="grid2">${L.clothes.map(([t, intro, items]) => `<article class="panel"><span class="ctrl-label">${t}</span><p class="muted" style="font-size:14.5px;margin:4px 0 8px">${intro}</p>${ul(items)}</article>`).join('')}</div>
   <div class="sec-head" style="margin-top:44px"><div class="eyebrow">Аристократия</div><h2>Великие дома</h2><p>${L.nobility}</p></div>
-  <div class="lore-houses">${L.houses.map(h => `<article class="panel lore-house${h.crest ? ' has-crest' : ''}">${h.crest ? `<img class="lore-crest" src="${h.crest}" alt="Герб: ${h.name}" loading="lazy">` : ''}<h3>${h.name}</h3><div class="lore-motto">«${h.motto}»</div><p>${h.text}</p>
+  <div class="lore-houses">${L.houses.map(h => `<article class="panel lore-house${h.crest ? ' has-crest' : ''}">${h.crest ? `<img class="lore-crest" src="${h.crest}" alt="Герб: ${h.name}" loading="lazy">` : ''}<h3>${h.name}</h3>${h.motto ? `<div class="lore-motto">«${h.motto}»</div>` : ''}<p>${h.text}</p>
     <span class="ctrl-label">Особенности</span>${ul(h.features)}
     ${h.chronicle ? `<span class="ctrl-label">Хроника дома</span><ol class="lore-chron">${h.chronicle.map(([y, n, d]) => `<li><b>${y} — ${n}.</b> ${d}</li>`).join('')}</ol>` : ''}
     ${h.cult ? `<a class="lore-cult" href="#faith">Культ дома: <b>${h.cult}</b> — в главе «Вера» →</a>` : ''}</article>`).join('')}</div></div>`;
