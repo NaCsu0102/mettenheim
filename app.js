@@ -286,6 +286,16 @@ function pageHomeRaw() {
   ${diceHTML()}
 </div></section>`;
 }
+// выбор печати инфернала: огненные горят, ледяные в инее, по нажатию — карточка Дома
+function sealsHTML(list, K, chaos) {
+  const fx = `<i class="seal-fx" aria-hidden="true">${'<s></s>'.repeat(9)}</i>`;
+  return `<label>Выбор печати</label><p class="muted seal-hint">Нажми на печать, чтобы выбрать Дом и узнать, чем питается его инфернал.</p>
+  <div class="seals s-${chaos}" role="group" aria-label="Выбор печати">${list.map(k => `<button type="button" class="iseal" data-ik="${k.id}" aria-pressed="${k.id === K.id}"><span class="seal-pic">${fx}<img src="assets/seals/${k.id}.webp?v=2" alt="" width="92" height="92"></span><b>Дом ${k.gen}</b><small>${k.sin}</small></button>`).join('')}</div>
+  <article class="seal-card s-${chaos}" aria-live="polite"><img src="assets/seals/${K.id}.webp?v=2" alt="" width="104" height="104">
+    <div><h3>Дом ${K.gen}</h3><p class="seal-king">${K.name}, ${K.title.charAt(0).toLowerCase() + K.title.slice(1)}. Грех: ${K.sin.toLowerCase()}</p><p>${K.text}</p></div>
+    <dl><div class="feed"><dt>Чем питается инфернал</dt><dd>${K.feed}</dd></div><div><dt>Дар Дома: ${K.gift[0]}</dt><dd>${K.gift[1]}</dd></div><div><dt>Клеймо</dt><dd>${K.brand}</dd></div></dl>
+    <a href="#inferno-${K.id}">Подробнее о Доме и голоде</a></article>`;
+}
 function pageAnketa() {
   return head({ eyebrow: 'Анкета игрока', title: 'Создать персонажа', lead: 'Выбери сторону, народ, класс и предысторию, напиши квенту. Черновик сохраняется в этом браузере, а когда всё готово — отправь его мастерам через личный кабинет.', bg: 'assets/codex/history.webp', crumbs: 'Анкета' }) + `
 <section class="content anketa-page" id="builder"><div class="wrap">
@@ -317,6 +327,7 @@ function pageAnketa() {
           <div class="field full"><label>Пол</label><div class="chips" id="bGender"></div></div>
           <div class="field full"><label>Раса</label><div class="chips" id="bPeople"></div></div>
           <div class="field full"><label>Происхождение</label><div class="chips" id="bOrigin"></div><div class="onote" id="bOriginNote"></div></div>
+          <div class="field full" id="bSeal" hidden></div>
           <div class="field full"><label>Класс</label><div class="chips" id="bClass"></div></div>
           <div class="field full"><label for="fProf">Профессия</label><select id="fProf" name="prof"><option>Нет</option><option>Алхимия</option><option>Повар</option><option>Лекарь</option><option>Кузнец</option><option>Бронник</option></select></div>
         </div>
@@ -500,7 +511,11 @@ function mountBuilder() {
     const chaos = origin().id === 'ice' ? 'ice' : 'fire', KS = M.kings.filter(k => k.chaos === chaos);
     if (isInf() && !KS.some(k => k.id === st.ik)) st.ik = KS[0].id;
     const KK = M.kings.find(k => k.id === st.ik);
-    $('#bUnique').innerHTML = isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><span class="ctrl-label">Дом Короля</span><div class="chips">${KS.map(k => chip('ik', k.id, k.name + ' · ' + k.sin, st.ik)).join('')}</div>${KK ? `<div class="onote"><strong>${KK.name} · ${KK.title}</strong><p>Грех — ${KK.sin.toLowerCase()}. Питается: ${KK.feed}. <a href="#inferno-${KK.id}">Подробнее о Доме ${KK.gen}</a></p></div>` : ''}` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
+    // печати перерисовываются только при смене выбора, иначе огонь дёргался бы при вводе текста
+    const sealBox = $('#bSeal'), sealKey = isInf() ? chaos + st.ik : '';
+    sealBox.hidden = !isInf();
+    if (sealBox.dataset.key !== sealKey) { sealBox.dataset.key = sealKey; sealBox.innerHTML = isInf() ? sealsHTML(KS, KK, chaos) : ''; }
+    $('#bUnique').innerHTML = isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><p class="muted">${KK ? `Печать: Дом ${KK.gen}. ` : ""}Сменить её можно выше, под происхождением.</p>` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
     $('#bUniqueNote').hidden = st.u !== 'construct';
     const curse = M.curses.find(x => x.id === st.cu) || M.curses[0];
     $('#bCurse').hidden = st.u !== 'curse';
@@ -532,10 +547,11 @@ function mountBuilder() {
   }
   function save() { const d = { ...st, consent: F.consent.checked, rules: F.rules.checked }; FIELDS.forEach(k => d[k] = F[k].value); store.set('anketa', d); }
   form.addEventListener('click', e => {
-    const b = e.target.closest('.chip[data-g],.chip[data-p],.chip[data-o],.chip[data-c],.chip[data-u],.chip[data-cu],.chip[data-ik]'); if (!b) return;
+    const b = e.target.closest('.chip[data-g],.chip[data-p],.chip[data-o],.chip[data-c],.chip[data-u],.chip[data-cu],.iseal[data-ik]'); if (!b) return;
     for (const k of ['g', 'p', 'o', 'c', 'u', 'cu', 'ik']) if (b.dataset[k]) st[k] = b.dataset[k];
     if (b.dataset.p) st.o = people().origins[0].id;
     play('card'); draw(true); save(); window.Cabinet && window.Cabinet.fillSlots($('#aForm'));
+    if (b.dataset.ik) { const n = $(`.iseal[data-ik="${b.dataset.ik}"]`); n && n.focus({ preventScroll: true }); $('.seal-card').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });
   $('#bBg').addEventListener('click', e => { const b = e.target.closest('[data-bg]'); if (!b) return; st.bg = b.dataset.bg; draw(); save(); });
   $('#bEdu').addEventListener('click', e => { const b = e.target.closest('[data-edu]'); if (!b || b.disabled) return; F.edu.value = M.education.find(x => x[0] === b.dataset.edu)[1]; play('click'); draw(); save(); });
