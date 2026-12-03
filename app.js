@@ -290,6 +290,7 @@ function pageAnketa() {
   return head({ eyebrow: 'Анкета игрока', title: 'Создать персонажа', lead: 'Выбери сторону, народ, класс и предысторию, напиши квенту. Черновик сохраняется в этом браузере, а когда всё готово — отправь его мастерам через личный кабинет.', bg: 'assets/codex/history.webp', crumbs: 'Анкета' }) + `
 <section class="content anketa-page" id="builder"><div class="wrap">
   <div class="app-banner" id="aBanner"><img id="aBannerImg" alt=""><div class="shade"></div><div class="cap"><span id="aBannerSide"></span><strong id="aBannerName"></strong></div></div>
+  ${launcherBar('Он скачает моды и подключит к серверу. Моды весят около 27 ГБ, поэтому поставь его заранее, пока мастера читают квенту.')}
   <div class="sec-head" style="margin-top:34px"><div class="eyebrow">Досье</div><h2>Собери персонажа</h2><p>Выбранный Дом переносится в анкету, черновик сохраняется в этом браузере. Когда всё готово — войди в личный кабинет через Discord и отправь квенту мастерам: решение придёт в кабинет и в личку.</p></div>
   <form id="aForm" class="app-form" autocomplete="off">
     <div class="ornament"><span></span><b>ДОСЬЕ ПЕРСОНАЖА</b><span></span></div>
@@ -982,9 +983,11 @@ function pageDiscord() {
 /* ---------- Лаунчер: файл лежит в launcher/, адрес launcher/config.json вшит в программу — не менять ---------- */
 const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: '977FDFE9BF4ECD4EA9FB2F90CE34DCB2E3D40BF5FAC69D2EC2E83DD98D15A7FA' };
 const IS_WIN = /Windows NT/i.test(navigator.userAgent);
-const launcherBtn = () => IS_WIN
-  ? `<div class="ln-cta"><a class="btn ln-btn" href="${LAUNCHER.file}" download><b>Скачать лаунчер</b><small>Windows 10/11 · 64-bit</small></a><a class="ln-more" href="#launcher">Как установить</a></div>`
-  : `<div class="ln-cta"><a class="btn ln-btn" href="#launcher"><b>Лаунчер сервера</b><small>Только для Windows</small></a><p class="ln-only">Лаунчер работает только на Windows. Скачай его с компьютера.</p></div>`;
+// кнопка-пластина: на Windows скачивает Setup, на остальных ведёт на страницу лаунчера
+const lnPlate = () => `<a class="ln-plate" ${IS_WIN ? `href="${LAUNCHER.file}" download` : 'href="#launcher"'}><img src="assets/launcher-emblem.webp" alt="" width="84" height="84"><span class="ln-txt"><b>${IS_WIN ? 'Скачать лаунчер' : 'Лаунчер сервера'}</b><small>${IS_WIN ? 'Windows 10/11 · 64-bit' : 'Только для Windows'}</small></span><svg class="ln-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${IS_WIN ? 'M12 3v12m-5-5 5 5 5-5M4 20h16' : 'M5 12h14m-6-6 6 6-6 6'}"/></svg></a>`;
+const launcherBtn = () => `<div class="ln-cta">${lnPlate()}${IS_WIN ? '<a class="ln-more" href="#launcher">Как установить</a>' : '<p class="ln-only">Лаунчер работает только на Windows. Скачай его с компьютера.</p>'}</div>`;
+// полоса с лаунчером для анкеты и «Как начать играть»
+const launcherBar = text => `<aside class="panel ln-bar" aria-label="Лаунчер сервера"><div><h3>Лаунчер Меттенхейма</h3><p class="muted">${text}</p></div>${launcherBtn()}</aside>`;
 function launcherHTML() {
   const steps = [
     ['Скачай Setup', 'Бери файл только с нашего сайта.'],
@@ -995,7 +998,7 @@ function launcherHTML() {
   ];
   return `<section class="panel ln-panel" aria-labelledby="lnTitle">
   <div class="ln-top"><div><div class="eyebrow">Вход на сервер</div><h2 id="lnTitle">Лаунчер Меттенхейма</h2><p class="muted">Скачивает моды и подключает к серверу.</p></div>
-  ${IS_WIN ? `<a class="btn ln-btn" href="${LAUNCHER.file}" download><b>Скачать лаунчер</b><small>Windows 10/11 · 64-bit</small></a>` : '<p class="ln-only">Лаунчер только для Windows. Открой эту страницу на компьютере, чтобы скачать его.</p>'}</div>
+  ${IS_WIN ? lnPlate() : '<p class="ln-only">Лаунчер только для Windows. Открой эту страницу на компьютере, чтобы скачать его.</p>'}</div>
   <dl class="ln-req"><div><dt>Система</dt><dd>Windows 10/11, 64-bit</dd></div><div><dt>Игра</dt><dd>Steam и Conan Exiles Enhanced</dd></div><div><dt>Моды</dt><dd>около 27 ГБ</dd></div><div><dt>Свободное место</dt><dd>примерно 55 ГБ</dd></div></dl>
   <ol class="ln-steps">${steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>
   <div class="ln-warn"><b>Предупреждение Windows</b><p>У файла нет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивай лаунчер только с нашего сайта.</p>
@@ -1012,7 +1015,7 @@ function pageStart() {
     ['Подключись', 'Скачай лаунчер, дождись «Все моды на месте» и нажми «ИГРАТЬ». Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
   ];
   return head({ eyebrow: 'Первые шаги', title: 'Как начать играть', lead: 'От знакомства с городом до первой ролевой сцены — шаг за шагом.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'start') + `
-<section class="content"><div class="wrap"><div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
+<section class="content"><div class="wrap">${launcherBar('Моды весят около 27 ГБ. Поставь лаунчер заранее, пока мастера читают квенту.')}<div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
 }
 function pageFaq() {
   return head({ eyebrow: 'Помощь игрокам', title: 'Частые вопросы', lead: 'Собранные вопросы о сервере, персонажах, классах и ремесле.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'faq') + `
