@@ -2286,7 +2286,7 @@ body.tree-mode .pipe-side { display: none; }
 .lore-chron li { padding-left: 10px; border-left: 2px solid var(--rivet); } .lore-chron b { color: var(--parch); font-weight: 600; }
 .lore-cult { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--house-hi); }
 .cult-q { margin: 14px 0 0; padding: 10px 14px; border-left: 2px solid var(--house); background: rgba(0,0,0,.25); font-style: italic; color: #ecdcbc; font-size: 14px; }
-/* общий логотип Cronicles в подвале */
+/* общий логотип Chronicles в подвале */
 .ft-brand { display: grid; justify-items: center; gap: 6px; padding: 34px 16px 6px; }
 .ft-brand img { width: min(260px, 60vw); height: auto; filter: drop-shadow(0 6px 18px rgba(120,60,190,.35)) drop-shadow(0 2px 4px rgba(0,0,0,.7)); }
 .ft-brand small { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--smoke, #9c8c74); }
