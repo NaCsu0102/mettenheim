@@ -980,7 +980,7 @@ function pageDiscord() {
 <section class="content"><div class="wrap"><div class="rsrch panel"><input type="search" class="rsrch-in" placeholder="Найти в правилах: кража, смерть персонажа, драка, оскорбления…" aria-label="Поиск по правилам"><span class="rsrch-n muted"></span><div class="rsrch-hints">${["кража", "смерть персонажа", "бой", "оскорбления", "читы", "возраст"].map(h => `<button type="button" data-rq="${h}">${h}</button>`).join("")}</div></div><section class="rule-sec"><h2><span class="n">§</span>Правила сообщества</h2><div class="body">${r.html}</div></section></div></section>`;
 }
 /* ---------- Лаунчер: файл лежит в launcher/, адрес launcher/config.json вшит в программу — не менять ---------- */
-const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: 'B676D6E48ADE5B67633EB88401F9308F7327ACF3C2AEA4C813C4D7747CD59901' };
+const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: '977FDFE9BF4ECD4EA9FB2F90CE34DCB2E3D40BF5FAC69D2EC2E83DD98D15A7FA' };
 const IS_WIN = /Windows NT/i.test(navigator.userAgent);
 const launcherBtn = () => IS_WIN
   ? `<div class="ln-cta"><a class="btn ln-btn" href="${LAUNCHER.file}" download><b>Скачать лаунчер</b><small>Windows 10/11 · 64-bit</small></a><a class="ln-more" href="#launcher">Как установить</a></div>`
