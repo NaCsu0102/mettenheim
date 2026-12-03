@@ -997,7 +997,7 @@ function pageDiscord() {
 <section class="content"><div class="wrap"><div class="rsrch panel"><input type="search" class="rsrch-in" placeholder="Найти в правилах: кража, смерть персонажа, драка, оскорбления…" aria-label="Поиск по правилам"><span class="rsrch-n muted"></span><div class="rsrch-hints">${["кража", "смерть персонажа", "бой", "оскорбления", "читы", "возраст"].map(h => `<button type="button" data-rq="${h}">${h}</button>`).join("")}</div></div><section class="rule-sec"><h2><span class="n">§</span>Правила сообщества</h2><div class="body">${r.html}</div></section></div></section>`;
 }
 /* ---------- Лаунчер: файл лежит в launcher/, адрес launcher/config.json вшит в программу — не менять ---------- */
-const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: '9CC94146BF7A1B1DFED5EC9B6879A471ADBA0D6C45F14BA383E619E1813ED064' };
+const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: 'FE452467A85B1144EE9D9C6543C8A01F90E93A14E04CA74AD6CA6EA68CB2981D' };
 const IS_WIN = /Windows NT/i.test(navigator.userAgent);
 // кнопка-пластина: на Windows скачивает Setup, на остальных ведёт на страницу лаунчера
 const lnPlate = () => `<a class="ln-plate" ${IS_WIN ? `href="${LAUNCHER.file}" download` : 'href="#launcher"'}><img src="assets/launcher-emblem.webp" alt="" width="84" height="84"><span class="ln-txt"><b>${IS_WIN ? 'Скачать лаунчер' : 'Лаунчер сервера'}</b><small>${IS_WIN ? 'Windows 10/11 · 64-bit' : 'Только для Windows'}</small></span><svg class="ln-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${IS_WIN ? 'M12 3v12m-5-5 5 5 5-5M4 20h16' : 'M5 12h14m-6-6 6 6-6 6'}"/></svg></a>`;
