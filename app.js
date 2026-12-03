@@ -997,7 +997,7 @@ function pageDiscord() {
 <section class="content"><div class="wrap"><div class="rsrch panel"><input type="search" class="rsrch-in" placeholder="Найти в правилах: кража, смерть персонажа, драка, оскорбления…" aria-label="Поиск по правилам"><span class="rsrch-n muted"></span><div class="rsrch-hints">${["кража", "смерть персонажа", "бой", "оскорбления", "читы", "возраст"].map(h => `<button type="button" data-rq="${h}">${h}</button>`).join("")}</div></div><section class="rule-sec"><h2><span class="n">§</span>Правила сообщества</h2><div class="body">${r.html}</div></section></div></section>`;
 }
 /* ---------- Лаунчер: файл лежит в launcher/, адрес launcher/config.json вшит в программу — не менять ---------- */
-const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: '1DFBD661FEF351A7F50352837D768FF11102CC2E33EC8B0D019E6111B6F710E5' };
+const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: '425285187F600E2C538D17BDFA43E4038528FDF67059394F56EB4E040513FF4F' };
 const IS_WIN = /Windows NT/i.test(navigator.userAgent);
 // кнопка-пластина: на Windows скачивает Setup, на остальных ведёт на страницу лаунчера
 const lnPlate = () => `<a class="ln-plate" ${IS_WIN ? `href="${LAUNCHER.file}" download` : 'href="#launcher"'}><img src="assets/launcher-emblem.webp" alt="" width="84" height="84"><span class="ln-txt"><b>${IS_WIN ? 'Скачать лаунчер' : 'Лаунчер сервера'}</b><small>${IS_WIN ? 'Windows 10/11 · 64-bit' : 'Только для Windows'}</small></span><svg class="ln-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${IS_WIN ? 'M12 3v12m-5-5 5 5 5-5M4 20h16' : 'M5 12h14m-6-6 6 6-6 6'}"/></svg></a>`;
@@ -1010,7 +1010,7 @@ function launcherHTML() {
     ['Выбери папку и нажми «Установить»', 'Права администратора не нужны.'],
     ['Запусти Steam, затем лаунчер', 'Войди в аккаунт, на котором есть Conan Exiles.'],
     ['Дождись модов', 'Лаунчер сам подпишет тебя на недостающие моды и скачает их.'],
-    ['Нажми «ИГРАТЬ»', 'Когда появится «Все моды на месте», можно заходить на сервер.']
+    ['Нажми «ИГРАТЬ»', 'Когда прозвучит сигнал и появится «Проверено», можно заходить на сервер.']
   ];
   return `<section class="panel ln-panel" aria-labelledby="lnTitle">
   <div class="ln-top"><div><div class="eyebrow">Вход на сервер</div><h2 id="lnTitle">Лаунчер Меттенхейма</h2><p class="muted">Скачивает моды и подключает к серверу.</p></div>
@@ -1028,7 +1028,7 @@ function pageStart() {
     ['Прочитай правила', 'Ознакомься с правилами сообщества и ролевой игры, прежде чем вступать в сцену.', 'rules', 'Правила сервера'],
     ['Собери анкету', 'Выбери сторону, происхождение и предысторию, напиши квенту. Войди в личный кабинет через Discord и отправь квенту мастерам — ответ придёт в кабинет и в личку.', 'anketa', 'Открыть анкету'],
     ['Дождись решения мастеров', 'Мастер прочитает квенту и примет её, вернёт на доработку или отклонит. Решение придёт в кабинет и в личку Discord. После принятия бот откроет тебе личный канал персонажа, выдаст роли и сменит ник на «номер | имя».', 'cabinet', 'Личный кабинет'],
-    ['Подключись', 'Скачай лаунчер, дождись «Все моды на месте» и нажми «ИГРАТЬ». Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
+    ['Подключись', 'Скачай лаунчер, дождись «Проверено» и нажми «ИГРАТЬ». Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
   ];
   return head({ eyebrow: 'Первые шаги', title: 'Как начать играть', lead: 'От знакомства с городом до первой ролевой сцены — шаг за шагом.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'start') + `
 <section class="content"><div class="wrap">${launcherBar('Моды весят около 27 ГБ. Поставь лаунчер заранее, пока мастера читают квенту.')}<div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
