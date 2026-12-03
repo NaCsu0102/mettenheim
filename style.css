@@ -3277,3 +3277,17 @@ body.intro .hero-core .ring { animation: none !important; }
 /* Пул Талбота в конструкторе тела */
 .bl-lv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px}.bl-lv>span{font-weight:600}.bl-lv select{min-width:220px;max-width:100%}.bl-lv small{flex-basis:100%;color:var(--muted,#a89a86);font-size:12.5px}.bl-organ{margin:0 0 18px}
 
+/* Лаунчер */
+.ln-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; }
+.btn.ln-btn { flex-direction: column; align-items: center; gap: 2px; padding: 14px 30px; text-align: center; background: linear-gradient(180deg, #e3b14d, #a8781f); border-color: #f2cc72; color: #1a0f05; }
+.btn.ln-btn:hover { background: linear-gradient(180deg, #f0c466, #b98728); color: #1a0f05; }
+.ln-btn b { font-size: 20px; font-weight: 400; } .ln-btn small { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.ln-only { margin: 0; color: var(--parch); max-width: 44ch; }
+.ln-panel { margin-top: 32px; padding: clamp(18px, 3vw, 34px); }
+.ln-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; } .ln-top h2 { margin: 4px 0 6px; }
+.ln-req { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px; margin: 24px 0; padding: 16px 0; border: solid var(--rivet); border-width: 1px 0; }
+.ln-req dt { color: var(--smoke); font-size: 14px; } .ln-req dd { margin: 2px 0 0; color: var(--parch); }
+.ln-steps { margin: 0; padding-left: 26px; display: grid; gap: 12px; } .ln-steps li::marker { color: var(--brass); font-family: var(--f-display); }
+.ln-steps b { display: block; color: var(--parch); } .ln-steps span { color: var(--smoke); }
+.ln-warn { margin-top: 24px; padding: 14px 18px; border: 1px solid var(--brass); } .ln-warn p { margin: 6px 0 0; } .ln-sha { font-size: 13px; color: var(--smoke); } .ln-sha code { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .ln-req { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ln-cta .ln-btn, .ln-top .ln-btn { width: 100%; } }

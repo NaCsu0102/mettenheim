@@ -252,6 +252,7 @@ function pageHomeRaw() {
 <section class="section tight hub-sec"><div class="wrap"><div class="hub panel">
   <div class="hub-main"><div class="eyebrow">Добро пожаловать</div><h2>Меттенхейм ждёт</h2>
   <p>Ролевой сервер Conan Exiles о городе пара, стали и Люмерита. Два Дома спорят о будущем: Талбот хочет отдать машины всему Лимну, Дорн — удержать их силой. А за стенами расползается Гниль. Придумай персонажа, выбери сторону и напиши квенту — мастера прочитают её и впустят тебя в город.</p>
+  ${launcherBtn()}
   <div class="welcome-btns"><a class="btn" href="#anketa">Создать персонажа</a><a class="btn ghost" href="#start">Как начать играть</a><a class="btn ghost" href="#city">О городе</a></div>
   <p class="city-line" id="statsMount"></p></div>
   <div class="hub-side"><div id="commMount"></div><div class="community hub-links">
@@ -978,6 +979,29 @@ function pageDiscord() {
   return head({ eyebrow: 'Сообщество', title: 'Правила Discord', lead: 'Как общаться на сервере проекта, какие каналы для чего и куда писать администрации.', bg: 'assets/codex/rules.webp', crumbs: 'Правила' }) + `
 <section class="content"><div class="wrap"><div class="rsrch panel"><input type="search" class="rsrch-in" placeholder="Найти в правилах: кража, смерть персонажа, драка, оскорбления…" aria-label="Поиск по правилам"><span class="rsrch-n muted"></span><div class="rsrch-hints">${["кража", "смерть персонажа", "бой", "оскорбления", "читы", "возраст"].map(h => `<button type="button" data-rq="${h}">${h}</button>`).join("")}</div></div><section class="rule-sec"><h2><span class="n">§</span>Правила сообщества</h2><div class="body">${r.html}</div></section></div></section>`;
 }
+/* ---------- Лаунчер: файл лежит в launcher/, адрес launcher/config.json вшит в программу — не менять ---------- */
+const LAUNCHER = { file: 'launcher/ChroniclesLauncherSetup.exe', sha: 'D98BEE6E4FD4B4622F33028E5539EB41882E84D66CC5C32130A40591F1A4737F' };
+const IS_WIN = /Windows NT/i.test(navigator.userAgent);
+const launcherBtn = () => IS_WIN
+  ? `<div class="ln-cta"><a class="btn ln-btn" href="${LAUNCHER.file}" download><b>Скачать лаунчер</b><small>Windows 10/11 · 64-bit</small></a><a class="ln-more" href="#launcher">Как установить</a></div>`
+  : `<div class="ln-cta"><a class="btn ln-btn" href="#launcher"><b>Лаунчер сервера</b><small>Только для Windows</small></a><p class="ln-only">Лаунчер работает только на Windows. Скачай его с компьютера.</p></div>`;
+function launcherHTML() {
+  const steps = [
+    ['Скачай Setup', 'Бери файл только с нашего сайта.'],
+    ['Нажми «Установить»', 'Права администратора не нужны.'],
+    ['Запусти Steam, затем лаунчер', 'Войди в аккаунт, на котором есть Conan Exiles.'],
+    ['Дождись модов', 'Лаунчер сам подпишет тебя на недостающие моды и скачает их.'],
+    ['Нажми «ИГРАТЬ»', 'Когда появится «Все моды на месте», можно заходить на сервер.']
+  ];
+  return `<section class="panel ln-panel" aria-labelledby="lnTitle">
+  <div class="ln-top"><div><div class="eyebrow">Вход на сервер</div><h2 id="lnTitle">Лаунчер Меттенхейма</h2><p class="muted">Скачивает моды и подключает к серверу.</p></div>
+  ${IS_WIN ? `<a class="btn ln-btn" href="${LAUNCHER.file}" download><b>Скачать лаунчер</b><small>Windows 10/11 · 64-bit</small></a>` : '<p class="ln-only">Лаунчер только для Windows. Открой эту страницу на компьютере, чтобы скачать его.</p>'}</div>
+  <dl class="ln-req"><div><dt>Система</dt><dd>Windows 10/11, 64-bit</dd></div><div><dt>Игра</dt><dd>Steam и Conan Exiles Enhanced</dd></div><div><dt>Моды</dt><dd>около 27 ГБ</dd></div><div><dt>Свободное место</dt><dd>примерно 55 ГБ</dd></div></dl>
+  <ol class="ln-steps">${steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>
+  <div class="ln-warn"><b>Предупреждение Windows</b><p>У файла нет цифровой подписи, поэтому Windows SmartScreen может показать предупреждение. Скачивай лаунчер только с нашего сайта.</p>
+  <p class="ln-sha">SHA-256 файла: <code>${LAUNCHER.sha}</code></p></div>
+</section>`;
+}
 function pageStart() {
   const steps = [
     ['Познакомься с миром', 'Меттенхейм живёт между двумя заводами и двумя взглядами на будущее. Прочитай о городе, Люмерите и домах Талбот и Дорн.', 'city', 'Открыть город'],
@@ -985,10 +1009,10 @@ function pageStart() {
     ['Прочитай правила', 'Ознакомься с правилами сообщества и ролевой игры, прежде чем вступать в сцену.', 'rules', 'Правила сервера'],
     ['Собери анкету', 'Выбери сторону, происхождение и предысторию, напиши квенту. Войди в личный кабинет через Discord и отправь квенту мастерам — ответ придёт в кабинет и в личку.', 'anketa', 'Открыть анкету'],
     ['Дождись решения мастеров', 'Мастер прочитает квенту и примет её, вернёт на доработку или отклонит. Решение придёт в кабинет и в личку Discord. После принятия бот откроет тебе личный канал персонажа, выдаст роли и сменит ник на «номер | имя».', 'cabinet', 'Личный кабинет'],
-    ['Подключись', 'Сервер работает на Conan Exiles на Unreal Engine 5. Модлист собирается — ссылка появится в Discord и на сайте. Если что-то не работает, загляни в FAQ.', 'faq', 'Частые вопросы']
+    ['Подключись', 'Скачай лаунчер, дождись «Все моды на месте» и нажми «ИГРАТЬ». Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
   ];
   return head({ eyebrow: 'Первые шаги', title: 'Как начать играть', lead: 'От знакомства с городом до первой ролевой сцены — шаг за шагом.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'start') + `
-<section class="content"><div class="wrap"><div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol></div></section>`;
+<section class="content"><div class="wrap"><div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
 }
 function pageFaq() {
   return head({ eyebrow: 'Помощь игрокам', title: 'Частые вопросы', lead: 'Собранные вопросы о сервере, персонажах, классах и ремесле.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'faq') + `
@@ -1268,15 +1292,9 @@ function pageGallery() { return head({ eyebrow: 'Город · мастерск�
 function pageResidents() { return head({ eyebrow: 'Город · перепись', title: 'Жители Меттенхейма', lead: 'Все персонажи, чьи квенты приняли мастера. Ищи соседей, союзников и врагов для своей истории.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap" id="rsMount"></div></section>`; }
 /* ---------- Новые страницы разделов ---------- */
 function pageLauncher() {
-  return head({ eyebrow: 'Важное · подготовка к игре', title: 'Лаунчер', lead: 'Как попасть на сервер: игра, моды и подключение. Свой лаунчер проекта появится здесь — он сам скачает моды и подключит к серверу.', bg: 'assets/codex/workshop.webp', crumbs: 'Важное' }) + `
-<section class="content"><div class="wrap">
-<article class="panel cab-empty"><div class="eyebrow">Скоро</div><h3>Лаунчер Меттенхейма готовится</h3><p class="muted">Когда он выйдет, здесь будет кнопка скачивания и инструкция. Пока заходим по-старому — три шага ниже.</p></article>
-<div class="sec-head" style="margin-top:40px"><div class="eyebrow">Как зайти сейчас</div><h2>Три шага</h2></div>
-<div class="grid3">
-  <div class="panel"><div class="eyebrow">1</div><h3>Игра</h3><p class="muted">Conan Exiles Enhanced в Steam. Сервер работает на Unreal Engine 5.</p></div>
-  <div class="panel"><div class="eyebrow">2</div><h3>Моды</h3><p class="muted">Подпишись на коллекцию в Steam Workshop и дождись загрузки. Список и частые ошибки — во вкладке <a href="#modlist">Модлист</a>.</p></div>
-  <div class="panel"><div class="eyebrow">3</div><h3>Подключение</h3><p class="muted">Адрес сервера: <b>145.239.130.3:7790</b>. Вход — после того как мастера примут квенту.</p></div>
-</div></div></section>`;
+  return head({ eyebrow: 'Важное · подготовка к игре', title: 'Лаунчер', lead: 'Скачай, установи и заходи на сервер: моды лаунчер поставит сам.', bg: 'assets/codex/workshop.webp', crumbs: 'Важное' }) + `
+<section class="content"><div class="wrap">${launcherHTML()}
+<p class="muted" style="margin-top:22px">Адрес сервера: <b>145.239.130.3:7790</b>. Вход — после того как мастера примут квенту. Частые ошибки с модами — во вкладке <a href="#modlist">Модлист</a>.</p></div></section>`;
 }
 function pageLaws() {
   const I = M.inquisition || {};
