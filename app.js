@@ -500,7 +500,7 @@ function mountBuilder() {
     const chaos = origin().id === 'ice' ? 'ice' : 'fire', KS = M.kings.filter(k => k.chaos === chaos);
     if (isInf() && !KS.some(k => k.id === st.ik)) st.ik = KS[0].id;
     const KK = M.kings.find(k => k.id === st.ik);
-    $('#bUnique').innerHTML = isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><span class="ctrl-label">Дом Короля</span><div class="chips">${KS.map(k => chip('ik', k.id, k.name + ' · ' + k.sin, st.ik)).join('')}</div>${KK ? `<div class="onote"><strong>${KK.name} · ${KK.title}</strong><p>Грех — ${KK.sin.toLowerCase()}. Питается: ${KK.feed}. <a href="#inferno">Подробнее о Домах и голоде</a></p></div>` : ''}` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
+    $('#bUnique').innerHTML = isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><span class="ctrl-label">Дом Короля</span><div class="chips">${KS.map(k => chip('ik', k.id, k.name + ' · ' + k.sin, st.ik)).join('')}</div>${KK ? `<div class="onote"><strong>${KK.name} · ${KK.title}</strong><p>Грех — ${KK.sin.toLowerCase()}. Питается: ${KK.feed}. <a href="#inferno-${KK.id}">Подробнее о Доме ${KK.gen}</a></p></div>` : ''}` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
     $('#bUniqueNote').hidden = st.u !== 'construct';
     const curse = M.curses.find(x => x.id === st.cu) || M.curses[0];
     $('#bCurse').hidden = st.u !== 'curse';
@@ -1269,6 +1269,11 @@ function pageCraft() { return head({ eyebrow: 'Мастерская · ката�
 function pageArmor() { return head({ eyebrow: 'Мастерская · заготовка', title: 'Бронник', lead: 'Выбери корпус — лёгкий, средний или тяжёлый — и навесь на него детали: наручи, наплечники, нагрудную пластину, поножи и накладки. У каждого корпуса своя особенность и своя уникальная деталь.', bg: 'assets/codex/workshop.webp', crumbs: 'Мастерская' }) + subnav(WORK_NAV, 'armor') + `<section class="content"><div class="wrap" id="armorMount"></div></section>`; }
 
 /* ================= РОУТЕР ================= */
+// Дома Королей на странице инферналов: каждая ссылка открывает карточку своего Дома
+function kingLinks() {
+  const row = (c, t) => `<h3 class="inf-sub ${c}">${t}</h3><div class="kl-grid">${M.kings.filter(k => k.chaos === c).map(k => `<a class="kl k-${c}" href="#inferno-${k.id}"><img src="assets/seals/${k.id}.webp?v=2" alt="" width="52" height="52"><span><b>Дом ${k.gen}</b><small>${k.sin}</small></span></a>`).join('')}</div>`;
+  return `<section class="panel kl-box" aria-labelledby="klTitle"><h2 id="klTitle">Дома Королей Инферно</h2><p class="muted">Каждый инфернал принадлежит одному из десяти Домов. Нажми на Дом, чтобы прочитать о его Короле, даре, клейме и голоде.</p>${row('fire', 'Огненные Дома')}${row('ice', 'Ледяные Дома')}<a class="btn" href="#inferno">Всё об Инферно и голоде</a></section>`;
+}
 function pageInferno() { return head({ eyebrow: 'Расы · инферналы', title: 'Инферно и Короли', lead: 'Мир под миром. Десять великих Домов, десять грехов — и голод, который инфернал приносит с собой в Меттенхейм.', bg: 'assets/codex/peoples.webp', crumbs: 'Народы' }) + subnav(PEOPLE_NAV, 'inferno') + `<section class="content"><div class="wrap">${window.Inferno.pageHTML()}</div></section>`; }
 function pageNews() { return head({ eyebrow: 'Город · на связи', title: 'Новости и события', lead: 'Анонсы из нашего Discord и календарь событий сервера. Записаться на событие можно одним нажатием.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap" id="newsMount"></div></section>`; }
 function pageHero() { return head({ eyebrow: 'Перепись Меттенхейма', title: 'Личное дело', lead: 'Открытая карточка жителя города. Квента и данные игрока остаются у мастеров.', bg: 'assets/codex/city-v2.webp', crumbs: 'Жители' }) + `<section class="content"><div class="wrap" id="heroMount"></div></section>`; }
@@ -1362,7 +1367,7 @@ const ROUTES = {
 };
 function resolve(raw) {
   let key = raw, arg = null;
-  const m = raw.match(/^(rules|people|class|tree|hero|chat|gallery|guild)-(.+)$/);
+  const m = raw.match(/^(rules|people|class|tree|hero|chat|gallery|guild|inferno)-(.+)$/);
   if (m) { key = m[1] === 'class' ? 'classes' : m[1]; arg = m[2]; }
   if (key === 'rules' && arg === 'discord') { key = 'discord'; arg = null; }
   const chapter = key === 'people' ? 'people-' + arg : key;
@@ -1440,7 +1445,7 @@ function route() {
   r[1] && r[1](arg);
   { const subs = groupSubs(groupOf(chapter)); const at = $('.doc-main', view) || $('section.content .wrap', view);
     if (subs && subs.length > 1 && at) at.insertAdjacentHTML('afterbegin', `<nav class="grp-tabs" aria-label="Вкладки раздела">${subs.map(([sid, st]) => `<a href="#${sid}"${sid === chapter ? ' aria-current="page"' : ''}>${st}</a>`).join('')}</nav>`); }
-  if (chapter === 'people-infernals') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', `<div class="slot-box" data-slot="infernal"></div><p class="note" style="margin:0 0 22px">Короли, грехи и голод инферналов — в главе <a href="#inferno">Инферно и Короли</a>.</p>`); }
+  if (chapter === 'people-infernals') { const m = $('.doc-main', view) || $('section.content .wrap', view); const tabs = m && $('.grp-tabs', m), h = `<div class="slot-box" data-slot="infernal"></div>${kingLinks()}`; if (tabs) tabs.insertAdjacentHTML('afterend', h); else if (m) m.insertAdjacentHTML('afterbegin', h); }
   if (chapter === 'people-goblins') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="goblin"></div>'); }
   if (chapter === 'curses') { const m = $('.doc-main', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="curse"></div>'); }
   window.Cabinet && window.Cabinet.fillSlots(view);
@@ -1452,7 +1457,8 @@ function route() {
   document.body.classList.toggle('home-mode', key === 'home'); introSync(); if (key === 'home') homeReveal();
   if (key === 'tree') window.Tree.mount($('#treeMount'), arg || 'fighter');
   if (!(lastRoute === 'tree' && key === 'tree')) scrollTo({ top: 0, behavior: 'instant' });
-  markNav(raw);
+  if (key === 'inferno' && arg) { const k = document.getElementById('king-' + arg); if (k) { k.classList.add('king-hit'); k.scrollIntoView({ block: 'center', behavior: 'instant' }); } }
+  markNav(key === 'inferno' ? key : raw);
   document.title = key === 'home' ? 'Хроники Меттенхейма' : ($('h1', view)?.textContent || '') + ' · Хроники Меттенхейма';
   $('#drawer').hidden = true; $('.pal')?.remove();
   lastRoute = key;

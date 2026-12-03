@@ -3298,3 +3298,13 @@ body.intro .hero-core .ring { animation: none !important; }
 .ln-steps b { display: block; color: var(--parch); } .ln-steps span { color: var(--smoke); }
 .ln-warn { margin-top: 24px; padding: 14px 18px; border: 1px solid var(--brass); } .ln-warn p { margin: 6px 0 0; } .ln-sha { font-size: 13px; color: var(--smoke); } .ln-sha code { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .ln-req { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ln-cta { width: 100%; } .ln-plate { width: 100%; grid-template-columns: 76px 1fr 24px; gap: 12px; padding-right: 18px; } .ln-txt b { font-size: 18px; } .ln-bar { padding: 18px; } }
+
+/* Дома Королей на странице инферналов */
+.kl-box { margin: 0 0 30px; padding: clamp(18px, 3vw, 28px); } .kl-box h2 { margin: 0 0 6px; } .kl-box .inf-sub { margin: 20px 0 10px; } .kl-box > .btn { margin-top: 22px; }
+.kl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.kl { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--rivet); background: rgba(15, 11, 8, .6); color: var(--parch); text-decoration: none; transition: border-color .2s, background .2s; }
+.kl img { width: 52px; height: 52px; object-fit: contain; flex: none; } .kl b { display: block; font-weight: 600; } .kl small { font-size: 13.5px; } .kl.k-fire small { color: #f0946a; } .kl.k-ice small { color: #9fd2ee; }
+.kl:hover, .kl:focus-visible { color: var(--parch); background: rgba(60, 40, 24, .6); } .kl.k-fire:hover, .kl.k-fire:focus-visible { border-color: #d0603c; } .kl.k-ice:hover, .kl.k-ice:focus-visible { border-color: #6fb3d6; }
+.king-hit { outline: 2px solid var(--brass); outline-offset: 4px; }
+@media (max-width: 1300px) { .kl { flex-direction: column; text-align: center; gap: 6px; padding: 10px 6px; } }
+@media (max-width: 700px) { .kl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
