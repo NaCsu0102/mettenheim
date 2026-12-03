@@ -4,6 +4,7 @@
   "gamePort": 7790,
   "queryPort": 27016,
   "discord": "https://discord.gg/YgPugJAWYe",
+  "discordAppId": "1578094297209901076",
   "updateUrl": "https://nacsu0102.github.io/mettenheim/launcher/config.json",
   "totalSizeGb": 27,
   "mods": [
