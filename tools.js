@@ -74,12 +74,12 @@ function heroHTML(cid) {
   const h = CLS_HERO[cid]; if (!h) return '';
   return `<div class="tree-hero" style="--hc:${h[1]};--hc2:${h[2]}" aria-hidden="true"><i class="th-smoke a"></i><i class="th-smoke b"></i><i class="th-smoke c"></i>${constellation(cid)}<img src="${h[0]}" alt="" title="${esc(h[3])}"></div>`;
 }
-const NODE_COST = { minor: 40, fork: 50, ability: 60, school: 60, upgrade: 90, bridge: 30, root: 0, gap: 40, core: 0 };
+const NODE_COST = { minor: 10, fork: 12, ability: 15, school: 15, upgrade: 22, bridge: 8, root: 0, gap: 10, core: 0 };
 const NODE_BONUS = { minor: 1, fork: 1, ability: 1, school: 1, upgrade: 2, bridge: 0, root: 0, gap: 1, core: 0 };
 const STAT_CAP = 10;
 const TREE_CAP = 6; // древо поднимает куб максимум до +6; до общего капа +10 добирают раса, предметы, еда, зелья, протезы
 // Второе призвание: максимум 2 класса. Условия открытия, разовый взнос и наценка на узлы второго класса.
-const CLASS_STEP = 200; // вход во 2-й класс 200 опыта, в 3-й 400, в 4-й 600, в 5-й 800
+const CLASS_STEP = 50; // вход во 2-й класс 50 опыта (опыт: онлайн, ивенты, работа — см. Ролевую систему)
 // Общие узлы между секторами: мастерство оружия и ремёсла. Бонус к оружию считается вместе с базовым кубом: кап +10 общий.
 const GAPS = [
   [['Хват клинка', 'Мечи, сабли, рапиры и палаши ложатся в руку как родные.', { 'Атака · мечи': 1 }], ['Кузнечное дело', 'Горн, молот и закалка: оружие и броня у кузнечной станции.', { 'Ремесло · кузнец': 1 }], ['Мастер клинка', 'Клинок становится продолжением руки.', { 'Атака · мечи': 1 }]],
@@ -184,7 +184,7 @@ const TALENTS = {
   'mage-2': [ // Тени
     ['', '', { 'Самообладание': 1 }],
     ['Шаг из темноты', 'Тени ближе, чем кажется. Ступень Подмастерье: ещё 2 простых в пул. Резервуар +2.', { 'Скрытность': 1, 'Резервуар': 2 }],
-    ['', '', { 'Запугивание': 1 }, []],
+    ['', '', { 'Внимательность': 1 }, []],
     ['', '', { 'Самообладание': 2 }]
   ],
   'mage-3': [ // Крови — урон и исцеление
@@ -269,9 +269,9 @@ const TALENTS = {
 const TREE_RULES = [
   ['Одно древо', 'Древо общее для всех. В центре — Пробуждение, вокруг пять секторов классов, между ними — узлы мастерства: оружие, ремесло и добыча.'],
   ['Выбор класса', 'Путь начинается с выбора класса. Класс из анкеты — стартовый и бесплатный. Войдя в класс, выбираешь одну его способность и получаешь ресурс класса.'],
-  ['Новые классы', 'Можно взять второй класс, если дойти до него по связям, — за 200 опыта. Больше двух классов у персонажа не бывает. Узлы класса берутся только после входа в класс. Маг не совмещается с другими классами: магом становятся при создании персонажа, и маг не может войти в другой класс.'],
+  ['Новые классы', 'Можно взять второй класс, если дойти до него по связям, — за 50 опыта. Больше двух классов у персонажа не бывает. Узлы класса берутся только после входа в класс. Маг не совмещается с другими классами: магом становятся при создании персонажа, и маг не может войти в другой класс.'],
   ['Управление', 'Одно нажатие на узел — выбрать и прочитать описание. Второе нажатие — изучить, а если уже изучен — забыть. ПКМ — забыть. Тяни поле, колесо — масштаб.'],
-  ['Опыт', 'Малый узел и узел мастерства 40, развилка 50, способность и заклинание 60, вершина 90, перекрёсток 30.'],
+  ['Опыт', 'Малый узел и узел мастерства 10, развилка 12, способность и заклинание 15, вершина 22, перекрёсток 8. Активный игрок получает около 30 опыта в неделю.'],
   ['Порядок', 'Узел можно изучить, только если рядом уже есть изученный.'],
   ['Всё — плюсы к кубам', 'Каждый узел даёт бонус к кубу: малые и способности +1, вершины +2. Узлы мастерства дают +1 к Атаке определённым оружием, к Магии посохами или к Ремеслу и Добыче своего дела.'],
   ['Кап древа +6', 'Древо поднимает любой куб максимум до +6, вместе с бонусом к оружию: Атака +5 и «Атака · мечи» +2 дают с мечом +6, а не +7. Лишнее сгорает. До общего капа +10 добирают раса, предметы, еда, зелья и протезы.'],
@@ -594,39 +594,39 @@ const ART_FALLBACK = { pistol: 'revolver', long: 'rifle', shot: 'rifle', heavy: 
 const WEAPON_GROUPS = [['sword', 'Мечи'], ['dagger', 'Кинжалы и тесаки'], ['blunt', 'Топоры и дробящее'], ['polearm', 'Древковое'], ['pistol', 'Пистоли'], ['long', 'Винтовки и мушкеты'], ['shot', 'Дробовики'], ['heavy', 'Тяжёлое'], ['bow', 'Луки и арбалеты']];
 // dmg — урон в ЕУ; range — дистанция в тайлах; cone — ближний конус; hands — 1/2; ap — Апарту; extra — особенность самого оружия (не способность)
 const WEAPONS = [
-  { id: 'sword', fam: 'sword', name: 'Меч', kind: 'melee', note: 'Полуторный, рубяще-колющий', dmg: 2, hands: 1, ap: true },
-  { id: 'sabre', fam: 'sword', name: 'Сабля', kind: 'melee', note: 'Одноручная, изогнутая, рубящая', dmg: 2, hands: 1, ap: true },
-  { id: 'rapier', fam: 'sword', name: 'Рапира', kind: 'melee', note: 'Тонкий колющий клинок дуэлянта', dmg: 1, hands: 1, ap: true, extra: 'Точное: +1 к Атаке, в дуэли один на один ещё +1' },
-  { id: 'broadsword', fam: 'sword', name: 'Палаш', kind: 'melee', note: 'Прямой тяжёлый клинок кавалерии', dmg: 3, hands: 1, ap: true },
-  { id: 'canesword', fam: 'sword', name: 'Трость-шпага', kind: 'melee', note: 'Клинок спрятан в трости', dmg: 1, hands: 1, ap: true, extra: 'Точное: +1 к Атаке. В ножнах выглядит как обычная трость' },
-  { id: 'greatsword', fam: 'sword', name: 'Двуручный меч', kind: 'melee', note: 'Длинный клинок, держит дистанцию', dmg: 4, hands: 2, ap: true },
-  { id: 'chainsword', fam: 'sword', name: 'Цепной меч', kind: 'melee', note: 'Паровой привод гонит зубья по кромке', dmg: 4, hands: 2, ap: true, extra: 'Громкий: слышно за 10 тайлов' },
-  { id: 'dagger', fam: 'dagger', name: 'Кинжал', kind: 'melee', note: 'Короткий, легко спрятать', dmg: 1, hands: 1, ap: true, extra: 'Быстрое: вторая атака ДОП за 1 ресурс класса' },
-  { id: 'stiletto', fam: 'dagger', name: 'Стилет', kind: 'melee', note: 'Узкое жало, ищет щели в броне', dmg: 1, hands: 1, ap: true, extra: 'Точное: +1 к Атаке' },
-  { id: 'cleaver', fam: 'dagger', name: 'Тесак', kind: 'melee', note: 'Одноручный, рубящий', dmg: 2, hands: 1, ap: true },
-  { id: 'axe', fam: 'blunt', name: 'Боевой топор', kind: 'melee', note: 'Одноручный, рубящий', dmg: 2, hands: 1, ap: true },
-  { id: 'mace', fam: 'blunt', name: 'Булава', kind: 'melee', note: 'Дробит и мнёт доспех', dmg: 2, hands: 1, ap: true },
-  { id: 'gauntlet', fam: 'blunt', name: 'Паровой кастет', kind: 'melee', note: 'Латная перчатка с поршнем', dmg: 2, hands: 1, ap: true, extra: 'Рука остаётся свободной для предметов' },
-  { id: 'hammer', fam: 'blunt', name: 'Паровой молот', kind: 'melee', note: 'Двуручный, дробящий', dmg: 4, hands: 2, ap: true },
-  { id: 'spear', fam: 'polearm', name: 'Копьё', kind: 'melee', note: 'Древковое, колющее', dmg: 2, hands: 2, range: 2, ap: true },
+  { id: 'sword', fam: 'sword', name: 'Меч', kind: 'melee', note: 'Полуторный, рубяще-колющий', dmg: 3, hands: 1, ap: true },
+  { id: 'sabre', fam: 'sword', name: 'Сабля', kind: 'melee', note: 'Одноручная, изогнутая, рубящая', dmg: 3, hands: 1, ap: true },
+  { id: 'rapier', fam: 'sword', name: 'Рапира', kind: 'melee', note: 'Тонкий колющий клинок дуэлянта', dmg: 2, hands: 1, ap: true, extra: 'Точное: +1 к Атаке, в дуэли один на один ещё +1' },
+  { id: 'broadsword', fam: 'sword', name: 'Палаш', kind: 'melee', note: 'Прямой тяжёлый клинок кавалерии', dmg: 4, hands: 1, ap: true, extra: 'Тяжёлое: нужна Атлетичность +2, иначе −1 к Атаке' },
+  { id: 'canesword', fam: 'sword', name: 'Трость-шпага', kind: 'melee', note: 'Клинок спрятан в трости', dmg: 2, hands: 1, ap: true, extra: 'Точное: +1 к Атаке. В ножнах выглядит как обычная трость' },
+  { id: 'greatsword', fam: 'sword', name: 'Двуручный меч', kind: 'melee', note: 'Длинный клинок, держит дистанцию', dmg: 5, hands: 2, ap: true, extra: 'Парирование: +1 к Защите, пока меч в руках' },
+  { id: 'chainsword', fam: 'sword', name: 'Цепной меч', kind: 'melee', note: 'Паровой привод гонит зубья по кромке', dmg: 5, hands: 2, ap: true, extra: 'Громкий: слышно за 10 тайлов' },
+  { id: 'dagger', fam: 'dagger', name: 'Кинжал', kind: 'melee', note: 'Короткий, легко спрятать', dmg: 2, hands: 1, ap: true, extra: 'Быстрое: вторая атака ДОП за 1 ресурс класса' },
+  { id: 'stiletto', fam: 'dagger', name: 'Стилет', kind: 'melee', note: 'Узкое жало, ищет щели в броне', dmg: 2, hands: 1, ap: true, extra: 'Точное: +1 к Атаке' },
+  { id: 'cleaver', fam: 'dagger', name: 'Тесак', kind: 'melee', note: 'Одноручный, рубящий', dmg: 3, hands: 1, ap: true },
+  { id: 'axe', fam: 'blunt', name: 'Боевой топор', kind: 'melee', note: 'Одноручный, рубящий', dmg: 3, hands: 1, ap: true },
+  { id: 'mace', fam: 'blunt', name: 'Булава', kind: 'melee', note: 'Дробит и мнёт доспех', dmg: 3, hands: 1, ap: true, extra: 'Дробящее: −1 к КБ цели' },
+  { id: 'gauntlet', fam: 'blunt', name: 'Паровой кастет', kind: 'melee', note: 'Латная перчатка с поршнем', dmg: 3, hands: 1, ap: true, extra: 'Дробящее: −1 к КБ цели. Рука остаётся свободной для предметов' },
+  { id: 'hammer', fam: 'blunt', name: 'Паровой молот', kind: 'melee', note: 'Двуручный, дробящий', dmg: 5, hands: 2, ap: true, extra: 'Дробящее: −1 к КБ цели' },
+  { id: 'spear', fam: 'polearm', name: 'Копьё', kind: 'melee', note: 'Древковое, колющее', dmg: 3, hands: 2, range: 2, ap: true },
   { id: 'halberd', fam: 'polearm', name: 'Алебарда', kind: 'melee', note: 'Топор, крюк и пика на одном древке', dmg: 4, hands: 2, range: 2, ap: true },
   { id: 'glaive', fam: 'polearm', name: 'Глефа', kind: 'melee', note: 'Длинный клинок на древке', dmg: 4, hands: 2, range: 2, ap: true },
-  { id: 'pistol', ammo: 'ball', fam: 'pistol', name: 'Капсюльный пистоль', kind: 'ranged', note: 'Однозарядный', dmg: 2, hands: 1, range: 3, extra: 'После выстрела — [ОСН] на перезарядку' },
-  { id: 'pepperbox', ammo: 'ball', fam: 'pistol', name: 'Перечница', kind: 'ranged', note: 'Многоствольный пистоль', dmg: 1, hands: 1, range: 3, extra: '4 выстрела до перезарядки. Быстрое: второй выстрел ДОП за 1 ресурс класса' },
-  { id: 'revolver', ammo: 'cart', fam: 'pistol', name: 'Револьвер', kind: 'ranged', note: 'Барабан на шесть зарядов', dmg: 2, hands: 1, range: 4, extra: '6 выстрелов до перезарядки' },
-  { id: 'musket', ammo: 'ball', fam: 'long', name: 'Мушкет', kind: 'ranged', note: 'Гладкоствольный, дым и грохот', dmg: 3, hands: 2, range: 8, extra: 'После выстрела — [ОСН] на перезарядку' },
-  { id: 'carbine', ammo: 'cart', fam: 'long', name: 'Карабин', kind: 'ranged', note: 'Укороченная винтовка стражи', dmg: 3, hands: 2, range: 7 },
-  { id: 'rifle', ammo: 'cart', fam: 'long', name: 'Винтовка', kind: 'ranged', note: 'Нарезная, дальнобойная', dmg: 4, hands: 2, range: 9, extra: 'Раз в 2 хода — [ОСН] на перезарядку' },
-  { id: 'airgun', ammo: 'pellet', fam: 'long', name: 'Пневматическая винтовка', kind: 'ranged', note: 'На сжатом паре', dmg: 2, hands: 2, range: 7, extra: 'Почти бесшумна: не слышно дальше 3 тайлов' },
-  { id: 'sawnoff', ammo: 'shell', fam: 'shot', name: 'Обрез', kind: 'ranged', note: 'Два ствола в упор', dmg: 3, hands: 1, cone: 2, extra: '2 выстрела до перезарядки' },
-  { id: 'shotgun', ammo: 'shell', fam: 'shot', name: 'Рычажный дробовик', kind: 'ranged', note: 'Картечь, перезарядка рычагом', dmg: 3, hands: 2, cone: 3, extra: 'Раз в 2 хода — [ОСН] на перезарядку' },
-  { id: 'blunderbuss', ammo: 'shell', fam: 'shot', name: 'Мушкетон', kind: 'ranged', note: 'Раструб, бьёт всем, что засыпали', dmg: 4, hands: 2, cone: 3, extra: 'После выстрела — [ОСН] на перезарядку' },
-  { id: 'mortar', ammo: 'grenade', fam: 'heavy', name: 'Ручная мортира', kind: 'ranged', note: 'Метает гранаты', dmg: 3, hands: 2, range: 6, extra: 'Взрыв задевает всех в радиусе 1 тайла. После выстрела — [ОСН] на перезарядку' },
-  { id: 'gatling', ammo: 'belt', fam: 'heavy', name: 'Паровая картечница', kind: 'ranged', note: 'Многоствольная, с котлом за спиной', dmg: 2, hands: 2, range: 5, extra: 'Очередь: 2 атаки за [ОСН], вторая с помехой. Нельзя двигаться в ход стрельбы' },
-  { id: 'bow', ammo: 'arrow', fam: 'bow', name: 'Охотничий лук', kind: 'ranged', note: 'Простой лук из дерева и жил', dmg: 1, hands: 2, range: 6, noSlots: true, extra: 'Простое оружие: улучшения на него не ставятся' },
-  { id: 'mechbow', ammo: 'arrow', fam: 'bow', name: 'Механический лук', kind: 'ranged', note: 'Блоки и тросы, натяжение держит защёлка', dmg: 2, hands: 2, range: 7, extra: 'Тетиву можно держать натянутой без проверки Атлетики' },
-  { id: 'handxbow', ammo: 'bolt', fam: 'bow', name: 'Одноручный арбалет', kind: 'ranged', note: 'Крепится к предплечью', dmg: 2, hands: 1, range: 5, extra: 'Можно носить как доп. оружие вместе с ближним' },
-  { id: 'crossbow', ammo: 'bolt', fam: 'bow', name: 'Механический арбалет', kind: 'ranged', note: 'Тихий, с пружинным взводом', dmg: 3, hands: 2, range: 7 }
+  { id: 'pistol', ammo: 'ball', fam: 'pistol', name: 'Капсюльный пистоль', kind: 'ranged', note: 'Однозарядный', dmg: 4, hands: 1, range: 3, extra: 'После выстрела — [ОСН] на перезарядку' },
+  { id: 'pepperbox', ammo: 'ball', fam: 'pistol', name: 'Перечница', kind: 'ranged', note: 'Многоствольный пистоль', dmg: 2, hands: 1, range: 3, extra: '4 выстрела до перезарядки. Быстрое: второй выстрел ДОП за 1 ресурс класса' },
+  { id: 'revolver', ammo: 'cart', fam: 'pistol', name: 'Револьвер', kind: 'ranged', note: 'Барабан на шесть зарядов', dmg: 3, hands: 1, range: 4, extra: '6 выстрелов до перезарядки' },
+  { id: 'musket', ammo: 'ball', fam: 'long', name: 'Мушкет', kind: 'ranged', note: 'Гладкоствольный, дым и грохот', dmg: 5, hands: 2, range: 8, extra: 'После выстрела — [ОСН] на перезарядку' },
+  { id: 'carbine', ammo: 'cart', fam: 'long', name: 'Карабин', kind: 'ranged', note: 'Укороченная винтовка стражи', dmg: 4, hands: 2, range: 7, extra: 'Магазин на 5 выстрелов, потом [ОСН] на перезарядку' },
+  { id: 'rifle', ammo: 'cart', fam: 'long', name: 'Винтовка', kind: 'ranged', note: 'Нарезная, дальнобойная', dmg: 5, hands: 2, range: 9, extra: 'Раз в 2 хода — [ОСН] на перезарядку' },
+  { id: 'airgun', ammo: 'pellet', fam: 'long', name: 'Пневматическая винтовка', kind: 'ranged', note: 'На сжатом паре', dmg: 3, hands: 2, range: 7, extra: 'Почти бесшумна: не слышно дальше 3 тайлов' },
+  { id: 'sawnoff', ammo: 'shell', fam: 'shot', name: 'Обрез', kind: 'ranged', note: 'Два ствола в упор', dmg: 4, hands: 1, cone: 2, extra: '2 выстрела до перезарядки' },
+  { id: 'shotgun', ammo: 'shell', fam: 'shot', name: 'Рычажный дробовик', kind: 'ranged', note: 'Картечь, перезарядка рычагом', dmg: 4, hands: 2, cone: 3, extra: 'Раз в 2 хода — [ОСН] на перезарядку' },
+  { id: 'blunderbuss', ammo: 'shell', fam: 'shot', name: 'Мушкетон', kind: 'ranged', note: 'Раструб, бьёт всем, что засыпали', dmg: 5, hands: 2, cone: 3, extra: 'После выстрела — [ОСН] на перезарядку' },
+  { id: 'mortar', ammo: 'grenade', fam: 'heavy', name: 'Ручная мортира', kind: 'ranged', note: 'Метает гранаты', dmg: 4, hands: 2, range: 6, extra: 'Взрыв задевает всех в радиусе 1 тайла. После выстрела — [ОСН] на перезарядку' },
+  { id: 'gatling', ammo: 'belt', fam: 'heavy', name: 'Паровая картечница', kind: 'ranged', note: 'Многоствольная, с котлом за спиной', dmg: 3, hands: 2, range: 5, extra: 'Очередь: 2 атаки за [ОСН], вторая с помехой. Нельзя двигаться в ход стрельбы' },
+  { id: 'bow', ammo: 'arrow', fam: 'bow', name: 'Охотничий лук', kind: 'ranged', note: 'Простой лук из дерева и жил', dmg: 2, hands: 2, range: 6, noSlots: true, extra: 'Простое оружие: улучшения на него не ставятся' },
+  { id: 'mechbow', ammo: 'arrow', fam: 'bow', name: 'Механический лук', kind: 'ranged', note: 'Блоки и тросы, натяжение держит защёлка', dmg: 3, hands: 2, range: 7, extra: 'Тетиву можно держать натянутой без проверки Атлетики' },
+  { id: 'handxbow', ammo: 'bolt', fam: 'bow', name: 'Одноручный арбалет', kind: 'ranged', note: 'Крепится к предплечью', dmg: 3, hands: 1, range: 5, extra: 'Можно носить как доп. оружие вместе с ближним' },
+  { id: 'crossbow', ammo: 'bolt', fam: 'bow', name: 'Механический арбалет', kind: 'ranged', note: 'Тихий, с пружинным взводом', dmg: 4, hands: 2, range: 7, extra: 'Бронебойный: −1 к КБ цели' }
 ];
 const MELEE = ['sword', 'dagger', 'blunt', 'polearm'], FIRE = ['pistol', 'long', 'shot', 'heavy'], RANGED = [...FIRE, 'bow'];
 // t — тир улучшения; fam — для каких видов; fx — dmg (ЕУ), range (тайлы), atk (к кубу атаки), pierce (игнор КБ), ap (даёт Апарту);
