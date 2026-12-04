@@ -454,7 +454,7 @@ async function mountFaces() {
     const mix = []; for (let i = 0; i < 4; i++) mix.push(['talbot', FACE_DEMO.talbot[i]], ['dorn', FACE_DEMO.dorn[i]]);
     const demo = mix.slice(0, Math.max(0, SHOW - real.length)).map(([house, [name, p, o, c, g, line]]) => ({ name, p, o, c, g, line, house }));
     const t = count(rs, 'talbot'), d = count(rs, 'dorn');
-    el.innerHTML = `<div class="sec-head"><div class="eyebrow">Картотека Коллегии</div><h2>Лица Меттенхейма</h2><p>Досье жителей, чьи квенты принял Совет. Новые карточки появляются здесь сами.</p></div>
+    el.innerHTML = `<div class="sec-head"><div class="eyebrow">Реестр Совета</div><h2>Лица Меттенхейма</h2><p>Досье жителей, чьи квенты принял Совет. Новые карточки появляются здесь сами.</p></div>
     <div class="face-grid face-all">${real.map(r => card(r, false)).join('')}${demo.map(r => card(r, true)).join('')}</div>
     <footer class="face-foot face-foot-all"><span class="muted">${t + d ? `В картотеке ${t + d} ${word(t + d)}` : 'Картотека ждёт первых жителей'}</span>
       <a class="btn small" href="#anketa">Завести досье</a><a class="hlink" href="#residents">Все жители →</a></footer>`;
@@ -1119,7 +1119,7 @@ function mountPeople(id) {
       </div>
       <div><div class="people-stage"><img id="pFig" src="${charImg(o.folder, g, c)}" alt="${o.name}"></div>
         <div class="gallery" style="margin-top:8px">${pics.map(([gg, cc]) => `<button data-pic="${gg}-${cc}" aria-pressed="${gg === g && cc === c}" aria-label="${gg === 'male' ? 'Мужчина' : 'Женщина'}, ${M.classes.find(x => x.id === cc).name}"><img src="${charImg(o.folder, gg, cc)}" alt="" loading="lazy"></button>`).join('')}</div></div>
-    </div>${o.lore ? loreHTML(o.lore) : ''}`;
+    </div>${p.infernal ? `<div style="margin-top:28px">${kingLinks(o.id)}</div>` : ''}${o.lore ? loreHTML(o.lore) : ''}`;
     $$('[data-pic]').forEach(b => b.addEventListener('click', () => { [g, c] = b.dataset.pic.split('-'); $('#pFig').src = charImg(o.folder, g, c); $$('[data-pic]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); play('card'); }));
   };
   $$('[data-ot]').forEach(b => b.addEventListener('click', () => { $$('[data-ot]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); show(b.dataset.ot); }));
@@ -1299,9 +1299,9 @@ function pageArmor() { return head({ eyebrow: 'Мастерская · заго�
 
 /* ================= РОУТЕР ================= */
 // Дома Королей на странице инферналов: каждая ссылка открывает карточку своего Дома
-function kingLinks() {
-  const row = (c, t) => `<h3 class="inf-sub ${c}">${t}</h3><div class="kl-grid">${M.kings.filter(k => k.chaos === c).map(k => `<a class="kl k-${c}" href="#inferno-${k.id}"><img src="assets/seals/${k.id}.webp?v=2" alt="" width="52" height="52"><span><b>Дом ${k.gen}</b><small>${k.sin}</small></span></a>`).join('')}</div>`;
-  return `<section class="panel kl-box" aria-labelledby="klTitle"><h2 id="klTitle">Дома Королей Инферно</h2><p class="muted">Каждый инфернал принадлежит одному из десяти Домов. Нажми на Дом, чтобы прочитать о его Короле, даре, клейме и голоде.</p>${row('fire', 'Огненные Дома')}${row('ice', 'Ледяные Дома')}<a class="btn" href="#inferno">Всё об Инферно и голоде</a></section>`;
+function kingLinks(only) {
+  const row = (c, t) => `${t ? `<h3 class="inf-sub ${c}">${t}</h3>` : ''}<div class="kl-grid">${M.kings.filter(k => k.chaos === c).map(k => `<a class="kl k-${c}" href="#inferno-${k.id}"><img src="assets/seals/${k.id}.webp?v=2" alt="" width="52" height="52"><span><b>Дом ${k.gen}</b><small>${k.sin}</small></span></a>`).join('')}</div>`;
+  return `<section class="panel kl-box" aria-labelledby="klTitle"><h2 id="klTitle">${only === 'ice' ? 'Ледяные Дома Инферно' : only === 'fire' ? 'Огненные Дома Инферно' : 'Дома Королей Инферно'}</h2><p class="muted">${only ? `Каждый ${only === 'ice' ? 'ледяной' : 'огненный'} инфернал принадлежит одному из этих пяти Домов.` : 'Каждый инфернал принадлежит одному из десяти Домов.'} Нажми на Дом, чтобы прочитать о его Короле, даре, клейме и голоде.</p>${only ? row(only, '') : row('fire', 'Огненные Дома') + row('ice', 'Ледяные Дома')}<a class="btn" href="#inferno">Всё об Инферно и голоде</a></section>`;
 }
 function pageInferno() { return head({ eyebrow: 'Расы · инферналы', title: 'Инферно и Короли', lead: 'Мир под миром. Десять великих Домов, десять грехов — и голод, который инфернал приносит с собой в Меттенхейм.', bg: 'assets/codex/peoples.webp', crumbs: 'Народы' }) + subnav(PEOPLE_NAV, 'inferno') + `<section class="content"><div class="wrap">${window.Inferno.pageHTML()}</div></section>`; }
 function pageNews() { return head({ eyebrow: 'Город · на связи', title: 'Новости и события', lead: 'Анонсы из нашего Discord и календарь событий сервера. Записаться на событие можно одним нажатием.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap" id="newsMount"></div></section>`; }
@@ -1350,21 +1350,21 @@ function mountLauncher() {
 function pageLaws() {
   const I = M.inquisition || {};
   const block = (h, rows) => `<h2>${h}</h2><div class="cards-list">${rows.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>`;
-  return head({ eyebrow: 'Меттенхейм · власть', title: 'Городская власть и законы', lead: 'Кто правит городом, кому он платит и за что здесь наказывают. Хартия даёт Меттенхейму свой Совет, но Корона и её Коллегия всегда рядом.', bg: 'assets/codex/history.webp', crumbs: 'Меттенхейм' }) + `
+  return head({ eyebrow: 'Меттенхейм · власть', title: 'Городская власть и законы', lead: 'Кто правит городом, с кем он торгует и за что здесь наказывают. Меттенхейм — вольный город: им правит его Совет, а не Корона и не дом Гриммар.', bg: 'assets/codex/history.webp', crumbs: 'Меттенхейм' }) + `
 <section class="content"><div class="wrap"><div class="prose">
 ${block('Кто правит', [
-  ['Западная Корона', 'Меттенхейм стоит на землях Запада. Корона получает металл, машины и оружие в первую очередь — это цена городских вольностей.'],
-  ['Промышленная хартия', 'После возвышения дома Гриммар город получил хартию: собственный Совет и широкие права в обмен на приоритет коронных заказов.'],
+  ['Вольный город', 'Меттенхейм не подчиняется ни Западной Короне, ни дому Гриммар. Законы здесь пишет Совет, судит городской суд, а порядок держит своя стража.'],
+  ['Промышленная хартия', 'Договор города с Западной Короной, а не грамота о подданстве. Корона получает металл, машины и оружие в первую очередь, а взамен признаёт вольности города и не вмешивается в его дела.'],
   ['Совет Меттенхейма', 'Вырос из собрания владельцев плавилен. Решает дела города, распределяет заказы и следит за шахтами Люмерита.'],
   ['Дома Талбот и Дорн', 'Два крупнейших завода и две силы в Совете. Каждый новый пласт Люмерита — повод для спора о том, кому он достанется.']
 ])}
 ${block('Законы города', [
   ['Старая вера', 'Запрещена Советом после того, как староверы срывали работу шахт Люмерита. Публичные обряды, рощи-святилища и костяные талисманы на виду — штраф, конфискация, изгнание из города.'],
-  ['Магия и Люмерит', 'Плести Люмерит без разрешения Коллегии нельзя. Кражи и перепродажа кристаллов в обход Домов — тяжёлое преступление.'],
+  ['Магия и Люмерит', 'Плести Люмерит без разрешения Совета нельзя. Кражи и перепродажа кристаллов в обход Домов — тяжёлое преступление.'],
   ['Проклятые', 'Для Кодекса проклятие — порча. Проявленное проклятие в городе привлекает стражу и Инквизицию.'],
   ['Сделки с Инферно', 'Сделка с инферналом считается изменой человеческому роду.']
 ])}
-<h2>Инквизиция в городе</h2>${(I.about || []).map(x => `<p>${x}</p>`).join('')}
+<h2>Инквизиция в городе</h2><p class="note">Коллегия и её Инквизиция — власть дома Гриммар на Западе. В Меттенхейме у них нет права суда: инквизитор здесь гость, и арестовать или казнить он может только с согласия Совета.</p>${(I.about || []).map(x => `<p>${x}</p>`).join('')}
 ${I.ranks ? block('Чины Коллегии', I.ranks) : ''}
 <p class="note">Раздел собран из канона сайта. Наказания, суд Совета и городская стража будут дописаны отдельно.</p>
 </div></div></section>`;
@@ -1488,7 +1488,7 @@ function route() {
   r[1] && r[1](arg);
   { const subs = groupSubs(groupOf(chapter)); const at = $('.doc-main', view) || $('section.content .wrap', view);
     if (subs && subs.length > 1 && at) at.insertAdjacentHTML('afterbegin', `<nav class="grp-tabs" aria-label="Вкладки раздела">${subs.map(([sid, st]) => `<a href="#${sid}"${sid === chapter ? ' aria-current="page"' : ''}>${st}</a>`).join('')}</nav>`); }
-  if (chapter === 'people-infernals') { const m = $('.doc-main', view) || $('section.content .wrap', view); const tabs = m && $('.grp-tabs', m), h = `<div class="slot-box" data-slot="infernal"></div>${kingLinks()}`; if (tabs) tabs.insertAdjacentHTML('afterend', h); else if (m) m.insertAdjacentHTML('afterbegin', h); }
+  if (chapter === 'people-infernals') { const m = $('.doc-main', view) || $('section.content .wrap', view); const tabs = m && $('.grp-tabs', m), h = '<div class="slot-box" data-slot="infernal"></div>'; if (tabs) tabs.insertAdjacentHTML('afterend', h); else if (m) m.insertAdjacentHTML('afterbegin', h); }
   if (chapter === 'people-orcs') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="orc"></div>'); }
   if (chapter === 'people-goblins') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="goblin"></div>'); }
   if (chapter === 'curses') { const m = $('.doc-main', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="curse"></div>'); }
