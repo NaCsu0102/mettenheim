@@ -3351,3 +3351,10 @@ body.intro .hero-core .ring { animation: none !important; }
 @keyframes seal-open { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 700px) { .seals { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seal-card { grid-template-columns: 72px minmax(0, 1fr); padding: 16px; gap: 12px 14px; } .seal-card img { width: 72px; height: 72px; } }
 @media (prefers-reduced-motion: reduce) { .seal-fx, .seal-fx s, .seal-card { animation: none !important; } }
+
+/* Дома: карточки сторон не сжимаются в узкой колонке документа */
+.doc-main .houses { grid-template-columns: 1fr; }
+.house-card:has(.hc-crest) > div { padding-right: 0; }
+.house-card:has(.hc-crest) > div > .eyebrow, .house-card:has(.hc-crest) > div > h3 { padding-right: 104px; }
+.house-card:has(.hc-crest) > div > h3 { min-height: 56px; }
+@media (max-width: 640px) { .house-card:has(.hc-crest) > div > .eyebrow, .house-card:has(.hc-crest) > div > h3 { padding-right: 70px; } }

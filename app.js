@@ -203,7 +203,7 @@ searchBtn.addEventListener('click', openSearch);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'л')) { e.preventDefault(); if (!$('.pal')) openSearch(); } });
 
 /* ================= ОБЩИЕ КУСКИ ================= */
-const CH_BG = { start: 'bg-start', faq: 'bg-faq', modlist: 'bg-modlist', rules: 'bg-rules', discord: 'bg-discord', city: 'bg-city', history: 'bg-history', houses: 'bg-houses', rivalry: 'bg-houses', lumerite: 'bg-lumerite', faith: 'bg-faith', magic: 'bg-magic', world: 'bg-world', limn: 'bg-world', map: 'bg-world', cursed: 'bg-deck', deck: 'bg-deck', races: 'bg-peoples', 'people-humans': 'bg-humans', 'people-elves': 'bg-elves', 'people-dwarves': 'bg-dwarves', 'people-goblins': 'bg-goblins', 'people-infernals': 'bg-peoples', classes: 'bg-classes', system: 'bg-rules', eloquence: 'bg-houses', forge: 'bg-forge', armor: 'bg-armor', craft: 'bg-forge', recycle: 'bg-armor', alchemy: 'bg-magic', cooking: 'bg-forge', healing: 'bg-faith', body: 'bg-forge', curses: 'bg-deck', factions: 'bg-houses', inventions: 'bg-forge', gathering: 'bg-armor', blueprints: 'bg-forge', inferno: 'bg-peoples' };
+const CH_BG = { 'people-orcs': 'bg-orcs', start: 'bg-start', faq: 'bg-faq', modlist: 'bg-modlist', rules: 'bg-rules', discord: 'bg-discord', city: 'bg-city', history: 'bg-history', houses: 'bg-houses', rivalry: 'bg-houses', lumerite: 'bg-lumerite', faith: 'bg-faith', magic: 'bg-magic', world: 'bg-world', limn: 'bg-world', map: 'bg-world', cursed: 'bg-deck', deck: 'bg-deck', races: 'bg-peoples', 'people-humans': 'bg-humans', 'people-elves': 'bg-elves', 'people-dwarves': 'bg-dwarves', 'people-goblins': 'bg-goblins', 'people-infernals': 'bg-peoples', classes: 'bg-classes', system: 'bg-rules', eloquence: 'bg-houses', forge: 'bg-forge', armor: 'bg-armor', craft: 'bg-forge', recycle: 'bg-armor', alchemy: 'bg-magic', cooking: 'bg-forge', healing: 'bg-faith', body: 'bg-forge', curses: 'bg-deck', factions: 'bg-houses', inventions: 'bg-forge', gathering: 'bg-armor', blueprints: 'bg-forge', inferno: 'bg-peoples' };
 const head = ({ eyebrow, title, lead, bg, crumbs }) => (bg = CH_BG[currentRoute] ? 'assets/art/' + CH_BG[currentRoute] + '.webp' : bg, crumbs = (p => p ? `<a href="#${navOf(p)[0][0]}">${p}</a>` : crumbs)(partOf(currentRoute)), `
 <section class="page-head"><div class="bg" style="background-image:url('${bg || 'assets/city-bg.webp'}')"></div>
 <div class="wrap reveal">${crumbs ? `<div class="crumbs"><a href="#home">Главная</a> / ${crumbs}</div>` : ''}<div class="eyebrow">${eyebrow || 'Хроники Меттенхейма'}</div><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div><div class="ph-pipe" aria-hidden="true"></div></section>`);
@@ -634,15 +634,31 @@ ${M.eras.map(e => `<article class="panel" style="margin-bottom:6px"><div class="
 }
 function pageHouses() {
   const H = M.houses;
-  return head({ eyebrow: 'Совет и стороны', title: 'Дома Меттенхейма', lead: 'Пять Домов за столом Совета. Два завода, две стороны и те, кто держит казну, Запад и Нижний город.', bg: 'assets/house-talbot-banner.webp', crumbs: 'Мир' }) + subnav(CITY_NAV, 'houses') + `
+  return head({ eyebrow: 'Совет и стороны', title: 'Дома Меттенхейма', lead: 'Городом правят пять Домов. Два завода делят его на Красных и Жёлтых, а казна, Запад и Нижний город — в руках ещё трёх Домов.', bg: 'assets/house-talbot-banner.webp', crumbs: 'Мир' }) + subnav(CITY_NAV, 'houses') + `
 <section class="content"><div class="wrap">
+<div class="prose">
+<h2>Пять Домов</h2>
+<p>Старой знати в Меттенхейме нет — её заменили заводы, казна и люди. За столом Совета сидят пять Домов, и у каждого своё дело, без которого город встанет.</p>
+<ul>
+<li><b>Хальтенбаум</b> — во главе Совета: казна, городской суд и переговоры от имени города. Их охраняет Гвардия Хартии из Верхнего квартала.</li>
+<li><b>Дорн</b> — Красные: рудники, плавильни, машины, танкеры и оружие. Своя армия — Стальной караул.</li>
+<li><b>Талбот</b> — Жёлтые: точная механика, протезы, автоматоны, библиотека и реестр. Своя армия — Жёлтая сотня.</li>
+<li><b>Мириндаль</b> — бывшие послы Короны: транспортное дело, коронный заказ и связи с Западом.</li>
+<li><b>Гунт</b> — Нижний город: Ржавые кварталы, перевозки, наём и люди, которых Аберама может вывести на площадь.</li>
+</ul>
+<p class="note"><b>Кого выбирают в анкете.</b> Игровых сторон две — Талбот или Дорн: от этого зависит, на каком заводе персонаж вправе работать и какие знания открыты ему в начале. С остальными Домами персонаж любой стороны живёт и работает по RP: служит в суде Хальтенбаумов, возит грузы Мириндалей или ищет защиты у Гунтов.</p>
+</div>
+${councilHTML()}
+<div class="prose" style="margin-top:48px">
+<h2>Две стороны: Красные и Жёлтые</h2>
+<p>Прежде оба крупных завода принадлежали Виктору Дорну. После развода Табита Талбот получила производство деталей и протезов, Виктор сохранил крупнейший завод машин, танкеров и оружия. Противоположные взгляды владельцев раскололи город пополам.</p>
+</div>
 <div class="houses">${['talbot', 'dorn'].map(k => `<article class="panel house-card ${k === house ? 'lit' : ''}" data-hcard="${k}"><img src="${H[k].img}" alt="">${H[k].crest ? `<img class="hc-crest" src="${H[k].crest}" alt="Герб: ${H[k].name}" loading="lazy">` : ''}<div><div class="eyebrow ${k[0]}">${H[k].side}</div><h3>${H[k].name}</h3><p>${H[k].head}</p>${ul(H[k].points)}<p style="margin-top:14px"><button class="btn small" data-pick="${k}" aria-pressed="false">Выбрать сторону</button></p></div></article>`).join('')}</div>
-<div class="prose" style="margin-top:40px">
-<h2>Развод и раздел заводов</h2><p>Прежде оба крупных завода принадлежали Виктору. После развода Табита получила производство деталей и протезов, Виктор сохранил крупнейший завод машин, танкеров и оружия. Противоположные взгляды владельцев стали основой городского раскола.</p>
-<h2>Борьба за Люмерит</h2><p>Контроль над месторождениями даёт энергию заводам. Оба Дома бурят шахты во все стороны от города, но расходятся в том, для чего строить машины и на каких условиях делиться разработками с другими землями.</p>
-<h2>Красные и Жёлтые</h2><p>Ни одна сторона не права целиком. Дорн гибок и держит людей на работе, но давит и переигрывает слово. Талбот честен по договору и мечтает убрать людей из опасного труда, но правила у него сильнее милосердия. Свет и тень обоих Домов, их общая авария и то, о чём они молчат, — в главе <a href="#rivalry">«Красные и Жёлтые»</a>.</p>
-<p class="note">Принадлежность к Дому отражает взгляды и интересы персонажа. Красные и Жёлтые не являются названиями светлой и тёмной репутации. Фракционная репутация описана в разделе «Ролевая система».</p>
-</div>${councilHTML()}</div></section>`;
+<div class="prose" style="margin-top:32px">
+<h3>Борьба за Люмерит</h3><p>Контроль над месторождениями даёт энергию заводам. Оба Дома бурят шахты во все стороны от города, но расходятся в том, для чего строить машины и на каких условиях делиться разработками с другими землями.</p>
+<h3>Ни одна сторона не права целиком</h3><p>Дорн гибок и держит людей на работе, но давит и переигрывает слово. Талбот честен по договору и мечтает убрать людей из опасного труда, но правила у него сильнее милосердия. Свет и тень обоих Домов, их общая авария и то, о чём они молчат, — в главе <a href="#rivalry">«Красные и Жёлтые»</a>.</p>
+<p class="note">Сторона отражает взгляды и интересы персонажа, а не светлую или тёмную репутацию. Фракционная репутация описана в разделе <a href="#factions">«Фракции, счёт и ступени»</a>. Кто правит городом и у кого какая армия — в разделе <a href="#laws">«Городская власть и законы»</a>.</p>
+</div></div></section>`;
 }
 function pageRivalry() {
   const R = M.rivalry, H = M.houses, li = x => `<li>${x}</li>`;
@@ -673,7 +689,7 @@ function councilHTML() {
   const card = h => {
     const rel = C.relations.filter(r => r[0] === h.id || r[1] === h.id).map(r => `<li><b>${esc(nm(r[0] === h.id ? r[1] : r[0]))}</b> — ${esc(r[2])}</li>`).join('');
     return `<article class="panel cn-card" id="cn-${h.id}" style="--hc:${h.tone}">
-<header class="cn-head">${crest(h)}<div><div class="eyebrow">${esc(h.role)}</div><h3>${esc(h.name)}</h3>${h.motto ? `<p class="cn-motto">«${esc(h.motto)}»${h.mottoNote ? ` <small>· ${esc(h.mottoNote)}</small>` : ''}</p>` : ''}<p class="cn-person">${esc(h.person)}</p></div></header>
+<header class="cn-head">${crest(h)}<div><div class="eyebrow">${esc(h.role)}</div><h3>${esc(h.name)}</h3>${h.motto ? `<p class="cn-motto">«${esc(h.motto)}»${h.mottoNote ? ` <small>· ${esc(h.mottoNote)}</small>` : ''}</p>` : ''}<p class="cn-person">${esc(h.person)}</p>${(C.force || {})[h.id] ? `<p class="cn-person"><b>Сила:</b> ${esc(C.force[h.id])}</p>` : ''}</div></header>
 <p>${esc(h.story[0])}</p>
 <details class="cn-more"><summary>История Дома полностью</summary>${h.story.slice(1).map(t => `<p>${esc(t)}</p>`).join('')}${h.quote ? `<blockquote class="cult-q">${esc(h.quote)}</blockquote>` : ''}</details>
 <h4>Связи</h4><ul class="cn-rel">${rel}</ul></article>`;
@@ -690,7 +706,6 @@ function councilHTML() {
 <table class="cn-table"><thead><tr><th>Пара</th><th>Отношения</th><th>Суть</th></tr></thead><tbody>${C.relations.map(r => `<tr><td data-l="Пара">${esc(nm(r[0]))} <span class="muted">и</span> ${esc(nm(r[1]))}</td><td data-l="Отношения"><b>${esc(r[2])}</b></td><td data-l="Суть">${r[3]}</td></tr>`).join('')}</tbody></table>
 <h2 class="cn-title">Последний совет</h2><p class="cn-lead">${esc(C.lastCouncil.text)}</p>
 <table class="cn-table cn-goals"><thead><tr><th>Дом</th><th>Чего добивается</th></tr></thead><tbody>${C.lastCouncil.goals.map(g => `<tr><td data-l="Дом">${esc(nm(g[0]))}</td><td data-l="Чего добивается">${esc(g[1])}</td></tr>`).join('')}</tbody></table>
-<p class="note">Появление Дома в лоре не делает его игровой стороной. В анкете по-прежнему выбирают Талбот или Дорн.</p>
 </div>`;
 }
 function pageLumerite() {
@@ -1085,10 +1100,10 @@ function pagePeople(id) {
   const idx = M.peoples.indexOf(p), next = M.peoples[(idx + 1) % M.peoples.length];
   return head({ eyebrow: 'Расы Лимна', title: p.name, lead: p.short, bg: 'assets/codex/peoples.webp', crumbs: '<a href="#races">Расы</a>' }) + subnav(PEOPLE_NAV, 'people-' + p.id) + `
 <section class="content"><div class="wrap">
-${p.id === 'goblins' ? '<img class="wide-art" src="assets/art/head-goblins.webp" alt="">' : ''}<div class="prose" style="margin-bottom:30px">${p.about.map(t => `<p class="lead" style="font-size:18px">${t}</p>`).join('')}</div>
+${p.id === 'goblins' ? '<img class="wide-art" src="assets/art/head-goblins.webp" alt="">' : p.id === 'orcs' ? '<img class="wide-art" src="assets/art/head-orcs.webp" alt="Орочья семья после смены в Ржавых кварталах">' : ''}<div class="prose" style="margin-bottom:30px">${p.about.map(t => `<p class="lead" style="font-size:18px">${t}</p>`).join('')}</div>
 ${p.origins.length > 1 ? `<div class="origin-tabs" id="oTabs" role="tablist">${p.origins.map((o, i) => `<button class="chip" role="tab" data-ot="${o.id}" aria-pressed="${i === 0}"><img src="${o.emblem}" alt="">${o.name}</button>`).join('')}</div>` : ''}
 <div id="oView" style="margin-top:20px"></div>
-${p.footnote ? `<aside class="note" style="margin-top:34px"><strong>${p.footnote.title}</strong>${p.footnote.text.map(t => `<p style="margin:8px 0 0">${t}</p>`).join('')}</aside>` : ''}
+${p.footnote ? `<aside class="note" style="margin-top:34px">${p.footnote.img ? `<img src="${p.footnote.img}" alt="" loading="lazy" style="width:100%;border-radius:6px;margin:0 0 14px;display:block">` : ''}<strong>${p.footnote.title}</strong>${p.footnote.text.map(t => `<p style="margin:8px 0 0">${t}</p>`).join('')}</aside>` : ''}
 <p style="margin-top:40px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#anketa">Создать персонажа</a><a class="btn ghost" href="#people-${next.id}">Следующий народ: ${next.name} →</a></p>
 </div></section>`;
 }
@@ -1128,7 +1143,7 @@ function mountPeople(id) {
 
 const ICO = id => (window.MH_ICON && window.MH_ICON(id)) || '';
 const icoImg = (id, cls) => ICO(id) ? `<img class="${cls}" src="${ICO(id)}" alt="" loading="lazy">` : '';
-const RACE_KEY = { 'humans-west': 'human-west', 'humans-east': 'human-east', 'humans-south': 'human-south', 'humans-mett': 'human-mettenheimer', 'elves-high': 'elf-high', 'elves-wood': 'elf-wood', 'elves-dark': 'elf-drow', 'dwarves-dwarf': 'dwarf', 'goblins-urban': 'goblin-urban', 'goblins-tribal': 'goblin-tribal', 'infernals-fire': 'infernal-fire', 'infernals-ice': 'infernal-ice' };
+const RACE_KEY = { 'humans-west': 'human-west', 'humans-east': 'human-east', 'humans-south': 'human-south', 'humans-mett': 'human-mettenheimer', 'elves-high': 'elf-high', 'elves-wood': 'elf-wood', 'elves-dark': 'elf-drow', 'dwarves-dwarf': 'dwarf', 'goblins-urban': 'goblin-urban', 'orcs-urban': 'orc-urban', 'goblins-tribal': 'goblin-tribal', 'infernals-fire': 'infernal-fire', 'infernals-ice': 'infernal-ice' };
 const KIND_ICON = { 'ОСН': 'act-main', 'ДОП': 'act-bonus', 'РЕАКЦИЯ': 'act-reaction', 'ПАС': 'act-passive' };
 const RES_ICON = { fighter: 'res-temper', rogue: 'res-cunning', mage: 'res-charge', shooter: 'res-focus', engineer: 'res-parts' };
 const STATUS_ICON = { 'Отравление': 'st-poison', 'Кровотечение': 'st-bleed', 'Горение': 'st-burn', 'Обморожение': 'st-frost', 'Без сознания': 'st-unconscious', 'Связан': 'st-bound', 'Оглушение': 'st-stun', 'Очарование': 'st-charm', 'Истощение': 'st-exhaust', 'Сильное истощение': 'st-exhaust', 'Усталость': 'st-fatigue', 'Страх': 'st-fear', 'Паралич': 'st-paralysis', 'Обездвижен': 'st-immobile', 'Сбит с ног': 'st-prone' };
@@ -1304,7 +1319,7 @@ function kingLinks(only) {
   return `<section class="panel kl-box" aria-labelledby="klTitle"><h2 id="klTitle">${only === 'ice' ? 'Ледяные Дома Инферно' : only === 'fire' ? 'Огненные Дома Инферно' : 'Дома Королей Инферно'}</h2><p class="muted">${only ? `Каждый ${only === 'ice' ? 'ледяной' : 'огненный'} инфернал принадлежит одному из этих пяти Домов.` : 'Каждый инфернал принадлежит одному из десяти Домов.'} Нажми на Дом, чтобы прочитать о его Короле, даре, клейме и голоде.</p>${only ? row(only, '') : row('fire', 'Огненные Дома') + row('ice', 'Ледяные Дома')}<a class="btn" href="#inferno">Всё об Инферно и голоде</a></section>`;
 }
 function pageInferno() { return head({ eyebrow: 'Расы · инферналы', title: 'Инферно и Короли', lead: 'Мир под миром. Десять великих Домов, десять грехов — и голод, который инфернал приносит с собой в Меттенхейм.', bg: 'assets/codex/peoples.webp', crumbs: 'Народы' }) + subnav(PEOPLE_NAV, 'inferno') + `<section class="content"><div class="wrap">${window.Inferno.pageHTML()}</div></section>`; }
-function pageNews() { return head({ eyebrow: 'Город · на связи', title: 'Новости и события', lead: 'Анонсы из нашего Discord и календарь событий сервера. Записаться на событие можно одним нажатием.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap" id="newsMount"></div></section>`; }
+function pageNews() { return head({ eyebrow: 'Город · на связи', title: 'Новости и события', lead: 'Анонсы из нашего Discord и календарь событий сервера. Записаться на событие можно одним нажатием.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap">${(M.updates || []).map(u => `<article class="panel prose" style="margin-bottom:28px"><div class="eyebrow">Обновление сайта · ${u.date}</div><h2 style="margin:6px 0 14px">${u.title}</h2><div class="cards-list">${u.items.map(([n, t]) => `<div class="cardrow"><b>${n}</b><p>${t}</p></div>`).join('')}</div></article>`).join('')}<div id="newsMount"></div></div></section>`; }
 function pageHero() { return head({ eyebrow: 'Перепись Меттенхейма', title: 'Личное дело', lead: 'Открытая карточка жителя города. Квента и данные игрока остаются у мастеров.', bg: 'assets/codex/city-v2.webp', crumbs: 'Жители' }) + `<section class="content"><div class="wrap" id="heroMount"></div></section>`; }
 function pageGlossary() {
   return head({ eyebrow: 'Справочник', title: 'Словарь терминов', lead: 'Короткие объяснения слов, которые встречаются в лоре и правилах Меттенхейма.', bg: 'assets/codex/archive.webp', crumbs: 'Начало' }) + `
