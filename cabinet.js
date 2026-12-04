@@ -162,10 +162,10 @@ function historyHTML(list, names) {
 /* =================== КАБИНЕТ ИГРОКА =================== */
 async function playerView(el, sess, prof) {
   const uid = sess.user.id;
-  let chars = [], open = null, tab = 'chars';
+  let chars = [], open = null, tab = 'profile';
   async function reload() { chars = await api().myChars(uid); }
   function frame(inner) {
-    el.innerHTML = topBar(prof, false) + `<div class="cab-tabs" role="tablist"><button type="button" role="tab" data-tab="chars" aria-selected="${tab === 'chars'}">Мои персонажи <i>${chars.length}</i></button><button type="button" role="tab" data-tab="logs" aria-selected="${tab === 'logs'}">Дневники</button><button type="button" role="tab" data-tab="profile" aria-selected="${tab === 'profile'}">Профиль</button></div><div id="cBody">${inner}</div><p class="cab-toast" role="status" aria-live="polite"></p>`;
+    el.innerHTML = topBar(prof, false) + `<div class="cab-tabs" role="tablist"><button type="button" role="tab" data-tab="profile" aria-selected="${tab === 'profile'}">Профиль</button><button type="button" role="tab" data-tab="chars" aria-selected="${tab === 'chars'}">Мои персонажи <i>${chars.length}</i></button></div><div id="cBody">${inner}</div><p class="cab-toast" role="status" aria-live="polite"></p>`;
     q('#cOut', el).onclick = async () => { await api().signOut(); paintHeader(null); location.hash = '#cabinet'; mount(el, 'player'); };
     qa('[data-tab]', el).forEach(b => b.onclick = () => { tab = b.dataset.tab; open = null; play('click'); render(); });
   }
@@ -188,7 +188,8 @@ async function playerView(el, sess, prof) {
     if (logT === 'crystal' && !window.ICON_ART_DATA && window.MH && MH.loadArt) { m.innerHTML = '<p class="muted">Загружаю…</p>'; MH.loadArt().then(go, go); } else go();
   }
   function profileHTML() {
-    return `<section class="panel cab-form cab-avabox"><div class="eyebrow">Портрет игрока</div>
+    return `<section class="panel cab-form"><div class="eyebrow">Гильдии и хабы</div><h3 style="margin:4px 0 6px">Основать гильдию</h3><p class="muted">Заполни короткую анкету. Гильдия сразу появится на <a href="#guilds">витрине</a> со статусом «На проверке», а после одобрения администрации в неё можно будет вступать. Нужен принятый персонаж.</p><div class="cab-acts"><button type="button" class="btn small" id="pfGuild">Подать заявку на гильдию</button><a class="btn small ghost" href="#guilds">Все гильдии</a></div></section>
+      <section class="panel cab-form cab-avabox"><div class="eyebrow">Портрет игрока</div>
       <div class="cab-avarow">${avaOf(prof) ? `<img class="cab-avabig" id="pfAvaImg" src="${esc(avaOf(prof))}" alt="Портрет">` : `<span class="cab-avabig cab-ava-empty" id="pfAvaImg">${esc((prof.display_name || '?').slice(0, 1).toUpperCase())}</span>`}
         <div><p class="muted">Показывается в шапке сайта, в кабинете и рядом с твоими сообщениями в чате — на сайте и в Discord. ${prof.portrait ? 'Сейчас стоит твой портрет.' : 'Сейчас стоит аватарка Discord.'}</p>
         <div class="cab-acts"><button type="button" class="btn small" id="pfAvaPick">Загрузить портрет</button>${prof.portrait ? '<button type="button" class="btn small ghost" id="pfAvaDel">Вернуть аватарку Discord</button>' : ''}<input type="file" id="pfAvaFile" accept="image/png,image/jpeg,image/webp" hidden></div>
@@ -297,11 +298,11 @@ async function playerView(el, sess, prof) {
     }
   }
   function render() {
-    if (tab === 'logs') { frame(logsHTML()); mountLogs(); return; }
     frame(tab === 'profile' ? profileHTML() : listHTML());
     if (tab === 'profile') {
       const setAva = async blob => { try { const url = blob ? await api().uploadAva(uid, blob) : (await api().removeAva(uid), null); prof = await api().saveProfile(uid, { portrait: url }); paintHeader(headSess, prof); render(); toast(el, blob ? 'Портрет сохранён' : 'Вернули аватарку Discord'); } catch (e) { toast(el, errText(e), true); } };
       q('#pfAvaPick', el).onclick = () => q('#pfAvaFile', el).click();
+      const gBtn = q('#pfGuild', el); if (gBtn) gBtn.onclick = () => { play('click'); if (window.Guilds && window.Guilds.apply) window.Guilds.apply(null, el); };
       q('#pfAvaFile', el).onchange = () => {
         const f = q('#pfAvaFile', el).files[0]; q('#pfAvaFile', el).value = ''; if (!f) return;
         window.MHCrop(f, { aspect: 1, w: 320, round: true, title: 'Кадр аватара' }).then(c => { if (c) c.toBlob(b => b ? setAva(b) : toast(el, 'Не получилось обработать картинку', true), 'image/jpeg', .86); });
@@ -464,10 +465,10 @@ async function slotData() {
   try { slotCache = await api().slots(); slotAt = Date.now(); } catch (_) { slotCache = null; }
   return slotCache;
 }
-const SLOT_NAME = { infernal: ['инферналов', 'Инферналы'], curse: ['проклятых', 'Проклятые'], goblin: ['гоблинов', 'Гоблины'] };
+const SLOT_NAME = { infernal: ['инферналов', 'Инферналы'], curse: ['проклятых', 'Проклятые'], goblin: ['гоблинов', 'Гоблины'], orc: ['орков', 'Орки'] };
 function fillSlots(root) {
   const boxes = qa('.slot-box', root || document); if (!boxes.length) return;
-  const lim = (window.M && M.slots) || { infernal: 7, curse: 7, goblin: 15 };
+  const lim = (window.M && M.slots) || { infernal: 7, curse: 7, goblin: 15, orc: 7 };
   const paint = d => boxes.forEach(b => {
     const k = b.dataset.slot, L = lim[k] || 7, nm = SLOT_NAME[k] || [k, k];
     if (!d || !d[k]) { b.innerHTML = `<div class="sb-num">${L}</div><div><b>${nm[1]} — ограниченный набор: ${L} мест</b><span>Мест на сервере столько, сколько персонажей может быть одновременно. Счётчик свободных мест появится, когда кабинет подключён.</span></div>`; b.classList.remove('full'); return; }

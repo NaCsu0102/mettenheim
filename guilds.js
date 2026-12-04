@@ -12,7 +12,7 @@ const C = () => window.Cabinet || {};
 const KIND = { guild: 'Гильдия', workshop: 'Цех', order: 'Орден', society: 'Общество', artel: 'Артель', service: 'Служба' };
 const KIND_HINT = { guild: 'вольное объединение по делу', workshop: 'мастера одного ремесла', order: 'клятва и устав', society: 'клуб, кружок, тайное общество', artel: 'бригада на общий заработок', service: 'стража, госпиталь, контора' };
 const HOUSE = { '': 'Вне Домов', talbot: '🟡 Жёлтые', dorn: '🔴 Красные' };
-const STATUS = { forming: ['Собирается', 'st-sub'], active: ['Действует', 'st-ok'], archived: ['В архиве', 'st-draft'] };
+const STATUS = { review: ['На проверке', 'st-sub'], forming: ['Собирается', 'st-sub'], active: ['Действует', 'st-ok'], archived: ['В архиве', 'st-draft'] };
 const RANK = { leader: 'Глава', officer: 'Офицер', member: 'Участник', pending: 'Заявка' };
 const DISTRICTS = ['', 'Заводская сторона', 'Ржавые кварталы', 'Верхний город', 'Шахты Люмерита', 'Порт и шлюзы', 'За стенами'];
 const MIN_ACTIVE = 3;
@@ -88,7 +88,7 @@ const sway = id => ((Math.abs(+id || 7) * 37) % 9 - 4) * .6;
 const card = g => `<a class="gd-sign h-${g.house || 'none'}${g.official ? ' gd-official' : ''}${g.status === 'archived' ? ' gd-arch' : ''}" href="#guild-${g.id}" style="--sw:${sway(g.id)}deg">
   <i class="gd-chain l" aria-hidden="true"></i><i class="gd-chain r" aria-hidden="true"></i>
   <span class="gd-board">${emblem(g)}<b>${esc(g.name)}</b><small>${KIND[g.kind] || 'Гильдия'} · ${g.members} в книге учёта</small>${g.official ? '<span class="gd-crest">Признана городом</span>' : ''}</span>
-  <span class="gd-tag">${g.status === 'archived' ? 'Контора закрыта' : g.recruit_open ? (g.recruit ? 'Ищем: ' + esc(g.recruit) : 'Двери открыты') : 'Набор закрыт'}</span></a>`;
+  <span class="gd-tag">${g.status === 'archived' ? 'Контора закрыта' : g.status === 'review' ? 'На проверке у администрации' : g.recruit_open ? (g.recruit ? 'Ищем: ' + esc(g.recruit) : 'Двери открыты') : 'Набор закрыт'}</span></a>`;
 // Улицы: гильдии развешаны по своим районам
 const street = list => {
   const by = {}; list.forEach(g => { const d = g.district || 'Окраины и переулки'; (by[d] = by[d] || []).push(g); });
@@ -107,7 +107,7 @@ async function listPage(el) {
       <input type="search" class="gd-search" placeholder="Поиск по названию" aria-label="Поиск гильдии">
       <div class="gl-chips" role="group" aria-label="Состояние">${[['live', 'Открытые конторы'], ['archived', 'Закрытые']].map(([k, t]) => `<button type="button" data-fs="${k}" aria-pressed="${k === 'live'}">${t}</button>`).join('')}</div>
       <label class="gd-open"><input type="checkbox" data-fo> Только с открытым набором</label>
-      <span class="gl-count muted"></span><button type="button" class="btn small" id="gdAdd">＋ Основать гильдию</button></div>
+      <span class="gl-count muted"></span><button type="button" class="btn small" id="gdAdd">＋ Заявка на гильдию</button></div>
     <p class="gl-note" hidden></p><div class="gd-city" id="gdGrid"><p class="muted">Загружаю гильдии…</p></div><p class="cab-toast" role="status" aria-live="polite"></p>`;
   const grid = q('#gdGrid', el), note = q('.gl-note', el);
   async function load() {
@@ -135,24 +135,43 @@ async function listPage(el) {
   q('[data-fo]', el).onchange = e => { f.open = e.target.checked; draw(); };
   q('.gd-search', el).oninput = e => { f.text = e.target.value.trim(); draw(); };
   const add = q('#gdAdd', el);
-  if (x.live && !x.me) add.textContent = 'Войти и основать гильдию';
+  if (x.live && !x.me) add.textContent = 'Войти и подать заявку';
   add.onclick = async () => {
     if (!x.live) { toast(el, 'Основывать гильдии можно на основном сайте', true); return; }
     if (!x.me) { login(el, 'guilds'); return; }
     if (demo) { toast(el, 'Гильдии ещё не включены в базе — мастера скоро их откроют', true); return; }
     const chars = await myChars(x);
     if (!chars.length) { toast(el, 'Основать гильдию может только принятый персонаж. Сначала дождись принятия квенты.', true); return; }
-    modal('Основать гильдию', `${charSelect(chars)}<small class="muted">Этот персонаж станет главой.</small>
-      <label>Название<input type="text" name="name" minlength="3" maxlength="80" required placeholder="Например: «Цех литейщиков „Горячий ковш“»"></label>
-      ${kindSelect('guild')}${houseSelect('')}
-      <label>Коротко о гильдии<input type="text" name="short" maxlength="160" placeholder="Одна строка — её увидят в списке"></label>
-      <p class="muted gu-rule">Цели, устав и набор заполнишь на странице гильдии. До ${MIN_ACTIVE} участников гильдия «собирается».</p>`, async form => {
-      const r = await x.c.rpc('guild_create', { p_name: form.name.value.trim(), p_kind: form.kind.value, p_house: form.house.value, p_short: form.short.value.trim(), p_char: form.char.value });
-      if (r.error) throw r.error;
-      play('click'); location.hash = '#guild-' + r.data;
-    });
+    applyForm(x);
   };
   await load(); draw();
+}
+
+
+/* ---------- заявка на гильдию: короткая анкета, дальше — проверка администрацией ---------- */
+async function applyForm(x, el) {
+  x = x || await ctx();
+  const where = el || document.body;
+  if (!x.live) { toast(where, 'Подать заявку можно на основном сайте', true); return; }
+  if (!x.me) { login(where, 'cabinet'); return; }
+  const chars = await myChars(x);
+  if (!chars.length) { toast(where, 'Подать заявку может только принятый персонаж. Сначала дождись принятия квенты.', true); return; }
+  modal('Заявка на гильдию', `${charSelect(chars)}<small class="muted">Этот персонаж станет главой и владельцем клана в игре.</small>
+    <label>Название<input type="text" name="name" minlength="3" maxlength="80" required placeholder="Например: «Цех литейщиков „Горячий ковш“»"></label>
+    ${kindSelect('guild')}${houseSelect('')}
+    <label>Район<select name="district">${DISTRICTS.map(d => `<option value="${esc(d)}">${d ? esc(d) : 'Не выбран'}</option>`).join('')}</select></label>
+    <label>Коротко<input type="text" name="short" maxlength="160" required placeholder="Одна строка — её увидят на витрине"></label>
+    <label>Чем занимается гильдия<textarea name="about" rows="4" maxlength="4000" required placeholder="Идея, дело, место сбора, кого собираете"></textarea></label>
+    <label>Цели и планы<textarea name="goals" rows="3" maxlength="2000" placeholder="Чего хотите добиться, какие ивенты и пути развития видите"></textarea></label>
+    <label>Название клана в игре<input type="text" name="clan" maxlength="60" placeholder="Клан создаёт глава гильдии"></label>
+    <label>Куратор гильдии (по желанию)<input type="text" name="curator" maxlength="200" placeholder="Кандидат в кураторы-ГИ: ник в Discord"></label>
+    <p class="muted gu-rule">Заявка уйдёт администрации, а гильдия сразу появится на витрине со статусом «На проверке». Вступать в неё можно после одобрения. Администрация может внести правки.</p>`, async form => {
+    const v = n => form[n].value.trim();
+    const r = await x.c.rpc('guild_submit', { p_name: v('name'), p_kind: form.kind.value, p_house: form.house.value, p_short: v('short'), p_district: form.district.value,
+      p_about: v('about'), p_goals: v('goals'), p_clan: v('clan'), p_curator: v('curator'), p_char: form.char.value });
+    if (r.error) throw r.error;
+    play('click'); location.hash = '#guild-' + r.data;
+  });
 }
 
 /* =================== СТРАНИЦА ГИЛЬДИИ =================== */
@@ -192,7 +211,7 @@ async function guildPage(el, arg) {
     if (!g) { el.innerHTML = `<article class="panel cab-empty"><h3>Такой гильдии нет</h3><p class="muted">Возможно, её распустили. <a href="#guilds">Ко всем гильдиям</a></p></article>`; return; }
     const r = myRank();
     const freeChars = chars.filter(ch => !mine.some(m => m.character_id === ch.id));
-    const joinBtn = g.status === 'archived' ? '' : demo ? (g.recruit_open ? '<button type="button" class="btn" data-a="join">Вступить</button>' : '')
+    const joinBtn = g.status === 'archived' || g.status === 'review' ? '' : demo ? (g.recruit_open ? '<button type="button" class="btn" data-a="join">Вступить</button>' : '')
       : !x.me ? '<button type="button" class="btn" data-a="login">Войти и вступить</button>'
       : r === 'pending' ? '<span class="cab-pill st-sub">Заявка отправлена</span>'
       : g.recruit_open && freeChars.length ? `<button type="button" class="btn" data-a="join">${r === 'none' ? 'Вступить' : 'Вступить ещё персонажем'}</button>` : '';
@@ -202,11 +221,13 @@ async function guildPage(el, arg) {
         <div class="gd-head-main"><div class="eyebrow">${KIND[g.kind] || 'Гильдия'}${g.house ? ' · под покровительством Дома ' + (g.house === 'dorn' ? 'Дорн' : 'Талбот') : ' · вольная'}${g.district ? ' · ' + esc(g.district) : ''}</div>
           <h2>${esc(g.name)}</h2>${g.short ? `<p class="gd-short">${esc(g.short)}</p>` : ''}
           <div class="gd-badges">${g.official ? '<span class="cab-pill st-ok">✓ Признана городом</span>' : ''}${pill(g.status)}<span class="cab-pill ${g.recruit_open ? 'st-ok' : 'st-draft'}">${g.recruit_open ? 'Набор открыт' : 'Набор закрыт'}</span></div>
+          ${g.status === 'review' ? '<p class="gd-recruit"><b>На проверке.</b> Администрация рассматривает заявку и может внести правки. Вступить можно после одобрения.</p>' : ''}${g.clan ? `<p class="gd-recruit"><b>Клан в игре:</b> ${esc(g.clan)}</p>` : ''}
           ${g.recruit_open && g.recruit ? `<p class="gd-recruit"><b>Ищем:</b> ${esc(g.recruit)}</p>` : ''}
           <dl class="gd-facts"><div><dt>Глава</dt><dd>${esc(g.leader_name || '—')}</dd></div><div><dt>Состав</dt><dd>${roster.length}</dd></div><div><dt>Основана</dt><dd>${fmt(g.created_at)}</dd></div></dl>
           <div class="gd-acts">${joinBtn}${canManage() ? '<button type="button" class="btn small ghost" data-a="edit">Редактировать</button><button type="button" class="btn small ghost" data-a="post">＋ Запись</button>' : ''}
             ${!demo && r !== 'none' && r !== 'leader' ? '<button type="button" class="btn small ghost" data-a="leave">Выйти из гильдии</button>' : ''}
             ${!demo && myRank() === 'leader' && g.status !== 'archived' ? '<button type="button" class="btn small ghost" data-a="dissolve">Распустить</button>' : ''}
+            ${!demo && x.staff && g.status === 'review' ? '<button type="button" class="btn small" data-a="approve">✓ Одобрить гильдию</button><button type="button" class="btn small ghost" data-a="reject">Отклонить</button>' : ''}
             ${!demo && x.staff ? `<button type="button" class="btn small ghost" data-a="official">${g.official ? 'Снять признание' : '✓ Признать городом'}</button><button type="button" class="btn small ghost" data-a="archive">${g.status === 'archived' ? 'Вернуть из архива' : 'В архив'}</button>` : ''}
             <a class="btn small ghost" href="#guilds">Все гильдии</a></div>
         </div></article>
@@ -251,6 +272,8 @@ async function guildPage(el, arg) {
       }
       if (k === 'leave') { const m = mine.find(r => r.rank !== 'leader'); if (!m) return; if (!a.dataset.sure) { a.dataset.sure = 1; a.textContent = 'Точно выйти?'; return; } act(() => rpc('guild_remove', { gid: id, p_char: m.character_id })); }
       if (k === 'dissolve') { if (!a.dataset.sure) { a.dataset.sure = 1; a.textContent = 'Точно распустить? Вернуть сможет только мастер'; return; } act(async () => { const r = await x.c.from('guilds').update({ status: 'archived' }).eq('id', id); if (r.error) throw r.error; }); }
+      if (k === 'approve') act(() => rpc('guild_review', { gid: id, p_ok: true, p_note: '' }));
+      if (k === 'reject') { if (!a.dataset.sure) { a.dataset.sure = 1; a.textContent = 'Точно отклонить? Гильдия уйдёт в архив'; return; } act(() => rpc('guild_review', { gid: id, p_ok: false, p_note: '' })); }
       if (k === 'official') act(() => rpc('guild_moderate', { gid: id, p_official: !g.official, p_archived: g.status === 'archived' }));
       if (k === 'archive') act(() => rpc('guild_moderate', { gid: id, p_official: g.official, p_archived: g.status !== 'archived' }));
       if (k === 'post') modal('Новая запись', `<label>Куда<select name="kind"><option value="news">Поручение на доску</option><option value="chronicle">Хроника — что гильдия сделала в игре</option></select></label><label>Заголовок<input type="text" name="title" maxlength="120" required></label><label>Текст<textarea name="body" rows="6" maxlength="6000"></textarea></label>`,
@@ -302,5 +325,5 @@ async function mini(el) {
     <div class="gd-home-foot"><a class="btn small" href="#guilds">Все гильдии →</a><a class="btn small ghost" href="#guilds">Основать свою</a></div>`;
 }
 
-window.Guilds = { list: listPage, page: guildPage, mini, KIND, HOUSE };
+window.Guilds = { list: listPage, page: guildPage, mini, apply: applyForm, KIND, HOUSE };
 })();

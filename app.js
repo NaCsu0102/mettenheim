@@ -104,10 +104,10 @@ setVars();
 // Раздел → пункты меню. У пункта могут быть вкладки: [id, название, [[id, вкладка], …]] — первая вкладка открывается по пункту меню.
 const BOOK = [
   ['Важное', [['rules', 'Правила сервера'], ['discord', 'Правила Discord'], ['start', 'Как начать играть'],
-    ['launcher', 'Лаунчер и моды', [['launcher', 'Лаунчер'], ['modlist', 'Модлист']]],
+    ['launcher', 'Лаунчер и моды'],
     ['faq', 'Частые вопросы', [['faq', 'Частые вопросы'], ['glossary', 'Словарь терминов']]]]],
   ['Меттенхейм', [['city', 'История города и Люмерит', [['city', 'Город'], ['history', 'История города'], ['lumerite', 'Люмерит']]],
-    ['houses', 'Дома и фракции', [['houses', 'Дома Меттенхейма'], ['factions', 'Фракции, счёт и ступени']]],
+    ['houses', 'Дома и фракции', [['houses', 'Дома Меттенхейма'], ['rivalry', 'Красные и Жёлтые'], ['factions', 'Фракции, счёт и ступени']]],
     ['laws', 'Городская власть и законы']]],
   ['Мировой кодекс', [['limn', 'Мифология Лимна', [['limn', 'Лимн и его боги'], ['world', 'История мира'], ['chronicle', 'Хроники'], ['faith', 'Вера'], ['map', 'Карта мира']]],
     ['noctorn', 'Нокторн', [['noctorn', 'Нокторн'], ['cursed', 'Проклятые'], ['deck', 'Безделицы']]],
@@ -203,7 +203,7 @@ searchBtn.addEventListener('click', openSearch);
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'л')) { e.preventDefault(); if (!$('.pal')) openSearch(); } });
 
 /* ================= ОБЩИЕ КУСКИ ================= */
-const CH_BG = { start: 'bg-start', faq: 'bg-faq', modlist: 'bg-modlist', rules: 'bg-rules', discord: 'bg-discord', city: 'bg-city', history: 'bg-history', houses: 'bg-houses', lumerite: 'bg-lumerite', faith: 'bg-faith', magic: 'bg-magic', world: 'bg-world', limn: 'bg-world', map: 'bg-world', cursed: 'bg-deck', deck: 'bg-deck', races: 'bg-peoples', 'people-humans': 'bg-humans', 'people-elves': 'bg-elves', 'people-dwarves': 'bg-dwarves', 'people-goblins': 'bg-goblins', 'people-infernals': 'bg-peoples', classes: 'bg-classes', system: 'bg-rules', eloquence: 'bg-houses', forge: 'bg-forge', armor: 'bg-armor', craft: 'bg-forge', recycle: 'bg-armor', alchemy: 'bg-magic', cooking: 'bg-forge', healing: 'bg-faith', body: 'bg-forge', curses: 'bg-deck', factions: 'bg-houses', inventions: 'bg-forge', gathering: 'bg-armor', blueprints: 'bg-forge', inferno: 'bg-peoples' };
+const CH_BG = { start: 'bg-start', faq: 'bg-faq', modlist: 'bg-modlist', rules: 'bg-rules', discord: 'bg-discord', city: 'bg-city', history: 'bg-history', houses: 'bg-houses', rivalry: 'bg-houses', lumerite: 'bg-lumerite', faith: 'bg-faith', magic: 'bg-magic', world: 'bg-world', limn: 'bg-world', map: 'bg-world', cursed: 'bg-deck', deck: 'bg-deck', races: 'bg-peoples', 'people-humans': 'bg-humans', 'people-elves': 'bg-elves', 'people-dwarves': 'bg-dwarves', 'people-goblins': 'bg-goblins', 'people-infernals': 'bg-peoples', classes: 'bg-classes', system: 'bg-rules', eloquence: 'bg-houses', forge: 'bg-forge', armor: 'bg-armor', craft: 'bg-forge', recycle: 'bg-armor', alchemy: 'bg-magic', cooking: 'bg-forge', healing: 'bg-faith', body: 'bg-forge', curses: 'bg-deck', factions: 'bg-houses', inventions: 'bg-forge', gathering: 'bg-armor', blueprints: 'bg-forge', inferno: 'bg-peoples' };
 const head = ({ eyebrow, title, lead, bg, crumbs }) => (bg = CH_BG[currentRoute] ? 'assets/art/' + CH_BG[currentRoute] + '.webp' : bg, crumbs = (p => p ? `<a href="#${navOf(p)[0][0]}">${p}</a>` : crumbs)(partOf(currentRoute)), `
 <section class="page-head"><div class="bg" style="background-image:url('${bg || 'assets/city-bg.webp'}')"></div>
 <div class="wrap reveal">${crumbs ? `<div class="crumbs"><a href="#home">Главная</a> / ${crumbs}</div>` : ''}<div class="eyebrow">${eyebrow || 'Хроники Меттенхейма'}</div><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div><div class="ph-pipe" aria-hidden="true"></div></section>`);
@@ -239,7 +239,7 @@ function pageHomeRaw() {
 <section class="hero" aria-label="Выбор стороны">
   <div class="side talbot" data-side="talbot"><div class="art"></div></div>
   <div class="hero-core"><div class="ring"><img class="gear" src="assets/gear-md.webp" alt=""><img class="logo" src="assets/logo-md.webp" alt="Хроники Меттенхейма"></div>
-    <h1 class="sr-only">Хроники Меттенхейма — ролевой сервер Conan Exiles, RP 21+</h1>
+    <h1 class="sr-only">Хроники Меттенхейма — ролевой сервер Conan Exiles, RP 18+</h1>
     <div class="core-plate"><div class="motto">ГОРОД ПАРА, СТАЛИ И АМБИЦИЙ</div><div class="status" id="heroStatus"></div></div>
     <button type="button" class="hero-scroll" id="heroScroll" aria-label="Листай вниз — к разделам сайта"><span>Листай вниз</span><i aria-hidden="true"></i></button></div>
   <div class="side dorn" data-side="dorn"><div class="art"></div></div>
@@ -251,7 +251,7 @@ function pageHomeRaw() {
 
 <section class="section tight hub-sec"><div class="wrap"><div class="hub panel">
   <div class="hub-main"><div class="eyebrow">Добро пожаловать</div><h2>Меттенхейм ждёт</h2>
-  <p>Ролевой сервер Conan Exiles о городе пара, стали и Люмерита. Два Дома спорят о будущем: Талбот хочет отдать машины всему Лимну, Дорн — удержать их силой. А за стенами расползается Гниль. Придумай персонажа, выбери сторону и напиши квенту — мастера прочитают её и впустят тебя в город.</p>
+  <p>Ролевой сервер Conan Exiles в авторском мире фэнтези-стимпанка — о городе пара, стали и Люмерита. Два Дома спорят о будущем: Талбот хочет убрать людей от котлов и открыть знания всему Лимну, Дорн — удержать технологии в руках города и защитить его. Правды нет ни у одного, а своя цена есть у обоих. А за стенами расползается Гниль. Придумай персонажа, выбери сторону и напиши квенту — мастера прочитают её и впустят тебя в город.</p>
   ${launcherBtn()}
   <div class="welcome-btns"><a class="btn" href="#anketa">Создать персонажа</a><a class="btn ghost" href="#start">Как начать играть</a><a class="btn ghost" href="#city">О городе</a></div>
   <p class="city-line" id="statsMount"></p></div>
@@ -273,7 +273,7 @@ function pageHomeRaw() {
 </div></section>
 
 <section class="section tight sides-sec"><div class="wrap">
-  <div class="sec-head"><div class="eyebrow">Выбери свою сторону</div><h2>Два завода, два будущих</h2><p>Принадлежность к Дому отражает взгляды и интересы персонажа. Жёлтые и Красные — не светлая и тёмная сторона, а два ответа на вопрос, кому должен служить прогресс.</p></div>
+  <div class="sec-head"><div class="eyebrow">Выбери свою сторону</div><h2>Два завода, два будущих</h2><p>Принадлежность к Дому отражает взгляды и интересы персонажа. Жёлтые и Красные — не светлая и тёмная сторона, а два ответа на вопрос, кому должен служить прогресс. Талботы честны по договору, но правила у них сильнее милосердия. Дорны гибки и держат людей на работе, но давят и переигрывают слово. <a href="#rivalry">Свет и тень обоих Домов →</a></p></div>
   <div class="houses">${['talbot', 'dorn'].map(k => `<article class="panel house-card ${k === house ? 'lit' : ''}" data-hcard="${k}"><img src="${H[k].img}" alt="">${H[k].crest ? `<img class="hc-crest" src="${H[k].crest}" alt="Герб: ${H[k].name}" loading="lazy">` : ''}<div><div class="eyebrow ${k[0]}">${H[k].side}</div><h3>${H[k].name}</h3><p>${H[k].head}</p>${ul(H[k].points)}<p style="margin-top:14px"><button class="btn small" data-pick="${k}" aria-pressed="false">Выбрать ${k === 'talbot' ? 'Жёлтых' : 'Красных'}</button></p></div></article>`).join('')}</div>
 </div></section>
 
@@ -315,10 +315,11 @@ function pageAnketa() {
         <div class="ftitle"><span>01</span><div><small>ИГРОК</small><strong>Кто стоит за персонажем</strong></div></div>
         <div class="fgrid">
           <div class="field"><label for="fPlayer">Ваше имя</label><input type="text" id="fPlayer" name="player"></div>
-          <div class="field"><label for="fPlayerAge">Ваш возраст</label><input type="number" id="fPlayerAge" name="playerAge" min="21"></div>
+          <div class="field"><label for="fPlayerAge">Ваш возраст</label><input type="number" id="fPlayerAge" name="playerAge" min="18"></div>
           <div class="field"><label for="fDiscord">ID Discord</label><input type="text" id="fDiscord" name="discord"></div>
           <div class="field"><label for="fHouse">Сторона</label><select id="fHouse" name="house"><option value="talbot">Талбот · Жёлтые</option><option value="dorn">Дорн · Красные</option></select></div>
         </div>
+        <p class="note" style="margin:12px 0 0"><strong>Какую сторону выбрать?</strong> Обе правы и обе платят свою цену: у Дорна договорятся, но могут переиграть слово, у Талбота не обманут, но и навстречу не пойдут. Подробнее — <a href="#rivalry" target="_blank">Красные и Жёлтые</a> и <a href="#houses" target="_blank">Дома Меттенхейма</a>.</p>
 
         <div class="ftitle"><span>02</span><div><small>ПЕРСОНАЖ</small><strong>Основные данные</strong></div></div>
         <div class="fgrid">
@@ -506,7 +507,7 @@ function mountBuilder() {
     $('#bGender').innerHTML = chip('g', 'female', 'Женский', st.g) + chip('g', 'male', 'Мужской', st.g);
     $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', orcs: 'Орк', infernals: 'Инфернал' })[p.id] || p.name, st.p, p.emblem)).join('');
     $('#bOrigin').innerHTML = people().origins.map(o => chip('o', o.id, o.name, st.o)).join('');
-    $('#bOriginNote').innerHTML = `${st.p === 'goblins' ? '<div class="slot-box" data-slot="goblin" style="margin-bottom:12px"></div>' : ''}<strong>${origin().name}</strong><p>${origin().tagline} ${origin().culture.split('. ').slice(0, 2).join('. ')}.</p>`;
+    $('#bOriginNote').innerHTML = `${st.p === 'goblins' || st.p === 'orcs' ? `<div class="slot-box" data-slot="${st.p === 'orcs' ? 'orc' : 'goblin'}" style="margin-bottom:12px"></div>` : ''}<strong>${origin().name}</strong><p>${origin().tagline} ${origin().culture.split('. ').slice(0, 2).join('. ')}.</p>`;
     $('#bClass').innerHTML = M.classes.map(c => chip('c', c.id, c.name, st.c, c.emblem)).join('');
     const chaos = origin().id === 'ice' ? 'ice' : 'fire', KS = M.kings.filter(k => k.chaos === chaos);
     if (isInf() && !KS.some(k => k.id === st.ik)) st.ik = KS[0].id;
@@ -581,7 +582,7 @@ function pageCity() {
 <p class="lead">Меттенхейм вырос у реки и железной руды. Семь веков он превращал дым плавилен в механизмы, а механизмы — в силу, с которой считается даже Западная Корона.</p>
 <h2>На пороге новой эпохи</h2>
 <p>Шахтёры Меттенхейма вскрыли кристаллические жилы лей-линий. Открытие изменило промышленность: заводы получили новый источник энергии, а автоматоны, машины и конструкты — новое топливо. Разработки, зависевшие от постоянного подключения, стали самостоятельнее. Город совершил скачок, на который при прежних условиях ушло бы два столетия.</p>
-<p>Табита Талбот видит возможность передать достижения всему Лимну. Виктор Дорн стремится сохранить контроль над ними и обеспечить военное превосходство. Каждое новое месторождение усиливает борьбу за то, кому достанется энергия и какие машины будут построены.</p>
+<p>Табита Талбот видит возможность передать достижения всему Лимну и убрать людей из опасной работы. Виктор Дорн стремится сохранить контроль над ними и обеспечить военное превосходство. Каждое новое месторождение усиливает борьбу за то, кому достанется энергия и какие машины будут построены.</p>
 <p>Город живёт сменами. Инженеры испытывают новые устройства, рабочие собирают машины, а владельцы предприятий решают, куда отправятся следующие партии топлива. За пределами стен меняется весь Лимн, и Меттенхейму предстоит доказать, что его машины способны его защитить.</p>
 <h2>Как устроен город</h2>
 <div class="grid2">
@@ -591,6 +592,7 @@ function pageCity() {
 <div class="panel art-card"><img src="assets/art/head-lumerite.webp" alt="" loading="lazy"><h4>Шахты Люмерита</h4><p class="muted">Глубокие штреки под городом. Кто контролирует месторождение, тот решает, какие машины будут работать завтра.</p></div>
 </div>
 <h2>Два пути</h2>
+<p>Оба Дома выросли из одной аварии и до сих пор не могут работать друг без друга. Ни один из них не прав целиком — подробно в главе <a href="#rivalry">«Красные и Жёлтые»</a>.</p>
 <div class="grid2">${['talbot', 'dorn'].map(k => `<a class="link-card" href="#houses"><div class="bg" style="background-image:url('${M.houses[k].banner}')"></div><div class="eyebrow">${M.houses[k].side}</div><h3>${M.houses[k].name}</h3><p>${M.houses[k].motto}</p></a>`).join('')}</div>
 </div></div></section>`;
 }
@@ -637,9 +639,29 @@ function pageHouses() {
 <div class="houses">${['talbot', 'dorn'].map(k => `<article class="panel house-card ${k === house ? 'lit' : ''}" data-hcard="${k}"><img src="${H[k].img}" alt="">${H[k].crest ? `<img class="hc-crest" src="${H[k].crest}" alt="Герб: ${H[k].name}" loading="lazy">` : ''}<div><div class="eyebrow ${k[0]}">${H[k].side}</div><h3>${H[k].name}</h3><p>${H[k].head}</p>${ul(H[k].points)}<p style="margin-top:14px"><button class="btn small" data-pick="${k}" aria-pressed="false">Выбрать сторону</button></p></div></article>`).join('')}</div>
 <div class="prose" style="margin-top:40px">
 <h2>Развод и раздел заводов</h2><p>Прежде оба крупных завода принадлежали Виктору. После развода Табита получила производство деталей и протезов, Виктор сохранил крупнейший завод машин, танкеров и оружия. Противоположные взгляды владельцев стали основой городского раскола.</p>
-<h2>Борьба за Люмерит</h2><p>Контроль над месторождениями даёт энергию заводам. Оба дома нуждаются в Люмерите, но расходятся в том, для чего строить машины и на каких условиях делиться разработками с другими землями.</p>
+<h2>Борьба за Люмерит</h2><p>Контроль над месторождениями даёт энергию заводам. Оба Дома бурят шахты во все стороны от города, но расходятся в том, для чего строить машины и на каких условиях делиться разработками с другими землями.</p>
+<h2>Красные и Жёлтые</h2><p>Ни одна сторона не права целиком. Дорн гибок и держит людей на работе, но давит и переигрывает слово. Талбот честен по договору и мечтает убрать людей из опасного труда, но правила у него сильнее милосердия. Свет и тень обоих Домов, их общая авария и то, о чём они молчат, — в главе <a href="#rivalry">«Красные и Жёлтые»</a>.</p>
 <p class="note">Принадлежность к Дому отражает взгляды и интересы персонажа. Красные и Жёлтые не являются названиями светлой и тёмной репутации. Фракционная репутация описана в разделе «Ролевая система».</p>
 </div>${councilHTML()}</div></section>`;
+}
+function pageRivalry() {
+  const R = M.rivalry, H = M.houses, li = x => `<li>${x}</li>`;
+  return head({ eyebrow: 'Совет и стороны', title: 'Красные и Жёлтые', lead: R.lead, bg: 'assets/house-dorn-banner.webp', crumbs: 'Мир' }) + subnav(CITY_NAV, 'rivalry') + `
+<section class="content"><div class="wrap"><div class="prose reveal">
+<h2>Одна авария — два вывода</h2>${R.accident.map(p => `<p>${p}</p>`).join('')}
+<h2>Свет и тень</h2>
+<table class="cn-table rv-table"><thead><tr><th></th><th style="color:#ee6a52">${H.dorn.name} · ${H.dorn.side}</th><th style="color:#f0c96a">${H.talbot.name} · ${H.talbot.side}</th></tr></thead><tbody>${R.table.map(([k, dn, tb]) => `<tr><td data-l=""><b>${k}</b></td><td data-l="Дорн">${dn}</td><td data-l="Талбот">${tb}</td></tr>`).join('')}</tbody></table>
+<h2>О чём не говорят вслух</h2>
+<div class="grid2"><article class="panel" style="border-top:2px solid #ee6a52"><div class="eyebrow">Красные</div><h3 style="margin:4px 0 8px">Тень Дорна</h3><ul>${R.dornHide.map(li).join('')}</ul></article>
+<article class="panel" style="border-top:2px solid #f0c96a"><div class="eyebrow">Жёлтые</div><h3 style="margin:4px 0 8px">Тень Талбота</h3><ul>${R.talbotHide.map(li).join('')}</ul></article></div>
+<h2>Вместе, несмотря ни на что</h2>${R.together.map(p => `<p>${p}</p>`).join('')}
+<h2>Шахты во все стороны</h2>${R.mines.map(p => `<p>${p}</p>`).join('')}
+<h2>Как выбрать сторону</h2>
+<div class="grid2">${R.choose.map(([w, t]) => `<div class="panel"><h4 style="font-family:var(--f-display);font-weight:400;font-size:19px;margin-bottom:4px">${w}</h4><p class="muted" style="font-size:15px">${t}</p></div>`).join('')}</div>
+<h2>Вопросы для квенты</h2><ul>${R.quenta.map(li).join('')}</ul>
+<p class="note">Принадлежность к Дому отражает взгляды и интересы персонажа, а не светлую или тёмную сторону. Подробно о каждом Доме — в главе <a href="#houses">Дома Меттенхейма</a>, о Люмерите — в главе <a href="#lumerite">Люмерит</a>.</p>
+<p style="margin-top:24px"><a class="btn" href="#anketa">Создать персонажа</a></p>
+</div></div></section>`;
 }
 /* Пять Домов Совета: лор. Игровые стороны остаются только Талбот и Дорн. */
 function councilHTML() {
@@ -679,7 +701,9 @@ function pageLumerite() {
 <h2>Магия только через Люмерит</h2><p>Живые существа больше не проводят лей-линии сквозь себя. Чтобы колдовать, магу нужен Люмерит: он впитывает кристалл и плетёт через него заклинание. Без Люмерита даже опытный маг бессилен.</p>
 <p>Плести через жилу умеют не все. Это <b>Дар жилы</b> — особый талант, который есть у немногих и который нужно развить. Поэтому магия больше не принадлежит каждому: магами становятся только те, кто научился обращаться с Люмеритом в новых условиях. В игре Дар жилы есть у класса Маг.</p>
 <h2>Промышленное применение</h2><p>Люмерит даёт огромный объём энергии. Из него производят топливо для автоматонов, больших машин и конструктов. Изобретения, раньше требовавшие постоянного подключения к заводу, стали автономными.</p>
-<h2>Цена контроля</h2><p>Для Талбот новая энергия открывает путь к развитию всего мира. Для Дорна — обеспечивает силу и военное превосходство. Маги, заводы и Дома тянутся к одним и тем же жилам, и борьба за Люмерит определяет будущее Меттенхейма.</p>
+<h2>Большие жилы</h2><p>Пыль и мелкие осколки Люмерита находят повсюду, но заводам и будущим реакторам нужны большие жилы — цельные узлы кристалла. Их мало, и никто не знает, где искать следующую. Поэтому и Дорны, и Талботы бурят разведочные шахты во все стороны от города, наперегонки и наугад.</p>
+<p>Округа платит за это: проседает земля над старыми выработками, уходит вода из колодцев, растут отвалы, пустеют выкупленные деревни. Старые шахтёры говорят, что большая жила тёплая и в тишине в ней будто что-то бьётся, а после её вскрытия вокруг вянут сады. Учёные Талботов записывают это как «побочные колебания».</p>
+<h2>Цена контроля</h2><p>Для Талбот новая энергия открывает путь к развитию всего мира и к машинам, которые заменят людей в опасной работе. Для Дорна — обеспечивает силу и военное превосходство. Маги, заводы и Дома тянутся к одним и тем же жилам, и борьба за Люмерит определяет будущее Меттенхейма. Подробно о споре Домов — в главе <a href="#rivalry">«Красные и Жёлтые»</a>.</p>
 <p class="note">Как маг тратит и заряжает кристаллы — в главе <a href="#magic">Магия</a>. Кристаллы и переработка Люмерита — в <a href="#craft">Крафт-станции</a>.</p>
 </div></div></section>`;
 }
@@ -796,7 +820,6 @@ function pageMagic() {
   <div class="mg-pips" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? 'on' : ''}"></i>`).join('')}</div>
   <ul><li><b>Восстанавливаются</b> со временем: 1 за час покоя, все — за ночь сна, быстрее — Зелье выдержки.</li><li><b>Исчерпал все</b> — Истощение.</li><li><b>Сверх резервуара</b> — только ценой тела: Сильное истощение.</li></ul>
 </div>
-<p class="note">Учёт резервуара и кристаллов — в <a href="#cabinet">личном кабинете</a>, вкладка «Дневники».</p>
 <div class="grid2" style="margin-top:22px">
 <article class="panel"><div class="eyebrow">Цена заклинаний</div>${SPELL_COST_HTML()}</article>
 <article class="panel"><div class="eyebrow">Как восстановиться</div>${RECHARGE_HTML()}</article></div>
@@ -1028,25 +1051,14 @@ function pageStart() {
     ['Прочитай правила', 'Ознакомься с правилами сообщества и ролевой игры, прежде чем вступать в сцену.', 'rules', 'Правила сервера'],
     ['Собери анкету', 'Выбери сторону, происхождение и предысторию, напиши квенту. Войди в личный кабинет через Discord и отправь квенту мастерам — ответ придёт в кабинет и в личку.', 'anketa', 'Открыть анкету'],
     ['Дождись решения мастеров', 'Мастер прочитает квенту и примет её, вернёт на доработку или отклонит. Решение придёт в кабинет и в личку Discord. После принятия бот откроет тебе личный канал персонажа, выдаст роли и сменит ник на «номер | имя».', 'cabinet', 'Личный кабинет'],
-    ['Подключись', 'Скачай лаунчер, дождись «Проверено» и нажми «ИГРАТЬ». Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
+    ['Подключись', 'Скачай лаунчер, дождись «Проверено» и нажми «ИГРАТЬ». Зайти на сервер и создать персонажа можно сразу, ещё до проверки квенты. Выйти за пределы начальной локации можно только после того, как мастера одобрят квенту. Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
   ];
   return head({ eyebrow: 'Первые шаги', title: 'Как начать играть', lead: 'От знакомства с городом до первой ролевой сцены — шаг за шагом.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'start') + `
-<section class="content"><div class="wrap">${launcherBar('Моды весят около 27 ГБ. Поставь лаунчер заранее, пока мастера читают квенту.')}<div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
+<section class="content"><div class="wrap">${launcherBar('Моды весят около 27 ГБ. Поставь лаунчер заранее, пока мастера читают квенту.')}<div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div><div><b>7</b><span>Орки</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
 }
 function pageFaq() {
   return head({ eyebrow: 'Помощь игрокам', title: 'Частые вопросы', lead: 'Собранные вопросы о сервере, персонажах, классах и ремесле.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'faq') + `
 <section class="content"><div class="wrap" style="max-width:860px">${M.faq.map(g => `<div class="faq-group"><h3>${g.group}</h3>${g.items.map(([q, a]) => `<details class="qa"><summary>${q}</summary><div><p>${a}</p></div></details>`).join('')}</div>`).join('')}</div></section>`;
-}
-function pageModlist() {
-  const help = [['Mod Mismatch', 'У клиента и сервера должны совпадать одни и те же моды, в том же порядке и тех же версиях. Это самая частая причина ошибки.'], ['Моды не докачались', 'Большие моды могут скачиваться долго. Дождитесь окончания загрузки в Steam Workshop и перезапустите Steam.'], ['Старый кэш модов', 'Отпишитесь от коллекции, перезапустите Steam, подпишитесь заново и дайте модам скачаться начисто.'], ['modlist.txt', 'Если игра зациклилась на ошибке, удаление или пересоздание локального modlist.txt помогает получить актуальный список сервера.'], ['Сервер не виден', 'Из-за провайдера или маршрутизации сервер может не отображаться. Используйте VPN или WARP.'], ['Проверка файлов', 'Если ничего не помогает, проверьте целостность файлов игры в Steam и убедитесь, что Workshop обновился.']];
-  return head({ eyebrow: 'Подготовка к игре', title: 'Модлист', lead: 'Список модов и коллекция Steam Workshop для новой сессии.', bg: 'assets/codex/workshop.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'modlist') + `
-<section class="content"><div class="wrap">
-<img class="wide-art" src="assets/art/head-modlist.webp" alt="">
-<div class="grid2"><div class="panel"><div class="eyebrow">Steam Workshop</div><h3 style="font-size:26px;margin:6px 0 10px">Коллекция модов</h3><div class="empty-hint">Ссылка на коллекцию появится здесь</div></div>
-<div class="panel"><div class="eyebrow">Сборка Меттенхейма</div><h3 style="font-size:26px;margin:6px 0 10px">Список модов</h3><div class="empty-hint">Модлист новой сессии готовится</div></div></div>
-<div class="sec-head" style="margin-top:50px"><div class="eyebrow">Как подключиться</div><h2>Частые проблемы</h2><p>Подпишитесь на коллекцию, дождитесь полной загрузки Workshop, перезапустите Steam и только потом запускайте игру.</p></div>
-<div class="grid3">${help.map(([t, d]) => `<div class="panel"><h4 style="font-family:var(--f-display);font-size:20px;font-weight:400;margin-bottom:6px">${t}</h4><p class="muted" style="font-size:15px">${d}</p></div>`).join('')}</div>
-</div></section>`;
 }
 
 /* ================= НАРОДЫ ================= */
@@ -1317,9 +1329,23 @@ function pageGallery() { return head({ eyebrow: 'Город · мастерск�
 function pageResidents() { return head({ eyebrow: 'Город · перепись', title: 'Жители Меттенхейма', lead: 'Все персонажи, чьи квенты приняли мастера. Ищи соседей, союзников и врагов для своей истории.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap" id="rsMount"></div></section>`; }
 /* ---------- Новые страницы разделов ---------- */
 function pageLauncher() {
-  return head({ eyebrow: 'Важное · подготовка к игре', title: 'Лаунчер', lead: 'Скачай, установи и заходи на сервер: моды лаунчер поставит сам.', bg: 'assets/codex/workshop.webp', crumbs: 'Важное' }) + `
-<section class="content"><div class="wrap">${launcherHTML()}
-<p class="muted" style="margin-top:22px">Адрес сервера: <b>145.239.130.3:7790</b>. Вход — после того как мастера примут квенту. Частые ошибки с модами — во вкладке <a href="#modlist">Модлист</a>.</p></div></section>`;
+  const help = [['Mod Mismatch', 'У клиента и сервера должны совпадать одни и те же моды, в том же порядке и тех же версиях. Это самая частая причина ошибки.'], ['Моды не докачались', 'Большие моды могут скачиваться долго. Дождитесь окончания загрузки в Steam Workshop и перезапустите Steam.'], ['Старый кэш модов', 'Отпишитесь от коллекции, перезапустите Steam, подпишитесь заново и дайте модам скачаться начисто.'], ['modlist.txt', 'Если игра зациклилась на ошибке, удаление или пересоздание локального modlist.txt помогает получить актуальный список сервера.'], ['Сервер не виден', 'Из-за провайдера или маршрутизации сервер может не отображаться. Используйте VPN или WARP.'], ['Проверка файлов', 'Если ничего не помогает, проверьте целостность файлов игры в Steam и убедитесь, что Workshop обновился.']];
+  return head({ eyebrow: 'Важное · подготовка к игре', title: 'Лаунчер и моды', lead: 'Скачай, установи и заходи на сервер: моды лаунчер поставит сам.', bg: 'assets/codex/workshop.webp', crumbs: 'Важное' }) + `
+<section class="content"><div class="wrap">
+<div class="note" style="margin-bottom:22px"><strong>Когда можно играть.</strong> Зайти на сервер и создать персонажа можно сразу, ещё до проверки квенты. Выйти за пределы начальной локации можно только после того, как мастера одобрят квенту. Пока квента на проверке, можно освоиться в игре и подготовить персонажа.</div>
+${launcherHTML()}
+<p class="muted" style="margin-top:22px">Адрес сервера: <b>145.239.130.3:7790</b>.</p>
+<div class="sec-head" style="margin-top:50px"><div class="eyebrow">Сборка Меттенхейма</div><h2>Список модов</h2><p>Лаунчер сам подписывает на эти моды в Steam Workshop и следит, чтобы порядок совпадал с сервером. Ставить их вручную не нужно.</p></div>
+<div class="panel"><ol id="lnMods" class="ln-mods" style="columns:2;column-gap:28px;margin:0;padding-left:22px"><li class="muted">Загружаю список…</li></ol></div>
+<div class="sec-head" style="margin-top:50px"><div class="eyebrow">Если что-то пошло не так</div><h2>Частые проблемы</h2><p>Обычно лаунчер решает всё сам. Если игра всё же ругается на моды, проверь пункты ниже.</p></div>
+<div class="grid3">${help.map(([t, d]) => `<div class="panel"><h4 style="font-family:var(--f-display);font-size:20px;font-weight:400;margin-bottom:6px">${t}</h4><p class="muted" style="font-size:15px">${d}</p></div>`).join('')}</div>
+</div></section>`;
+}
+function mountLauncher() {
+  const ol = $('#lnMods'); if (!ol) return;
+  fetch('launcher/config.json', { cache: 'no-cache' }).then(r => r.json()).then(c => {
+    ol.innerHTML = (c.mods || []).map(m => `<li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">${esc(m.name)}</a></li>`).join('');
+  }).catch(() => { ol.innerHTML = '<li class="muted">Список не загрузился. Лаунчер всё равно поставит моды сам.</li>'; });
 }
 function pageLaws() {
   const I = M.inquisition || {};
@@ -1372,13 +1398,13 @@ const ROUTES = {
   gallery: [pageGallery, arg => window.Cabinet.gallery($('#galMount'), arg)],
   residents: [pageResidents, () => window.Cabinet.residentsPage($('#rsMount'))],
   guilds: [pageGuilds, () => window.Guilds.list($('#gdMount'))],
-  launcher: [pageLauncher], laws: [pageLaws], noctorn: [pageNoctorn], special: [pageSpecial],
+  rivalry: [pageRivalry], launcher: [pageLauncher, mountLauncher], laws: [pageLaws], noctorn: [pageNoctorn], special: [pageSpecial],
   guild: [pageGuild, arg => window.Guilds.page($('#gdMount'), arg)],
   inferno: [pageInferno],
   cabinet: [() => pageCabinet('player'), () => window.Cabinet.mount($('#cabMount'), 'player')], admin: [() => pageCabinet('admin'), () => window.Cabinet.mount($('#cabMount'), 'admin')],
   city: [pageCity], history: [pageHistory, mountChrono], houses: [pageHouses, () => { $$('[data-goto]').forEach(b => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); $$('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick !== house) applyHouse(b.dataset.pick, true); })); setVars(); MH.onHouse(hcards); }],
   lumerite: [pageLumerite], faith: [pageFaith], magic: [pageMagic], limn: [pageLimn], map: [pageMap, mountMap], world: [pageWorld], deck: [pageDeck, mountDeck],
-  rules: [pageRules, mountRuleSearch], discord: [pageDiscord, mountRuleSearch], start: [pageStart], faq: [pageFaq], modlist: [pageModlist],
+  rules: [pageRules, mountRuleSearch], discord: [pageDiscord, mountRuleSearch], start: [pageStart], faq: [pageFaq], modlist: [pageLauncher, mountLauncher],
   races: [pageRaces, mountRaces], classes: [pageClasses, mountClasses], system: [pageSystem, () => mountDice($('[data-dice]').parentElement)], eloquence: [pageEloquence, () => window.Eloquence.mount($('#eloqMount'))], healing: [pageHealing, () => window.Healing.mount($('#healMount'))],
   tree: [pageTree], forge: [pageForge, () => window.Forge.mount($('#forgeMount'))], armor: [pageArmor, () => window.Armor.mount($('#armorMount'))], craft: [pageCraft, () => window.Craft.mount($('#craftMount'))], gathering: [pageGathering, () => window.Gathering.mount($('#gatherMount'))], blueprints: [pageBlueprints, () => window.Blueprints.mount($('#bpMount'))], recycle: [pageRecycle, () => window.Recycler.mount($('#recycleMount'))], alchemy: [pageAlchemy, () => window.Alchemy.mount($('#alchMount'))], cooking: [pageCooking, () => window.Cooking.mount($('#cookMount'))], body: [pageBody, () => window.BodyLab.mount($('#bodyMount'))], curses: [pageCurses, () => window.CurseLab.mount($('#curseMount'))], cursed: [pageCursed], factions: [pageFactions, () => window.Factions.mount($('#factionMount'))], inventions: [pageInventions, () => window.Inventor.mount($('#invMount'))]
 };
@@ -1423,7 +1449,7 @@ function bookify(view, chapter) {
 }
 let lastRoute = null;
 /* тяжёлые арты (предметы ~5 МБ, иконки ~2 МБ) грузятся только для страниц, где они нужны */
-const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'special', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'races']);
+const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'special', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'races']);
 const ART_V = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?')[1] || '';
 let artP = null;
 const loadArt = () => artP || (artP = Promise.all(['items-art.js', 'icons-art.js'].map(f => new Promise((res, rej) => {
@@ -1463,6 +1489,7 @@ function route() {
   { const subs = groupSubs(groupOf(chapter)); const at = $('.doc-main', view) || $('section.content .wrap', view);
     if (subs && subs.length > 1 && at) at.insertAdjacentHTML('afterbegin', `<nav class="grp-tabs" aria-label="Вкладки раздела">${subs.map(([sid, st]) => `<a href="#${sid}"${sid === chapter ? ' aria-current="page"' : ''}>${st}</a>`).join('')}</nav>`); }
   if (chapter === 'people-infernals') { const m = $('.doc-main', view) || $('section.content .wrap', view); const tabs = m && $('.grp-tabs', m), h = `<div class="slot-box" data-slot="infernal"></div>${kingLinks()}`; if (tabs) tabs.insertAdjacentHTML('afterend', h); else if (m) m.insertAdjacentHTML('afterbegin', h); }
+  if (chapter === 'people-orcs') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="orc"></div>'); }
   if (chapter === 'people-goblins') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="goblin"></div>'); }
   if (chapter === 'curses') { const m = $('.doc-main', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="curse"></div>'); }
   window.Cabinet && window.Cabinet.fillSlots(view);
