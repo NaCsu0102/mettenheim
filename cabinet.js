@@ -620,7 +620,7 @@ async function discordData() {
   return out;
 }
 const origin = (p, o) => (originsOf(p).find(x => x.id === o) || {});
-const figureOf = r => { const o = origin(r.p, r.o); return o.folder && r.c ? `assets/characters/${o.folder}/${r.g === 'male' ? 'male' : 'female'}-${r.c}.webp` : ''; };
+const figureOf = r => { const o = origin(r.p, r.o); return o.folder && r.c ? `assets/characters/${o.folder}/${r.g === 'male' ? 'male' : 'female'}-${r.c}.webp?v=2` : ''; };
 const numOf = n => '№' + String(n || 0).padStart(3, '0');
 const charPic = r => /^https:\/\//.test(r.portrait_url || '') ? r.portrait_url : '';
 function residentRow(r) {

@@ -169,7 +169,7 @@ function buildIdx() {
   IDX = CHAPTERS.filter(c => c.id !== 'tree').map(c => {
     let html = '';
     try { html = renderChapter(c.id); } catch {}
-    if (c.id.startsWith('people-')) { const p = M.peoples.find(x => 'people-' + x.id === c.id); html += p.origins.map(o => ' ' + o.name + ' ' + o.tagline + ' ' + o.culture + ' ' + o.look.join(' ') + ' ' + o.talents.map(t => t.join(' ')).join(' ')).join(' '); }
+    if (c.id.startsWith('people-')) { const p = M.peoples.find(x => 'people-' + x.id === c.id); html += p.origins.map(o => ' ' + o.name + ' ' + o.tagline + ' ' + o.culture + ' ' + o.look.join(' ') + ' ' + o.talents.map(t => t.join(' ')).join(' ')).join(' ') + (p.footnote ? ' ' + p.footnote.title + ' ' + p.footnote.text.join(' ') : ''); }
     if (c.id === 'classes') html += M.classes.map(k => k.name + ' ' + k.text + ' ' + k.abilities.map(x => x.join(' ')).join(' ')).join(' ');
     const x = strip(html); return { c, x, xl: x.toLowerCase() };
   });
@@ -217,7 +217,7 @@ const CLS_NAV = [...navOf('Классы'), ...navOf('Механики')];
 const WORK_NAV = navOf('Мастерская');
 const START_NAV = navOf('Начало');
 const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-const charImg = (folder, g, c) => `assets/characters/${folder}/${g}-${c}.webp`;
+const charImg = (folder, g, c) => `assets/characters/${folder}/${g}-${c}.webp?v=2`;
 
 /* ================= ГЛАВНАЯ ================= */
 function pageHome() {
@@ -229,7 +229,7 @@ function pageHomeRaw() {
   const H = M.houses;
   const portals = [
     ['city', 'Меттенхейм', 'Город двух заводов и Люмерита', 'assets/codex/city-v2.webp'],
-    ['races', 'Народы', 'Люди, полуэльфы, дворфы, гоблины, инферналы', 'assets/codex/peoples.webp'],
+    ['races', 'Народы', 'Люди, полуэльфы, дворфы, гоблины, орки, инферналы', 'assets/codex/peoples.webp'],
     ['classes', 'Классы', 'Пять путей и новое древо развития', 'assets/codex/arcane-v2.webp'],
     ['forge', 'Мастерская', 'Оружие и броня с обвесами', 'assets/codex/workshop-v2.webp'],
     ['rules', 'Правила', 'Сцены, бой и взаимодействие', 'assets/codex/rules.webp'],
@@ -504,7 +504,7 @@ function mountBuilder() {
     if (!bgAllowed(M.backgrounds.find(b => b.id === st.bg) || {})) st.bg = isInf() ? 'renegade' : 'military';
     if (isInf()) st.u = 'none';
     $('#bGender').innerHTML = chip('g', 'female', 'Женский', st.g) + chip('g', 'male', 'Мужской', st.g);
-    $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', infernals: 'Инфернал' })[p.id] || p.name, st.p, p.emblem)).join('');
+    $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', orcs: 'Орк', infernals: 'Инфернал' })[p.id] || p.name, st.p, p.emblem)).join('');
     $('#bOrigin').innerHTML = people().origins.map(o => chip('o', o.id, o.name, st.o)).join('');
     $('#bOriginNote').innerHTML = `${st.p === 'goblins' ? '<div class="slot-box" data-slot="goblin" style="margin-bottom:12px"></div>' : ''}<strong>${origin().name}</strong><p>${origin().tagline} ${origin().culture.split('. ').slice(0, 2).join('. ')}.</p>`;
     $('#bClass').innerHTML = M.classes.map(c => chip('c', c.id, c.name, st.c, c.emblem)).join('');
@@ -1024,7 +1024,7 @@ function launcherHTML() {
 function pageStart() {
   const steps = [
     ['Познакомься с миром', 'Меттенхейм живёт между двумя заводами и двумя взглядами на будущее. Прочитай о городе, Люмерите и домах Талбот и Дорн.', 'city', 'Открыть город'],
-    ['Выбери народ и класс', 'Люди, полуэльфы, дворфы, гоблины или инферналы. Пять классов: Боец, Плут, Маг, Стрелок и Инженер. Посмотри древо развития своего класса. Часть мест ограничена — смотри выше.', 'races', 'Изучить народы'],
+    ['Выбери народ и класс', 'Люди, полуэльфы, дворфы, гоблины, орки или инферналы. Пять классов: Боец, Плут, Маг, Стрелок и Инженер. Посмотри древо развития своего класса. Часть мест ограничена — смотри выше.', 'races', 'Изучить народы'],
     ['Прочитай правила', 'Ознакомься с правилами сообщества и ролевой игры, прежде чем вступать в сцену.', 'rules', 'Правила сервера'],
     ['Собери анкету', 'Выбери сторону, происхождение и предысторию, напиши квенту. Войди в личный кабинет через Discord и отправь квенту мастерам — ответ придёт в кабинет и в личку.', 'anketa', 'Открыть анкету'],
     ['Дождись решения мастеров', 'Мастер прочитает квенту и примет её, вернёт на доработку или отклонит. Решение придёт в кабинет и в личку Discord. После принятия бот откроет тебе личный канал персонажа, выдаст роли и сменит ник на «номер | имя».', 'cabinet', 'Личный кабинет'],
@@ -1054,7 +1054,7 @@ function pageRaces() {
   const R = M.relations;
   return head({ eyebrow: 'Расы Лимна', title: 'Расы нового города', lead: 'Выбери расу и узнай его историю — а потом реши, какую историю начнёшь ты.', bg: 'assets/codex/peoples.webp', crumbs: 'Народы' }) + subnav(PEOPLE_NAV, 'races') + `
 <section class="content"><div class="wrap">
-<div class="grid2">${M.peoples.map(p => { const o = p.origins[0]; return `<a class="link-card" href="#people-${p.id}" style="min-height:300px"><div class="bg" style="background-image:url('assets/codex/peoples.webp');opacity:.18"></div><img src="${charImg(o.folder, 'male', 'fighter')}" alt="" style="position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:55%;object-fit:contain;z-index:1;filter:drop-shadow(0 0 20px var(--house-glow))"><div style="max-width:55%"><div class="eyebrow">${p.origins.length > 1 ? p.origins.map(x => x.name).join(' · ') : 'Один народ'}</div><h3 style="font-size:34px">${p.name}</h3><p>${p.short}</p></div></a>`; }).join('')}</div>
+<div class="grid2">${M.peoples.map(p => { const o = p.origins[0]; return `<a class="link-card" href="#people-${p.id}" style="min-height:300px"><div class="bg" style="background-image:url('assets/codex/peoples.webp');opacity:.18"></div><img src="${charImg(o.folder, 'male', 'fighter')}" alt="" style="position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:55%;object-fit:contain;z-index:1;filter:drop-shadow(0 0 20px var(--house-glow))"><div style="max-width:55%"><div class="eyebrow">${p.origins.length > 1 ? p.origins.map(x => x.name).join(' · ') : p.footnote ? 'Для игры: ' + p.origins[0].name.toLowerCase() : 'Один народ'}</div><h3 style="font-size:34px">${p.name}</h3><p>${p.short}</p></div></a>`; }).join('')}</div>
 <div class="sec-head" style="margin-top:70px"><div class="eyebrow">Кто кого терпит</div><h2>Отношения народов</h2><p>Как народы относятся друг к другу в Меттенхейме. Нажми на ячейку, чтобы прочитать подробности. Строка — кто относится, столбец — к кому.</p></div>
 <div class="legend" style="margin-bottom:12px"><span class="t-ally">● союз</span><span class="t-calm">● терпимость</span><span class="t-tense">● напряжение</span><span class="t-foe">● вражда</span></div>
 <div class="panel rel" style="padding:8px 12px"><table><thead><tr><th></th>${R.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${R.rows.map(([who, ...cells], i) => `<tr><td>${who}</td>${cells.map(([t, l, d], j) => `<td>${t === 'self' ? `<span class="t-self mono" style="font-size:12px">${l}</span>` : `<button class="rel-cell t-${t}" data-rel="${i}-${j}" aria-pressed="false">${l}</button>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1076,6 +1076,7 @@ function pagePeople(id) {
 ${p.id === 'goblins' ? '<img class="wide-art" src="assets/art/head-goblins.webp" alt="">' : ''}<div class="prose" style="margin-bottom:30px">${p.about.map(t => `<p class="lead" style="font-size:18px">${t}</p>`).join('')}</div>
 ${p.origins.length > 1 ? `<div class="origin-tabs" id="oTabs" role="tablist">${p.origins.map((o, i) => `<button class="chip" role="tab" data-ot="${o.id}" aria-pressed="${i === 0}"><img src="${o.emblem}" alt="">${o.name}</button>`).join('')}</div>` : ''}
 <div id="oView" style="margin-top:20px"></div>
+${p.footnote ? `<aside class="note" style="margin-top:34px"><strong>${p.footnote.title}</strong>${p.footnote.text.map(t => `<p style="margin:8px 0 0">${t}</p>`).join('')}</aside>` : ''}
 <p style="margin-top:40px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#anketa">Создать персонажа</a><a class="btn ghost" href="#people-${next.id}">Следующий народ: ${next.name} →</a></p>
 </div></section>`;
 }
