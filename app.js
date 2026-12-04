@@ -1117,6 +1117,12 @@ function loreHTML(L) {
     ${h.chronicle ? `<span class="ctrl-label">Хроника дома</span><ol class="lore-chron">${h.chronicle.map(([y, n, d]) => `<li><b>${y} — ${n}.</b> ${d}</li>`).join('')}</ol>` : ''}
     ${h.cult ? `<a class="lore-cult" href="#faith">Культ дома: <b>${h.cult}</b> — в главе «Вера» →</a>` : ''}</article>`).join('')}</div></div>`;
 }
+function phrasesHTML(L, sub) {
+  if (!L) return '';
+  const col = (t, rows) => rows && rows.length ? `<div class="panel"><span class="ctrl-label">${t}</span><dl class="phr-list">${rows.map(([w, m]) => `<div><dt>${w}</dt><dd>${m}</dd></div>`).join('')}</dl></div>` : '';
+  return `<section class="phr" style="margin-top:28px"><div class="eyebrow">Разговорник</div><h3 style="font-family:var(--f-display);font-weight:400;font-size:28px;margin:4px 0 6px">${L.lang}</h3><p class="muted" style="margin:0 0 14px">${L.note}</p>
+<div class="grid3">${col('Базовые слова', L.words)}${col('Обычные фразы', L.phrases)}${col('Ругательства', L.curses)}</div>${sub ? phrasesHTML(sub) : ''}</section>`;
+}
 function mountPeople(id) {
   const p = M.peoples.find(x => x.id === id) || M.peoples[0];
   let g = 'male', c = 'fighter';
@@ -1134,7 +1140,7 @@ function mountPeople(id) {
       </div>
       <div><div class="people-stage"><img id="pFig" src="${charImg(o.folder, g, c)}" alt="${o.name}"></div>
         <div class="gallery" style="margin-top:8px">${pics.map(([gg, cc]) => `<button data-pic="${gg}-${cc}" aria-pressed="${gg === g && cc === c}" aria-label="${gg === 'male' ? 'Мужчина' : 'Женщина'}, ${M.classes.find(x => x.id === cc).name}"><img src="${charImg(o.folder, gg, cc)}" alt="" loading="lazy"></button>`).join('')}</div></div>
-    </div>${p.infernal ? `<div style="margin-top:28px">${kingLinks(o.id)}</div>` : ''}${o.lore ? loreHTML(o.lore) : ''}`;
+    </div>${phrasesHTML((M.phrases || {})[p.id], o.id === 'dark' && M.phrases && M.phrases[p.id] ? M.phrases[p.id].dark : null)}${p.infernal ? `<div style="margin-top:28px">${kingLinks(o.id)}</div>` : ''}${o.lore ? loreHTML(o.lore) : ''}`;
     $$('[data-pic]').forEach(b => b.addEventListener('click', () => { [g, c] = b.dataset.pic.split('-'); $('#pFig').src = charImg(o.folder, g, c); $$('[data-pic]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); play('card'); }));
   };
   $$('[data-ot]').forEach(b => b.addEventListener('click', () => { $$('[data-ot]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); show(b.dataset.ot); }));

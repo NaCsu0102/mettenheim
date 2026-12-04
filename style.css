@@ -3358,3 +3358,10 @@ body.intro .hero-core .ring { animation: none !important; }
 .house-card:has(.hc-crest) > div > .eyebrow, .house-card:has(.hc-crest) > div > h3 { padding-right: 104px; }
 .house-card:has(.hc-crest) > div > h3 { min-height: 56px; }
 @media (max-width: 640px) { .house-card:has(.hc-crest) > div > .eyebrow, .house-card:has(.hc-crest) > div > h3 { padding-right: 70px; } }
+
+/* Разговорник народа */
+.phr-list { margin: 8px 0 0; display: grid; gap: 8px; }
+.phr-list > div { display: grid; gap: 1px; }
+.phr-list dt { font-family: var(--f-display); font-size: 18px; color: var(--brass, #d8b26a); }
+.phr-list dd { margin: 0; color: var(--smoke); font-size: 14px; }
+.phr .phr { margin-top: 22px !important; }
