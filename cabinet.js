@@ -542,14 +542,6 @@ async function bellLoad() {
       });
     }
   } catch (_) {}
-  try {
-    const arts = await c.from('gallery_arts').select('id,title').eq('owner', uid).limit(200);
-    const at = new Map((arts.data || []).map(a => [a.id, a.title]));
-    if (at.size) {
-      const cm = await c.from('gallery_comments').select('id,art_id,author,body,created_at,owner').in('art_id', [...at.keys()]).order('created_at', { ascending: false }).limit(25);
-      (cm.data || []).forEach(x => { if (x.owner !== uid) items.push({ k: 'gc' + x.id, at: x.created_at, icon: '🎨', kind: 'art', title: `${x.author} — комментарий к «${at.get(x.art_id)}»`, text: x.body.replace(/\s+/g, ' ').slice(0, 120), href: '#gallery-' + x.art_id }); });
-    }
-  } catch (_) {}
   items.sort((a, b) => new Date(b.at) - new Date(a.at));
   bell.items = items.slice(0, 30);
   // всплывающее уведомление браузера — только о новом с прошлой проверки

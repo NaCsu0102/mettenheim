@@ -3421,3 +3421,49 @@ body.intro .hero-core .ring { animation: none !important; }
 @media (max-width: 640px) { .sx-head { padding: 28px 20px 22px; } .sx-body { padding: 4px 16px 26px; } .sx-tabs button { padding: 10px 14px; letter-spacing: .05em; } }
 
 .fx-lock { margin-top: 6px !important; font-size: 12px !important; color: var(--house-hi) !important; }
+
+/* ===== Ролевая система: лаборатория броска, ресурсы, атрибуты ===== */
+.sx-lab { margin-top: 16px; padding: 26px; border: 1px solid color-mix(in srgb, var(--house) 45%, var(--rivet)); background: radial-gradient(80% 120% at 10% 0, color-mix(in srgb, var(--house) 14%, transparent), transparent 60%), linear-gradient(180deg, #1c1611, #120e0b); }
+.lab-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 18px; }
+.lab-op { font: 700 34px var(--f-display); color: var(--house); opacity: .8; }
+.lab-die { position: relative; width: 122px; height: 122px; border: 0; background: none; cursor: pointer; padding: 0; }
+.lab-die img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); transition: transform .3s var(--ease); }
+.lab-die:hover img { transform: rotate(-12deg) scale(1.05); }
+.lab-die.spin img { animation: labSpin .55s var(--ease); }
+@keyframes labSpin { from { transform: rotate(0) scale(.9); } to { transform: rotate(360deg) scale(1); } }
+.lab-die b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 30px var(--f-display); color: #fff; text-shadow: 0 2px 6px #000, 0 0 14px var(--house-glow); }
+.lab-num { display: grid; justify-items: center; gap: 4px; min-width: 150px; }
+.lab-num > b { font: 800 54px/1 var(--f-display); color: var(--house-hi); text-shadow: 0 0 22px var(--house-glow); }
+.lab-num small, .lab-res small { font: 600 10.5px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--smoke); }
+.lab-num input[type=range] { width: 150px; accent-color: var(--house); }
+.lab-th { display: flex; gap: 4px; }
+.lab-th button { padding: 4px 9px; border: 1px solid var(--rivet); background: var(--iron); color: var(--smoke); font: 600 13px var(--f-display); cursor: pointer; }
+.lab-th button[aria-pressed="true"] { border-color: var(--house); color: var(--parch); background: color-mix(in srgb, var(--house) 22%, var(--iron)); }
+.lab-res { display: grid; justify-items: center; gap: 6px; min-width: 170px; padding: 16px 18px; border: 1px dashed var(--rivet); }
+.lab-res b { font: 800 34px/1 var(--f-display); color: var(--parch); letter-spacing: .04em; }
+.lab-res.win { border: 1px solid var(--good); box-shadow: 0 0 24px rgba(127,163,106,.3); } .lab-res.win b { color: #a9d58f; }
+.lab-res.lose { border: 1px solid var(--bad); box-shadow: 0 0 24px rgba(194,82,63,.28); } .lab-res.lose b { color: #ee8a74; }
+.lab-strip { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-top: 24px; }
+.lab-strip span { display: grid; place-items: center; height: 34px; font: 600 12px var(--f-display); color: var(--ash); background: #15100c; border: 1px solid #2a211a; transition: background .3s, color .3s; }
+.lab-strip .ok { background: color-mix(in srgb, var(--house) 30%, #15100c); color: var(--parch); border-color: color-mix(in srgb, var(--house) 45%, #2a211a); }
+.lab-strip .crit { background: var(--house); color: #1a0f08; font-weight: 800; }
+.lab-strip .fum { background: #4a1d16; color: #f0a08e; }
+.lab-strip .hit { outline: 2px solid #fff; outline-offset: 1px; transform: translateY(-3px); }
+.lab-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.lab-odds > div { display: grid; gap: 4px; padding: 14px 16px; background: var(--iron); border: 1px solid var(--rivet); border-top: 2px solid var(--house); }
+.lab-odds .adv { border-top-color: var(--good); } .lab-odds .dis { border-top-color: var(--bad); }
+.lab-odds b { font: 800 30px/1 var(--f-display); color: var(--parch); }
+.lab-odds small { font-size: 12.5px; color: var(--smoke); }
+.lab-hint { margin: 14px 0 0; text-align: center; color: var(--smoke); font-size: 15px; } .lab-hint b { color: var(--house-hi); }
+.sx-res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.res-tile { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 2px; padding: 24px 16px 20px; text-align: center; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--house) 16%, transparent), transparent 70%), var(--iron); border: 1px solid color-mix(in srgb, var(--house) 40%, var(--rivet)); }
+.res-tile .res-ic { position: absolute; right: -6px; bottom: -22px; font-size: 110px; line-height: 1; color: var(--house); opacity: .08; }
+.res-tile b { font: 800 64px/1 var(--f-display); color: var(--house-hi); text-shadow: 0 0 24px var(--house-glow); }
+.res-tile em { font: 700 13px var(--f-mono); font-style: normal; letter-spacing: .3em; color: var(--parch); }
+.res-tile span { margin-top: 6px; font: 600 15px var(--f-display); color: var(--parch); }
+.res-tile small { color: var(--smoke); font-size: 13px; }
+.sx-attr { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; margin-top: 36px; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--house) 40%, var(--rivet)); background: linear-gradient(90deg, color-mix(in srgb, var(--house) 16%, var(--iron)), var(--iron) 60%); }
+.sx-attr h3 { font-size: 28px; margin: 4px 0 2px; } .sx-attr p { margin: 0; color: var(--smoke); }
+.sx-attr-ic { flex: none; width: 60px; height: 60px; display: grid; place-items: center; font-size: 30px; color: var(--house-hi); border: 1px solid var(--house); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--house) 30%, var(--iron-2)), var(--soot)); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.sx-attr-wm { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 120px; line-height: 1; color: var(--house); opacity: .07; pointer-events: none; }
+@media (max-width: 640px) { .lab-op { display: none; } .lab-strip { grid-template-columns: repeat(10, 1fr); } .lab-odds, .sx-res { grid-template-columns: 1fr; } .lab-num > b { font-size: 44px; } }
