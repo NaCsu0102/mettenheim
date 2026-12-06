@@ -114,7 +114,7 @@ const BOOK = [
     ['magic', 'Магия и заклинания'],
     ['inferno', 'Инферно', [['inferno', 'Мир Инферно'], ['infhouses', 'Дома Королей']]],
     ['races', 'Расы', [['races', 'Расы и отношения'], ...M.peoples.map(p => ['people-' + p.id, p.name])]]]],
-  ['Мануал системы', [['system', 'Ролевая система'], ['eloquence', 'Система Красноречия'], ['classes', 'Классы'], ['inventions', 'Система конструктов'], ['curses', 'Система Проклятых']]],
+  ['Мануал системы', [['system', 'Ролевая система'], ['eloquence', 'Система Красноречия'], ['classes', 'Классы'], ['inventions', 'Система инженеров'], ['curses', 'Система Проклятых']]],
   ['Древо навыков', [['tree', 'Древо навыков']]],
   ['Мануал ремесла', [['recycle', 'Переработчик'], ['craft', 'Крафт-станция'], ['cooking', 'Кулинария'], ['alchemy', 'Алхимия'], ['healing', 'Лекари и травмы'],
     ['forge', 'Ремесленник', [['forge', 'Кузнечное дело'], ['armor', 'Бронник'], ['blueprints', 'Чертежи']]],
@@ -931,25 +931,25 @@ ${sl ? `<div class="mg-intro"><div class="mg-lore"><p class="mg-drop">${sl[1]}</
 }
 function pageDeck() {
   const T = M.trinkets, all = [...T.quiet.items, ...T.rotten.items];
-  return head({ eyebrow: 'Архив необъяснимого', title: 'Безделицы', lead: 'Проклятые вещицы с особой силой. Каждая срабатывает один раз — и каждая берёт что-то взамен.', bg: 'assets/codex/deck.webp', crumbs: 'Мир' }) + subnav(LORE, 'deck') + `
+  return head({ eyebrow: 'Архив необъяснимого', title: 'Безделицы', lead: 'Обычные и проклятые вещицы, способные переломить бой. Каждая срабатывает один раз — и у каждой есть подвох.', bg: 'assets/codex/deck.webp', crumbs: 'Мир' }) + subnav(LORE, 'deck') + `
 <section class="content"><div class="wrap">
-<div class="prose" style="margin-bottom:30px"><p>Гниль оседает не только в людях. Иногда она впитывается в вещь — пуговицу, ключ, огарок свечи — и та начинает делать то, чего вещи делать не должны. Скупщики Ржавых кварталов зовут их безделицами: с виду мусор, в кармане — чудо на один раз. Никто не знает заранее, во что это чудо обойдётся.</p></div>
+<div class="prose" style="margin-bottom:30px"><p>Иногда вещь впитывает чужую беду — пуговица, ключ, огарок свечи — и начинает делать то, чего вещи делать не должны. Скупщики Ржавых кварталов зовут их безделицами: с виду мусор, в кармане — чудо на один раз, которое может развернуть бой или разговор. Обычные просто капризны. Проклятые помнят того, кто их нашёл. Подвох есть у всех.</p></div>
 <div class="panel deck-draw"><button class="card3d" id="deckCard" data-nosnd aria-label="Найти безделицу"><div class="in"><div class="face"><img src="assets/card-back.webp" alt=""></div><div class="face front"><div><span id="deckNum">?</span><b id="deckName">—</b></div></div></div></button>
-<div><div class="eyebrow">Бросок 1d${all.length}</div><h3 style="font-size:30px;margin:6px 0 10px">Найденная безделица</h3><p class="muted" id="deckText">Нажми, чтобы бросить 1d${all.length}: механизм покажет, какая безделица попалась, что она делает и чем за это придётся заплатить.</p><p style="margin-top:14px"><button class="btn" id="deckDraw" data-nosnd>Найти безделицу</button></p></div></div>
-<div class="panel" style="margin-top:24px"><span class="ctrl-label">Как работают безделицы</span>${ul(T.rules)}</div>
+<div><div class="eyebrow">Бросок 1d100 · 1–70 обычная, 71–100 проклятая</div><h3 style="font-size:30px;margin:6px 0 10px">Найденная безделица</h3><p class="muted" id="deckText">Нажми: механизм бросит 1d100, покажет, какая безделица попалась, что она делает и какой у неё подвох.</p><p style="margin-top:14px"><button class="btn" id="deckDraw" data-nosnd>Найти безделицу</button></p></div></div>
+<div class="panel" style="margin-top:24px"><span class="ctrl-label">Как работают безделицы</span><ul>${T.rules.map(x => `<li>${x}</li>`).join('')}</ul></div>
 ${[T.quiet, T.rotten].map((g, gi) => `<div class="sec-head" style="margin-top:56px"><div class="eyebrow">${g.note}</div><h2>${g.name}</h2></div><div class="trinkets">${g.items.map(([n, what, fx, cost], i) => `<article class="panel trinket${gi ? ' rotten' : ''}" data-card="${esc(n)}"><div class="tr-n">${gi * T.quiet.items.length + i + 1}</div><h3>${n}</h3><p class="tr-what">${what}</p><p class="tr-fx">${fx}</p><p class="tr-cost"><span>Подвох:</span> ${cost}</p></article>`).join('')}</div>`).join('')}
 </div></section>`;
 }
 function mountDeck() {
   const T = M.trinkets, all = [...T.quiet.items, ...T.rotten.items];
   const card = $('#deckCard'); const draw = () => {
-    const n = 1 + Math.floor(Math.random() * all.length), [name, , fx, cost] = all[n - 1], rotten = n > T.quiet.items.length;
+    const d100 = 1 + Math.floor(Math.random() * 100), rotten = d100 > 70, pool = rotten ? T.rotten.items : T.quiet.items, k = Math.floor(Math.random() * pool.length), n = rotten ? T.quiet.items.length + k + 1 : k + 1, [name, , fx, cost] = pool[k];
     play('card'); card.classList.remove('flip'); void card.offsetWidth;
     setTimeout(() => {
       $('#deckNum').textContent = n; $('#deckName').textContent = name; card.classList.add('flip');
       $$('.trinket.hit').forEach(r => r.classList.remove('hit'));
       const row = $$('[data-card]').find(r => r.dataset.card === name); if (row) row.classList.add('hit');
-      $('#deckText').innerHTML = `<b style="color:var(--parch)">${rotten ? 'Гнилая безделица' : 'Тихая безделица'}.</b> ${esc(fx)} <span style="color:#d98a7a">Подвох: ${esc(cost)}</span>`;
+      $('#deckText').innerHTML = `<b style="color:var(--parch)">${rotten ? 'Проклятая безделица' : 'Обычная безделица'} · 1d100 = ${d100}.</b> ${esc(fx)} <span style="color:#d98a7a">Подвох: ${esc(cost)}</span>`;
     }, 250);
   };
   card.addEventListener('click', draw); $('#deckDraw').addEventListener('click', draw);
@@ -1289,7 +1289,7 @@ function pageCursed() {
 </div></section>`;
 }
 function pageCurses() { return head({ eyebrow: 'Системы · уникальность', title: 'Развитие Проклятых', lead: 'Проклятие растёт, когда им пользуются. Пять ступеней: каждая даёт силу и берёт свою цену. Сдержать рост можно, повернуть назад — нет.', bg: 'assets/codex/deck.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'curses') + `<section class="content"><div class="wrap" id="curseMount"></div></section>`; }
-function pageInventions() { return head({ eyebrow: 'Системы · инженер', title: 'Изобретения', lead: 'Помощник, боевая турель и автоматон в кейсе — три чертежа Инженера. Что они умеют и когда открываются.', bg: 'assets/codex/workshop-v2.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'inventions') + `<section class="content"><div class="wrap"><div class="sec-head"><div class="eyebrow">Чертежи инженера</div><h2>Три вида механизмов</h2><p>Чем дальше Инженер идёт по древу, тем больше слотов и сложнее чертежи. Ниже — что умеет каждый механизм.</p></div><div id="invMount"></div></div></section>`; }
+function pageInventions() { return head({ eyebrow: 'Мануал системы · инженер', title: 'Система инженеров', lead: 'Помощник, боевая турель и автоматон в кейсе — три чертежа Инженера. Что они умеют и когда открываются.', bg: 'assets/codex/workshop-v2.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'inventions') + `<section class="content"><div class="wrap"><div class="sec-head"><div class="eyebrow">Чертежи инженера</div><h2>Три вида механизмов</h2><p>Чем дальше Инженер идёт по древу, тем больше слотов и сложнее чертежи. Ниже — что умеет каждый механизм.</p></div><div id="invMount"></div></div></section>`; }
 function pageFactions() { return head({ eyebrow: 'Системы · Дома', title: 'Фракции', lead: 'Игроки приносят Дому очки фракции, а раз в неделю голосуют, какую разработку Дом откроет следующей. У Талботов древо тела — протезы, конструкты и лазарет. У Дорнов древо стали — клинки, огнестрел, броня и машины.', bg: 'assets/codex/housing.webp', crumbs: 'Меттенхейм' }) + `<section class="content"><div class="wrap"><div id="factionMount"></div>
 <div class="sec-head" style="margin-top:60px"><div class="eyebrow">Ступени развития</div><h2>Личная репутация у Домов</h2><p>Город помнит, на чью сторону вы встали. Репутация у Домов открывает одни двери и закрывает другие.</p></div>
 <div class="grid2">${['talbot', 'dorn'].map(k => `<article class="panel"><img src="${M.houses[k].flag}" alt="" style="width:100%;height:120px;object-fit:cover;opacity:.6;margin-bottom:14px"><div class="eyebrow">${M.houses[k].side}</div><h3 style="font-size:26px;margin:6px 0 10px">Репутация: ${M.houses[k].name}</h3><div class="cards-list">${REP_STEPS.map(([n, s, t, d]) => `<div class="cardrow"><b>${n} · ${s}</b><p>${k === 'talbot' ? t : d}</p></div>`).join('')}</div></article>`).join('')}</div>
