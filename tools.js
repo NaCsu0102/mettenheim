@@ -2678,7 +2678,7 @@ const Factions = {
       const R = RESEARCH[st.h], talbot = st.h === 'talbot';
       const state = (b, i) => isOpen(b[2][i][0]) ? 'on' : (i === 0 || isOpen(b[2][i - 1][0])) ? 'next' : 'off';
       const lbl = { on: 'открыто', next: 'можно выбрать', off: 'закрыто' };
-      let html = `<div class="sec-head" style="margin:28px 0 14px"><div class="eyebrow">${talbot ? 'Дом Талбот · Жёлтые' : 'Дом Дорн · Красные'}</div><h2>Древо разработок</h2><p>${talbot ? 'Талботы — Дом тела: сильные протезы, улучшения конструктов и лечение. Весь каталог — на странице <a href="#body">Протезы и конструкты</a>.' : 'Дорны — Дом стали: материалы для оружия, огнестрел, броня и боевые машины. На одно оружие — один материал Дорна.'} Три ветви по четыре шага, у обоих Домов шаги равны по силе.</p></div>
+      let html = `<div class="sec-head" style="margin:28px 0 14px"><div class="eyebrow">${talbot ? 'Дом Талбот · Жёлтые' : 'Дом Дорн · Красные'}</div><h2>Древо разработок</h2></div>
         <div class="rs-tree rs-${st.h}"><div class="rs-root"><b>${R.root[0]}</b><p>${R.root[1]}</p></div>
         <div class="rs-branches">${R.branches.map(b => `<div class="rs-branch"><div class="rs-bhead"><b>${b[0]}</b><small>${b[1]}</small></div>${b[2].map((n, i) => { const s = state(b, i); return `<button type="button" class="rs-node ${s}" data-rn="${n[0]}" aria-pressed="${s === 'on'}"><span class="rs-step">${'I II III IV'.split(' ')[i]}</span><b>${n[1]}</b><p>${resText(n)}</p><em>${lbl[s]} · ${RES_COST[i]} ОФ</em></button>`; }).join('')}</div>`).join('')}</div></div>
         <p class="note" style="margin-top:14px">Нажми на разработку, чтобы отметить её открытой и посмотреть, что станет доступно дальше. Это только примерка — настоящее состояние Дома ведёт мастер.</p>`;
