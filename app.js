@@ -111,7 +111,8 @@ const BOOK = [
     ['laws', 'Городская власть и законы']]],
   ['Мировой кодекс', [['limn', 'Мифология Лимна', [['limn', 'Лимн и его боги'], ['world', 'История мира'], ['chronicle', 'Хроники'], ['faith', 'Вера'], ['map', 'Карта мира']]],
     ['noctorn', 'Нокторн', [['noctorn', 'Нокторн'], ['cursed', 'Проклятые'], ['deck', 'Безделицы']]],
-    ['magic', 'Магия и иные миры', [['magic', 'Магия и заклинания'], ['inferno', 'Инферно и Короли']]],
+    ['magic', 'Магия и заклинания'],
+    ['inferno', 'Инферно', [['inferno', 'Мир Инферно'], ['infhouses', 'Дома Королей']]],
     ['races', 'Расы', [['races', 'Расы и отношения'], ...M.peoples.map(p => ['people-' + p.id, p.name])]]]],
   ['Мануал системы', [['system', 'Ролевая система'], ['eloquence', 'Система Красноречия'], ['classes', 'Классы'], ['inventions', 'Система конструктов'], ['curses', 'Система Проклятых']]],
   ['Древо навыков', [['tree', 'Древо навыков']]],
@@ -120,7 +121,7 @@ const BOOK = [
     ['body', 'Протезирование и конструкты'], ['gathering', 'Карта ресурсов']]],
   ['Сообщество', [['news', 'Новости и события'], ['residents', 'Жители города', [['residents', 'Жители города'], ['gallery', 'Витрина артов']]], ['guilds', 'Гильдии']]]
 ];
-const PART_NOTE = { 'Важное': 'Правила и первые шаги', 'Меттенхейм': 'Город, Дома и власть', 'Мировой кодекс': 'Мифы, Нокторн, магия, расы', 'Мануал системы': 'Кубы, классы и развитие', 'Древо навыков': 'Развитие персонажа', 'Мануал ремесла': 'Крафт, лечение и ресурсы', 'Сообщество': 'Жизнь сервера' };
+const PART_NOTE = { 'Важное': 'Правила и первые шаги', 'Меттенхейм': 'Город, Дома и власть', 'Мировой кодекс': 'Мифы, Нокторн, магия, Инферно, расы', 'Мануал системы': 'Кубы, классы и развитие', 'Древо навыков': 'Развитие персонажа', 'Мануал ремесла': 'Крафт, лечение и ресурсы', 'Сообщество': 'Жизнь сервера' };
 const CHAPTERS = BOOK.flatMap(([part, items]) => items.flatMap(([gid, gt, subs]) => (subs || [[gid, gt]]).map(([id, t]) => ({ id, t, part, group: gid, gt }))));
 const groupOf = id => { const c = CHAPTERS.find(x => x.id === id); return c ? c.group : null; };
 const groupSubs = gid => { for (const [, items] of BOOK) for (const [id, , subs] of items) if (id === gid) return subs || null; return null; };
@@ -1310,7 +1311,8 @@ function kingLinks(only) {
   const row = (c, t) => `${t ? `<h3 class="inf-sub ${c}">${t}</h3>` : ''}<div class="kl-grid">${M.kings.filter(k => k.chaos === c).map(k => `<a class="kl k-${c}" href="#inferno-${k.id}"><img src="assets/seals/${k.id}.webp?v=2" alt="" width="52" height="52"><span><b>Дом ${k.gen}</b><small>${k.sin}</small></span></a>`).join('')}</div>`;
   return `<section class="panel kl-box" aria-labelledby="klTitle"><h2 id="klTitle">${only === 'ice' ? 'Ледяные Дома Инферно' : only === 'fire' ? 'Огненные Дома Инферно' : 'Дома Королей Инферно'}</h2><p class="muted">${only ? `Каждый ${only === 'ice' ? 'ледяной' : 'огненный'} инфернал принадлежит одному из этих пяти Домов.` : 'Каждый инфернал принадлежит одному из десяти Домов.'} Нажми на Дом, чтобы прочитать о его Короле, даре, клейме и голоде.</p>${only ? row(only, '') : row('fire', 'Огненные Дома') + row('ice', 'Ледяные Дома')}<a class="btn" href="#inferno">Всё об Инферно и голоде</a></section>`;
 }
-function pageInferno() { return head({ eyebrow: 'Расы · инферналы', title: 'Инферно и Короли', lead: 'Мир под миром. Десять великих Домов, десять грехов — и голод, который инфернал приносит с собой в Меттенхейм.', bg: 'assets/codex/peoples.webp', crumbs: 'Народы' }) + subnav(PEOPLE_NAV, 'inferno') + `<section class="content"><div class="wrap">${window.Inferno.pageHTML()}</div></section>`; }
+function pageInferno() { return head({ eyebrow: 'Мировой кодекс · Инферно', title: 'Мир Инферно', lead: 'Мир под миром. Десять великих Домов, десять грехов — и голод, который инфернал приносит с собой в Меттенхейм.', bg: 'assets/codex/peoples.webp', crumbs: 'Народы' }) + subnav(LORE, 'inferno') + `<section class="content"><div class="wrap">${window.Inferno.pageHTML('world')}</div></section>`; }
+function pageInfHouses() { return head({ eyebrow: 'Мировой кодекс · Инферно', title: 'Дома Королей', lead: 'Десять великих Домов Инферно — пять огненных и пять ледяных. Каждый инфернал принадлежит Дому одного Короля и несёт его грех.', bg: 'assets/codex/peoples.webp', crumbs: 'Мир' }) + subnav(LORE, 'infhouses') + `<section class="content"><div class="wrap">${window.Inferno.pageHTML('houses')}</div></section>`; }
 function pageNews() { return head({ eyebrow: 'Город · на связи', title: 'Новости и события', lead: 'Анонсы из нашего Discord и календарь событий сервера. Записаться на событие можно одним нажатием.', bg: 'assets/codex/city-v2.webp', crumbs: 'Начало' }) + `<section class="content"><div class="wrap">${(M.updates || []).map(u => `<article class="panel prose" style="margin-bottom:28px"><div class="eyebrow">Обновление сайта · ${u.date}</div><h2 style="margin:6px 0 14px">${u.title}</h2><div class="cards-list">${u.items.map(([n, t]) => `<div class="cardrow"><b>${n}</b><p>${t}</p></div>`).join('')}</div></article>`).join('')}<div id="newsMount"></div></div></section>`; }
 function pageHero() { return head({ eyebrow: 'Перепись Меттенхейма', title: 'Личное дело', lead: 'Открытая карточка жителя города. Квента и данные игрока остаются у мастеров.', bg: 'assets/codex/city-v2.webp', crumbs: 'Жители' }) + `<section class="content"><div class="wrap" id="heroMount"></div></section>`; }
 function pageGlossary() {
@@ -1409,7 +1411,7 @@ const ROUTES = {
   guilds: [pageGuilds, () => window.Guilds.list($('#gdMount'))],
   rivalry: [pageRivalry], launcher: [pageLauncher, mountLauncher], laws: [pageLaws], noctorn: [pageNoctorn],
   guild: [pageGuild, arg => window.Guilds.page($('#gdMount'), arg)],
-  inferno: [pageInferno],
+  inferno: [pageInferno], infhouses: [pageInfHouses],
   cabinet: [() => pageCabinet('player'), () => window.Cabinet.mount($('#cabMount'), 'player')], admin: [() => pageCabinet('admin'), () => window.Cabinet.mount($('#cabMount'), 'admin')],
   city: [pageCity], history: [pageHistory, mountChrono], houses: [pageHouses, () => { $$('[data-goto]').forEach(b => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); $$('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick !== house) applyHouse(b.dataset.pick, true); })); setVars(); MH.onHouse(hcards); }],
   lumerite: [pageLumerite], faith: [pageFaith], magic: [pageMagic], limn: [pageLimn], map: [pageMap, mountMap], world: [pageWorld], deck: [pageDeck, mountDeck],
@@ -1420,7 +1422,7 @@ const ROUTES = {
 function resolve(raw) {
   let key = raw, arg = null;
   const m = raw.match(/^(rules|people|class|tree|hero|chat|gallery|guild|inferno)-(.+)$/);
-  if (m) { key = m[1] === 'class' ? 'classes' : m[1]; arg = m[2]; }
+  if (m) { key = m[1] === 'class' ? 'classes' : m[1] === 'inferno' ? 'infhouses' : m[1]; arg = m[2]; }
   if (key === 'rules' && arg === 'discord') { key = 'discord'; arg = null; }
   const chapter = key === 'people' ? 'people-' + arg : key;
   return { key, arg, chapter };
@@ -1458,7 +1460,7 @@ function bookify(view, chapter) {
 }
 let lastRoute = null;
 /* тяжёлые арты (предметы ~5 МБ, иконки ~2 МБ) грузятся только для страниц, где они нужны */
-const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'races']);
+const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'infhouses', 'races']);
 const ART_V = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?')[1] || '';
 let artP = null;
 const loadArt = () => artP || (artP = Promise.all(['items-art.js', 'icons-art.js'].map(f => new Promise((res, rej) => {
@@ -1510,8 +1512,8 @@ function route() {
   document.body.classList.toggle('home-mode', key === 'home'); introSync(); if (key === 'home') homeReveal();
   if (key === 'tree') window.Tree.mount($('#treeMount'), arg || 'fighter');
   if (!(lastRoute === 'tree' && key === 'tree')) scrollTo({ top: 0, behavior: 'instant' });
-  if (key === 'inferno' && arg) { const k = document.getElementById('king-' + arg); if (k) { k.classList.add('king-hit'); k.scrollIntoView({ block: 'center', behavior: 'instant' }); } }
-  markNav(key === 'inferno' ? key : raw);
+  if (key === 'infhouses' && arg) { const k = document.getElementById('king-' + arg); if (k) { k.classList.add('king-hit'); k.scrollIntoView({ block: 'center', behavior: 'instant' }); } }
+  markNav(key === 'infhouses' ? key : raw);
   document.title = key === 'home' ? 'Хроники Меттенхейма' : ($('h1', view)?.textContent || '') + ' · Хроники Меттенхейма';
   $('#drawer').hidden = true; $('.pal')?.remove();
   lastRoute = key;

@@ -69,9 +69,9 @@ const table = rows => `<dl class="inf-dl">${rows.map(([a, b]) => `<div><dt>${a}<
 const costTable = rows => `<div class="inf-costs">${rows.map(([n, c, d]) => `<div><b>${n}</b><i>${c}</i><span>${d}</span></div>`).join('')}</div>`;
 
 /* ---------- страница ---------- */
-function pageHTML() {
+function pageHTML(part) {
   const fire = kings().filter(k => k.chaos === 'fire'), ice = kings().filter(k => k.chaos === 'ice');
-  return `
+  const html = `
 <div class="slot-box" data-slot="infernal"></div>
 <div class="sec-head"><div class="eyebrow">Истоки</div><h2>Мир Инферно</h2><p>Инферно — отдельный мир, и выглядит он как классический ад. В начале были два Хаоса — Огненный и Ледяной. Из Хаоса родились Короли, и Короли стали создавать себе подобных. Так появился народ Инферно.</p></div>
 <div class="grid2">
@@ -98,10 +98,6 @@ function pageHTML() {
 </div>
 <article class="panel" style="margin-top:14px"><div class="eyebrow">Обе ветви</div><h3>Личина</h3><p>В личине инфернал выглядит как человек или эльф. Рельеф лица и тела остаётся прежним, а рога исчезают, кожа становится обычной, татуировки прячутся, глаза гаснут до обычного цвета. Сменить личину на другое лицо нельзя: это не маскировка под кого-то, а второй облик самого инфернала.</p></article>
 
-<div class="sec-head" style="margin-top:56px"><div class="eyebrow">Десять Домов</div><h2>Короли и грехи</h2><p>Каждый инфернал принадлежит Дому одного Короля. Грех Короля связывает его с инферналом: это та эмоция, которой инфернал питается. Дом выбирается в анкете вместе с происхождением.</p></div>
-<h3 class="inf-sub fire">Огненные Дома</h3><div class="king-grid">${fire.map(kingCard).join('')}</div>
-<h3 class="inf-sub ice">Ледяные Дома</h3><div class="king-grid">${ice.map(kingCard).join('')}</div>
-
 <div class="sec-head" style="margin-top:56px"><div class="eyebrow">Механика</div><h2>Голод и Эссенция</h2><p>Инфернал видит в людях грехи, как следы на снегу, и питается эмоциями, которые этот грех рождает. От питания зависит, сколько у него Эссенции, а Эссенция тратится на особые умения. Каждый Дом питается своей эмоцией — той, что рождает грех его Короля. Сытость держит личину, голод её срывает.</p></div>
 <div class="inf-steps">${FEED_STEPS.map(([a, b, c], i) => `<article class="panel"><div class="inf-n">${i + 1}</div><div class="eyebrow">${b}</div><h3>${a}</h3><p>${c}</p></article>`).join('')}</div>
 <div class="grid2" style="margin-top:18px">
@@ -118,9 +114,13 @@ function pageHTML() {
 </div>
 <article class="panel" style="margin-top:18px"><div class="eyebrow">Магия сделок · только огненные</div><p>${DEALS.law}</p>
   <div class="grid2"><div><h4>Сделка может</h4><ul>${DEALS.can.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h4>Сделка не может</h4><ul>${DEALS.cannot.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
-  <p class="muted">Сделка с персонажем другого игрока — только с его согласия вне игры. Создание нового инфернала через сделку — по решению мастера.</p></article>
+  <p class="muted">Сделка с персонажем другого игрока — только с его согласия вне игры. Создание нового инфернала через сделку — по решению мастера.</p></article>`;
+  const housesHTML = `<div class="sec-head"><div class="eyebrow">Десять Домов</div><h2>Короли и грехи</h2><p>Каждый инфернал принадлежит Дому одного Короля. Грех Короля связывает его с инферналом: это та эмоция, которой инфернал питается. Дом выбирается в анкете вместе с происхождением.</p></div>
+<h3 class="inf-sub fire">Огненные Дома</h3><div class="king-grid">${fire.map(kingCard).join('')}</div>
+<h3 class="inf-sub ice">Ледяные Дома</h3><div class="king-grid">${ice.map(kingCard).join('')}</div>
 
-<article class="panel cab-empty" style="margin-top:40px"><h3>Дневник голода — в личном кабинете</h3><p class="muted">Отмечай питание, сделки и траты Эссенции в кабинете, вкладка «Дневники».</p><a class="btn" href="#cabinet">Открыть кабинет</a></article>`;
+`;
+  return part === 'houses' ? housesHTML : html;
 }
 
 /* ---------- дневник голода ---------- */
