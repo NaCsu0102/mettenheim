@@ -188,7 +188,7 @@ async function playerView(el, sess, prof) {
     if (logT === 'crystal' && !window.ICON_ART_DATA && window.MH && MH.loadArt) { m.innerHTML = '<p class="muted">Загружаю…</p>'; MH.loadArt().then(go, go); } else go();
   }
   function profileHTML() {
-    return `<section class="panel cab-form"><div class="eyebrow">Гильдии и хабы</div><h3 style="margin:4px 0 6px">Основать гильдию</h3><p class="muted">Заполни короткую анкету. Гильдия сразу появится на <a href="#guilds">витрине</a> со статусом «На проверке», а после одобрения администрации в неё можно будет вступать. Нужен принятый персонаж.</p><div class="cab-acts"><button type="button" class="btn small" id="pfGuild">Подать заявку на гильдию</button><a class="btn small ghost" href="#guilds">Все гильдии</a></div></section>
+    return `
       <section class="panel cab-form cab-avabox"><div class="eyebrow">Портрет игрока</div>
       <div class="cab-avarow">${avaOf(prof) ? `<img class="cab-avabig" id="pfAvaImg" src="${esc(avaOf(prof))}" alt="Портрет">` : `<span class="cab-avabig cab-ava-empty" id="pfAvaImg">${esc((prof.display_name || '?').slice(0, 1).toUpperCase())}</span>`}
         <div><p class="muted">Показывается в шапке сайта, в кабинете и рядом с твоими сообщениями в чате — на сайте и в Discord. ${prof.portrait ? 'Сейчас стоит твой портрет.' : 'Сейчас стоит аватарка Discord.'}</p>
@@ -302,7 +302,6 @@ async function playerView(el, sess, prof) {
     if (tab === 'profile') {
       const setAva = async blob => { try { const url = blob ? await api().uploadAva(uid, blob) : (await api().removeAva(uid), null); prof = await api().saveProfile(uid, { portrait: url }); paintHeader(headSess, prof); render(); toast(el, blob ? 'Портрет сохранён' : 'Вернули аватарку Discord'); } catch (e) { toast(el, errText(e), true); } };
       q('#pfAvaPick', el).onclick = () => q('#pfAvaFile', el).click();
-      const gBtn = q('#pfGuild', el); if (gBtn) gBtn.onclick = () => { play('click'); if (window.Guilds && window.Guilds.apply) window.Guilds.apply(null, el); };
       q('#pfAvaFile', el).onchange = () => {
         const f = q('#pfAvaFile', el).files[0]; q('#pfAvaFile', el).value = ''; if (!f) return;
         window.MHCrop(f, { aspect: 1, w: 320, round: true, title: 'Кадр аватара' }).then(c => { if (c) c.toBlob(b => b ? setAva(b) : toast(el, 'Не получилось обработать картинку', true), 'image/jpeg', .86); });

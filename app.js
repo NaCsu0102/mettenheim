@@ -119,7 +119,7 @@ const BOOK = [
   ['Мануал ремесла', [['recycle', 'Переработчик'], ['craft', 'Крафт-станция'], ['cooking', 'Кулинария'], ['alchemy', 'Алхимия'], ['healing', 'Лекари и травмы'],
     ['forge', 'Ремесленник', [['forge', 'Кузнечное дело'], ['armor', 'Бронник'], ['blueprints', 'Чертежи']]],
     ['body', 'Протезирование и конструкты'], ['gathering', 'Карта ресурсов']]],
-  ['Сообщество', [['news', 'Новости и события'], ['residents', 'Жители города', [['residents', 'Жители города'], ['gallery', 'Витрина артов']]], ['guilds', 'Гильдии']]]
+  ['Сообщество', [['news', 'Новости и события'], ['residents', 'Жители города', [['residents', 'Жители города'], ['gallery', 'Витрина артов']]]]]
 ];
 const PART_NOTE = { 'Важное': 'Правила и первые шаги', 'Меттенхейм': 'Город, Дома и власть', 'Мировой кодекс': 'Мифы, Нокторн, магия, Инферно, расы', 'Мануал системы': 'Кубы, классы и развитие', 'Древо навыков': 'Развитие персонажа', 'Мануал ремесла': 'Крафт, лечение и ресурсы', 'Сообщество': 'Жизнь сервера' };
 const CHAPTERS = BOOK.flatMap(([part, items]) => items.flatMap(([gid, gt, subs]) => (subs || [[gid, gt]]).map(([id, t]) => ({ id, t, part, group: gid, gt }))));
@@ -409,10 +409,9 @@ async function mountStats() {
     const parts = [];
     if (v.residents > 0) parts.push(`в городе <b>${v.residents}</b> ${plural(v.residents, 'житель', 'жителя', 'жителей')}`);
     if (v.quents > 0) parts.push(`подано <b>${v.quents}</b> ${plural(v.quents, 'квента', 'квенты', 'квент')}`);
-    if (v.guilds > 0) parts.push(`<b>${v.guilds}</b> ${plural(v.guilds, 'гильдия', 'гильдии', 'гильдий')}`);
     el.innerHTML = parts.length ? parts.join(' <i>·</i> ') : 'Город ждёт первых жителей — <a href="#anketa">стань первым</a>';
   };
-  const v = { residents: 0, quents: 0, guilds: 0 };
+  const v = { residents: 0, quents: 0 };
   paint(v);
   const cab = window.Cabinet; if (!cab || !cab.liveSite || !cab.liveSite()) return;
   try {
@@ -420,9 +419,8 @@ async function mountStats() {
     const st = await c.rpc('site_stats');
     if (!st.error && st.data && st.data[0]) Object.assign(v, st.data[0]);
     else {
-      const [rs, gl] = await Promise.all([c.rpc('residents'), c.rpc('guild_list')]);
+      const rs = await c.rpc('residents');
       if (!rs.error) v.residents = (rs.data || []).length;
-      if (!gl.error) v.guilds = (gl.data || []).filter(g => g.status !== 'archived').length;
     }
     if (el.isConnected) paint(v);
   } catch (_) {}
@@ -1397,8 +1395,6 @@ function pageNoctorn() {
   <a class="panel link-card" href="#deck"><div class="eyebrow">Вкладка</div><h3>Безделицы</h3><p>Тихие и гнилые вещицы, карты Аурица и Варна.</p></a>
 </div></div></div></section>`;
 }
-function pageGuilds() { return head({ eyebrow: 'Город · цеха и общества', title: 'Гильдии и цеха', lead: 'Цеха, артели, ордена, службы и тайные общества Меттенхейма. Их ведут сами игроки: цели, устав, состав, объявления и летопись. Основать свою может любой, чей персонаж принят.', bg: 'assets/codex/city-v2.webp', crumbs: 'Сообщество' }) + `<section class="content"><div class="wrap" id="gdMount"></div></section>`; }
-function pageGuild() { return head({ eyebrow: 'Город · гильдия', title: 'Гильдия', lead: 'Цели, устав, состав и летопись — всё, что гильдия сделала в игре.', bg: 'assets/codex/city-v2.webp', crumbs: 'Сообщество' }) + `<section class="content"><div class="wrap" id="gdMount"></div></section>`; }
 function pageCabinet(mode) { const adm = mode === 'admin'; return head({ eyebrow: adm ? 'Для мастеров' : 'Для игроков', title: adm ? 'Кабинет мастера' : 'Личный кабинет', lead: adm ? 'Очередь отправленных квент. Прочитай, оставь комментарий и вынеси решение — игрок увидит его у себя в кабинете.' : 'Твои персонажи и квенты в одном месте. Пиши черновик, отправляй на проверку и получай ответ мастеров прямо здесь.', bg: 'assets/codex/history.webp', crumbs: adm ? 'Кабинет мастера' : 'Кабинет' }) + `<section class="content"><div class="wrap" id="cabMount"></div></section>`; }
 const ROUTES = {
   home: [pageHome, mountHome], anketa: [pageAnketa, mountAnketa],
@@ -1408,9 +1404,7 @@ const ROUTES = {
   glossary: [pageGlossary, mountGlossary], chronicle: [pageChronicle], privacy: [pagePrivacy],
   gallery: [pageGallery, arg => window.Cabinet.gallery($('#galMount'), arg)],
   residents: [pageResidents, () => window.Cabinet.residentsPage($('#rsMount'))],
-  guilds: [pageGuilds, () => window.Guilds.list($('#gdMount'))],
   rivalry: [pageRivalry], launcher: [pageLauncher, mountLauncher], laws: [pageLaws], noctorn: [pageNoctorn],
-  guild: [pageGuild, arg => window.Guilds.page($('#gdMount'), arg)],
   inferno: [pageInferno], infhouses: [pageInfHouses],
   cabinet: [() => pageCabinet('player'), () => window.Cabinet.mount($('#cabMount'), 'player')], admin: [() => pageCabinet('admin'), () => window.Cabinet.mount($('#cabMount'), 'admin')],
   city: [pageCity], history: [pageHistory, mountChrono], houses: [pageHouses, () => { $$('[data-goto]').forEach(b => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); $$('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick !== house) applyHouse(b.dataset.pick, true); })); setVars(); MH.onHouse(hcards); }],
@@ -1421,7 +1415,7 @@ const ROUTES = {
 };
 function resolve(raw) {
   let key = raw, arg = null;
-  const m = raw.match(/^(rules|people|class|tree|hero|chat|gallery|guild|inferno)-(.+)$/);
+  const m = raw.match(/^(rules|people|class|tree|hero|chat|gallery|inferno)-(.+)$/);
   if (m) { key = m[1] === 'class' ? 'classes' : m[1] === 'inferno' ? 'infhouses' : m[1]; arg = m[2]; }
   if (key === 'rules' && arg === 'discord') { key = 'discord'; arg = null; }
   const chapter = key === 'people' ? 'people-' + arg : key;
@@ -1460,7 +1454,7 @@ function bookify(view, chapter) {
 }
 let lastRoute = null;
 /* тяжёлые арты (предметы ~5 МБ, иконки ~2 МБ) грузятся только для страниц, где они нужны */
-const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'infhouses', 'races']);
+const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'infhouses', 'races']);
 const ART_V = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?')[1] || '';
 let artP = null;
 const loadArt = () => artP || (artP = Promise.all(['items-art.js', 'icons-art.js'].map(f => new Promise((res, rej) => {
