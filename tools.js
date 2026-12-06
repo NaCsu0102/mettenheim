@@ -1242,6 +1242,7 @@ function REG() {
   Object.entries(CORPUS_REC).forEach(([k, rec]) => r['corpus_' + k] = { name: CORPUS[k].name, tier: 1, st: 'armor', rec, out: 1 });
   ARMOR_SETS.forEach(s => r[s[0]] = { name: s[1], tier: s[2], st: 'armor', rec: s[4], out: 1 });
   CONSTRUCT_CONS.forEach(c => r[c[0]] = { name: c[1], tier: c[2], st: 'prosth', rec: c[3], out: c[4] });
+  TALBOT_PROS.forEach(m => r[m[0]] = { name: m[1], tier: Math.min(3, Math.ceil(m[2] / 2) + 1), st: 'prosth', rec: m[3], out: m[4], color: '#d6a23f' });
   DORN_MAT.forEach(m => r[m[0]] = { name: m[1], tier: Math.min(3, Math.ceil(m[2] / 2) + 1), st: 'forge', rec: m[3], out: m[4], color: '#c23b2c' });
   GATHER_TOOLS.forEach(t => r[t.id] = { name: t.name, tier: t.t, st: t.st, rec: t.rec, out: 1 });
   Object.assign(r, BP_REG());
@@ -1390,6 +1391,7 @@ function craftItems() {
   MEDS.forEach(m => out.push({ aid: m[0], cat: 'med', grp: `${T(m[2])} тир — лекарства`, st: 'medic', tier: m[2], name: m[1], sub: `${T(m[2])} тир · лекарство`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
   PARTS.filter(p => !p[7]).forEach(p => out.push({ aid: p[0], cat: 'body', grp: `Протезы и импланты · ${p[1] === 'arm' ? 'Руки' : BODY_SLOTS[p[1]][0]}`, st: 'prosth', tier: p[3], name: p[2], sub: `${T(p[3])} тир · нагрузка ${p[4]} · ${p[6] === 'c' ? 'только конструкты' : p[6] === 'l' ? 'только живые' : 'живые и конструкты'}`, img: '', stats: p[5], note: poolNote(p), rec: partRec(p) }));
   CONSTRUCT_CONS.forEach(c => out.push({ aid: c[0], cat: 'body', grp: 'Батареи и обслуживание конструктов', st: 'prosth', tier: c[2], name: c[1], sub: `${T(c[2])} тир · для конструктов`, img: '', stats: c[5], note: '', rec: c[3], out: c[4] }));
+  TALBOT_PROS.forEach(m => out.push({ aid: m[0], cat: 'body', grp: 'Протезы Дома Талбот', st: 'prosth', tier: Math.min(3, Math.ceil(m[2] / 2) + 1), name: m[1], sub: `Талбот · разработка Дома · ${m[6]}`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
   DORN_MAT.forEach(m => out.push({ aid: m[0], cat: 'comp', grp: 'Материалы Дома Дорн', st: 'forge', tier: Math.min(3, Math.ceil(m[2] / 2) + 1), name: m[1], sub: `Дорн · разработка Дома · ${MAT_FOR[m[6]]}`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
   Object.entries(COMP).forEach(([id, c]) => out.push({ aid: id, cat: 'comp', grp: COMP_GRP[c[2]] || 'Прочие заготовки', st: c[2], tier: c[1], name: c[0], sub: `${T(c[1])} тир · заготовка`, img: RES_IMG.has(id) ? 'res:' + id : '', stats: c[5], note: '', rec: c[3], out: c[4] }));
   GATHER_TOOLS.forEach(t => out.push({ aid: t.id, cat: 'tool', grp: `Инструменты добычи · ${TIER_ROMAN(t.t)} тир`, st: t.st, tier: t.t, name: t.name, sub: `${TIER_ROMAN(t.t)} тир · ${t.role}`, img: '', stats: `Выход ${t.out}`, note: t.fx, rec: t.rec }));
@@ -2605,19 +2607,19 @@ const RESEARCH = {
     root: ['Мастерские Талботов', 'С чего начинается Дом: протезы и детали I тира делает любой инженер, а мастерские Талботов принимают заказы своих.'],
     branches: [
       ['Протезы', 'Руки, ноги и всё, что заменяет живое тело.', [
-        ['p1', 'Знак Талботов', 'Протезы и импланты I тира из мастерских Дома: −1 нагрузка у протезов рук и ног.'],
-        ['p2', 'Улучшенные протезы', 'Рецепты протезов II тира: Скрытый клинок, Гидравлический поршень, Паровые ускорители и другие.'],
-        ['p3', 'Мастерские протезы', 'Протезы III тира: Люмеритовый нейроконтур, Прицельная сетка, Люмеритовая катушка.'],
-        ['p4', 'Наследие Табиты', 'Предел плоти членов Дома +2.']]],
+        ['p1', 'Знак Талботов', 'Протезы и импланты I тира из мастерских Дома: −1 нагрузка у протезов рук и ног.', 'talbot_hand'],
+        ['p2', 'Улучшенные протезы', 'Рецепты протезов II тира: Скрытый клинок, Гидравлический поршень, Паровые ускорители и другие.', 'spring_legs'],
+        ['p3', 'Мастерские протезы', 'Протезы III тира: Люмеритовый нейроконтур, Прицельная сетка, Люмеритовая катушка.', 'lum_palm'],
+        ['p4', 'Наследие Табиты', 'Предел плоти членов Дома +2.', 'tabitha_spine']]],
       ['Конструкты', 'Каркас, ядро и органы — тело, собранное заново.', [
         ['c1', 'Мастерские Дома', 'Ремонт протезов и деталей конструктов членам Дома — без затрат.'],
-        ['c2', 'Органы', 'Импланты головы и торса I и II тира для живых и конструктов: мозг, глаза, уши, голос, сердце, лёгкие, позвоночник, кожа.'],
-        ['c3', 'Вторая модель', 'Детали конструктов и органы III тира.'],
+        ['c2', 'Органы', 'Импланты головы и торса I и II тира для живых и конструктов: мозг, глаза, уши, голос, сердце, лёгкие, позвоночник, кожа.', 'talbot_eye'],
+        ['c3', 'Вторая модель', 'Детали конструктов и органы III тира.', 'talbot_lungs'],
         ['c4', 'Сердце Талботов', 'Одно Сердце Талботов за ивент каждому конструкту Дома — без крафта.']]],
       ['Лазарет', 'Лечение, кровь и энергия.', [
-        ['l1', 'Полевые наборы', 'Перевязка от члена Дома восстанавливает на 1 ОЗ больше.'],
+        ['l1', 'Полевые наборы', 'Перевязка от члена Дома восстанавливает на 1 ОЗ больше.', 'surgeon_arm'],
         ['l2', 'Батареи Дома', 'Люмеритовые батареи II тира в лавке Дома.'],
-        ['l3', 'Донорский банк', 'Раз за ивент член Дома после боя восстанавливает 1d6 ОЗ.'],
+        ['l3', 'Донорский банк', 'Раз за ивент член Дома после боя восстанавливает 1d6 ОЗ.', 'blood_pump'],
         ['l4', 'Батарея Талботов', 'Одна Батарея Талботов за ивент каждому члену Дома — без крафта.']]]
     ]
   },
@@ -2653,34 +2655,49 @@ const DORN_MAT = [
   ['bulkhead', 'Заводская переборка', 4, [['dornsteel', 3], ['precision', 2], ['lum_core', 1]], 1, 'Оружие получает 4-й слот улучшения.', 'all'],
   ['crimsonlum', 'Багровый люмерит', 5, [['lumsteel', 2], ['lum_pure', 3], ['dornsteel', 2]], 1, 'Игнорирует 1 КБ и магические щиты на 2. 1 раз за бой удар накладывает Горение.', 'all']
 ];
+// Протезы Дома Талбот: [id, название, ступень, рецепт, выход, эффект, куда ставится]. Открываются разработками, как материалы Дорна.
+const TALBOT_PROS = [
+  ['talbot_hand', 'Рука Талбот', 1, [['tech_parts', 3], ['brass', 2], ['leather', 1]], 1, '+1 к Ремеслу и Механике. Хватка не разжимается: оружие из руки не выбить.', 'Рука · живые и конструкты'],
+  ['surgeon_arm', 'Рука хирурга', 1, [['tech_parts', 3], ['steel', 1], ['glass', 1]], 1, '+2 к Медицине. Перевязка — ДОП вместо ОСН.', 'Рука · живые и конструкты'],
+  ['spring_legs', 'Ноги-пружины', 2, [['tech_parts', 4], ['steel', 2], ['oil', 2]], 1, '+1 тайл движения. Прыжок на 2 тайла без проверки.', 'Ноги · живые и конструкты'],
+  ['talbot_eye', 'Глаз Талбот', 2, [['lens', 2], ['tech_parts', 2], ['gold_ingot', 1]], 1, '+2 к Внимательности. Видит в темноте на 4 тайла.', 'Глаза · живые и конструкты'],
+  ['lum_palm', 'Люмеритовая длань', 3, [['precision', 2], ['lum_core', 1], ['lum_wire', 2]], 1, 'Раз за бой удар протезом +1d6 ЕУ магией, мимо КБ.', 'Рука · живые и конструкты'],
+  ['blood_pump', 'Кровяной насос', 3, [['copper_ingot', 4], ['tech_parts', 2], ['glass', 2]], 1, '+1 ОЗ. Кровотечение не действует.', 'Сердце · только живые'],
+  ['talbot_lungs', 'Мехи Талбот', 4, [['glass', 2], ['tech_parts', 3], ['lum_wire', 1]], 1, '+2 к Иммунитету. Дым, газ и смог не действуют.', 'Лёгкие · живые и конструкты'],
+  ['tabitha_spine', 'Хребет Табиты', 5, [['precision', 3], ['lum_core', 2], ['gold_plate', 1]], 1, '+2 к Атлетичности. Протезы рук и ног не дают нагрузки.', 'Позвоночник · живые и конструкты']
+];
 const MAT_FOR = { all: 'любое оружие', melee: 'холодное оружие', heavy: 'двуручное и тяжёлое', fire: 'огнестрел', ranged: 'дальнобойное' };
 const MAT_NODE = Object.fromEntries(Object.values(RESEARCH).flatMap(h => h.branches.flatMap(b => b[2].filter(n => n[3]).map(n => [n[3], n[0]]))));
 const matFits = (m, w) => m[6] === 'all' || (m[6] === 'melee' && MELEE.includes(w.fam)) || (m[6] === 'heavy' && (w.hands === 2 || w.fam === 'heavy')) || (m[6] === 'fire' && FIRE.includes(w.fam)) || (m[6] === 'ranged' && RANGED.includes(w.fam));
-const resText = n => { if (!n[3]) return n[2]; const m = DORN_MAT.find(x => x[0] === n[3]); return `Материал: ${m[5]} Для: ${MAT_FOR[m[6]]}.`; };
+const resText = n => { if (!n[3]) return n[2]; const m = DORN_MAT.find(x => x[0] === n[3]); if (m) return `Материал: ${m[5]} Для: ${MAT_FOR[m[6]]}.`; const p = TALBOT_PROS.find(x => x[0] === n[3]); return `${n[2]} Протез «${p[1]}»: ${p[5]}`; };
+const NODE_NAME = Object.fromEntries(Object.values(RESEARCH).flatMap(h => h.branches.flatMap(b => b[2].map(n => [n[0], n[1]]))));
 const Factions = {
   mount(el) {
     const st = Object.assign({ h: document.documentElement.dataset.house === 'dorn' ? 'dorn' : 'talbot', open: { talbot: [], dorn: [] }, w: 'sword', m: 'dornsteel' }, MH.store.get('research', {}));
     const save = () => MH.store.set('research', st);
     const isOpen = id => st.open[st.h].includes(id);
     el.innerHTML = `<div class="fx-pick" role="radiogroup" aria-label="Дом"><button type="button" data-fh="talbot" class="fx-t"><img src="assets/houses/talbot-flag.webp" alt=""><b>Дом Талбот</b><small>Жёлтые · протезы, конструкты, лазарет</small></button><button type="button" data-fh="dorn" class="fx-d"><img src="assets/houses/dorn-flag.webp" alt=""><b>Дом Дорн</b><small>Красные · клинки, огнестрел, броня и машины</small></button></div>
-      <div class="fx-wrap"><section class="panel"><div class="eyebrow">Голосование</div><h3 style="margin:4px 0 12px">Как Дом выбирает разработки</h3><div class="cards-list">${VOTE_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div></section>
+      <div id="fxBody"></div>
+      <div class="fx-wrap" style="margin-top:60px"><section class="panel"><div class="eyebrow">Голосование</div><h3 style="margin:4px 0 12px">Как Дом выбирает разработки</h3><div class="cards-list">${VOTE_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div></section>
       <aside class="panel fx-src"><div class="eyebrow">Очки фракции</div><p class="muted" style="font-size:13px">Каждый член Дома приносит ОФ. Все они идут в общий пул Дома, а голосование решает, на какую разработку их потратить.</p><ul class="cu-list">${FP_SOURCES.map(([t, v]) => `<li>${t}<em>${v}</em></li>`).join('')}</ul><p class="note" style="font-size:12.5px">Пул и открытые разработки ведёт мастер. Числа черновые.</p></aside></div>
-      <div id="fxBody"></div>`;
+      `;
     function draw() {
       qa('[data-fh]', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.fh === st.h)));
       const R = RESEARCH[st.h], talbot = st.h === 'talbot';
       const state = (b, i) => isOpen(b[2][i][0]) ? 'on' : (i === 0 || isOpen(b[2][i - 1][0])) ? 'next' : 'off';
       const lbl = { on: 'открыто', next: 'можно выбрать', off: 'закрыто' };
-      let html = `<div class="sec-head" style="margin:40px 0 14px"><div class="eyebrow">${talbot ? 'Дом Талбот · Жёлтые' : 'Дом Дорн · Красные'}</div><h2>Древо разработок</h2><p>${talbot ? 'Талботы — Дом тела: сильные протезы, улучшения конструктов и лечение. Весь каталог — на странице <a href="#body">Протезы и конструкты</a>.' : 'Дорны — Дом стали: материалы для оружия, огнестрел, броня и боевые машины. На одно оружие — один материал Дорна.'} Три ветви по четыре шага, у обоих Домов шаги равны по силе.</p></div>
+      let html = `<div class="sec-head" style="margin:28px 0 14px"><div class="eyebrow">${talbot ? 'Дом Талбот · Жёлтые' : 'Дом Дорн · Красные'}</div><h2>Древо разработок</h2><p>${talbot ? 'Талботы — Дом тела: сильные протезы, улучшения конструктов и лечение. Весь каталог — на странице <a href="#body">Протезы и конструкты</a>.' : 'Дорны — Дом стали: материалы для оружия, огнестрел, броня и боевые машины. На одно оружие — один материал Дорна.'} Три ветви по четыре шага, у обоих Домов шаги равны по силе.</p></div>
         <div class="rs-tree rs-${st.h}"><div class="rs-root"><b>${R.root[0]}</b><p>${R.root[1]}</p></div>
         <div class="rs-branches">${R.branches.map(b => `<div class="rs-branch"><div class="rs-bhead"><b>${b[0]}</b><small>${b[1]}</small></div>${b[2].map((n, i) => { const s = state(b, i); return `<button type="button" class="rs-node ${s}" data-rn="${n[0]}" aria-pressed="${s === 'on'}"><span class="rs-step">${'I II III IV'.split(' ')[i]}</span><b>${n[1]}</b><p>${resText(n)}</p><em>${lbl[s]} · ${RES_COST[i]} ОФ</em></button>`; }).join('')}</div>`).join('')}</div></div>
         <p class="note" style="margin-top:14px">Нажми на разработку, чтобы отметить её открытой и посмотреть, что станет доступно дальше. Это только примерка — настоящее состояние Дома ведёт мастер.</p>`;
+      if (talbot) html += `<div class="sec-head" style="margin:40px 0 0"><div class="eyebrow">Только для Дома</div><h2>Протезы Дома Талбот</h2><p>Каждый протез открывается своей разработкой. Пока она не открыта, протез закрыт.</p></div>
+          <div class="hl-mgrid" style="margin-top:14px">${TALBOT_PROS.map(x => { const op = isOpen(MAT_NODE[x[0]]); return `<article class="hl-med kc fx-mat${op ? '' : ' locked'}" style="--kc:#d6a23f"><h4>${artOr(x[0], '<i>⚙</i>', true)}${x[1]}</h4><p>${x[6]} · ${x[5]}</p>${op ? '' : `<p class="fx-lock">🔒 Разработка «${NODE_NAME[MAT_NODE[x[0]]]}»</p>`}<div class="cc-rec">${x[3].map(([i, n]) => matChip(i, n)).join('')}</div><button type="button" class="cc-chain" data-pchain="${x[0]}">Цепочка до сырья</button></article>`; }).join('')}</div>`;
       if (!talbot) {
         const w = WEAPONS.find(x => x.id === st.w) || WEAPONS[0], m = DORN_MAT.find(x => x[0] === st.m) || DORN_MAT[0];
         const ok = matFits(m, w), open = isOpen(MAT_NODE[m[0]]);
         html += `<div class="fx-fit panel" style="margin-top:24px"><div class="al-sub">Примерка материала Дорна</div><div class="fx-fit-row"><select id="fxW">${WEAPON_GROUPS.map(([g, gn]) => `<optgroup label="${gn}">${WEAPONS.filter(x => x.fam === g).map(x => `<option value="${x.id}"${x.id === w.id ? ' selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select><span>+</span><select id="fxM">${DORN_MAT.map(x => `<option value="${x[0]}"${x[0] === m[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div>
           <div class="fx-res ${ok && open ? 'ok' : 'no'}"><b>${w.name} · ${m[1]}</b><p>${w.dmg} ЕУ${w.range ? ' · ' + tiles(w.range) : ''}${w.hands === 2 ? ' · двуручное' : ''}</p><p>${ok ? (open ? '✓ ' + m[5] : 'Откроется, когда Дом разработает этот материал.') : `Не подходит: материал только для — ${MAT_FOR[m[6]]}.`}</p></div></div>
-          <div class="hl-mgrid" style="margin-top:14px">${DORN_MAT.map(x => `<article class="hl-med kc fx-mat${isOpen(MAT_NODE[x[0]]) ? '' : ' locked'}" style="--kc:#c23b2c"><h4>${artOr(x[0], '<i>◆</i>', true)}${x[1]}</h4><p>${MAT_FOR[x[6]]} · ${x[5]}</p><div class="cc-rec">${x[3].map(([i, n]) => matChip(i, n)).join('')}</div><button type="button" class="cc-chain" data-mchain="${x[0]}">Цепочка до сырья</button></article>`).join('')}</div>`;
+          <div class="hl-mgrid" style="margin-top:14px">${DORN_MAT.map(x => `<article class="hl-med kc fx-mat${isOpen(MAT_NODE[x[0]]) ? '' : ' locked'}" style="--kc:#c23b2c"><h4>${artOr(x[0], '<i>◆</i>', true)}${x[1]}</h4><p>${MAT_FOR[x[6]]} · ${x[5]}</p>${isOpen(MAT_NODE[x[0]]) ? '' : `<p class="fx-lock">🔒 Разработка «${NODE_NAME[MAT_NODE[x[0]]]}»</p>`}<div class="cc-rec">${x[3].map(([i, n]) => matChip(i, n)).join('')}</div><button type="button" class="cc-chain" data-mchain="${x[0]}">Цепочка до сырья</button></article>`).join('')}</div>`;
       }
       q('#fxBody', el).innerHTML = html;
       const fw = q('#fxW', el), fm = q('#fxM', el);
@@ -2688,7 +2705,7 @@ const Factions = {
       if (fm) fm.onchange = e => { st.m = e.target.value; save(); draw(); };
     }
     el.addEventListener('click', e => {
-      const h = e.target.closest('[data-fh]'), mc = e.target.closest('[data-mchain]'), rn = e.target.closest('[data-rn]');
+      const h = e.target.closest('[data-fh]'), mc = e.target.closest('[data-mchain]'), pc = e.target.closest('[data-pchain]'), rn = e.target.closest('[data-rn]');
       if (h) { st.h = h.dataset.fh; play('click'); save(); draw(); }
       else if (rn) {
         const b = RESEARCH[st.h].branches.find(x => x[2].some(n => n[0] === rn.dataset.rn)), i = b[2].findIndex(n => n[0] === rn.dataset.rn), list = st.open[st.h];
@@ -2698,6 +2715,7 @@ const Factions = {
         play('click'); save(); draw();
       }
       else if (mc) { const x = DORN_MAT.find(m => m[0] === mc.dataset.mchain); showChain(x[1], STATIONS.forge[0] + ' Дорна', x[3], x[4]); }
+      else if (pc) { const x = TALBOT_PROS.find(m => m[0] === pc.dataset.pchain); showChain(x[1], STATIONS.prosth[0] + ' Талботов', x[3], x[4]); }
     });
     draw();
   }
