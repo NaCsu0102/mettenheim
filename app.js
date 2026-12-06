@@ -641,7 +641,7 @@ function pageHouses() {
 <p>Старой знати в Меттенхейме нет — её заменили заводы, казна и люди. За столом Совета сидят пять Домов, и у каждого своё дело, без которого город встанет.</p>
 <ul>
 <li><b>Хальтенбаум</b> — во главе Совета: казна, городской суд и переговоры от имени города. Их охраняет Гвардия Хартии из Верхнего квартала.</li>
-<li><b>Дорн</b> — Красные: рудники, плавильни, машины, танкеры и оружие. Своя армия — Стальной караул.</li>
+<li><b>Дорн</b> — Красные: рудники, плавильни, боевые машины и оружие. Своя армия — Стальной караул.</li>
 <li><b>Талбот</b> — Жёлтые: точная механика, протезы, автоматоны, библиотека и реестр. Своя армия — Цифры, в простонародье Сотня.</li>
 <li><b>Мириндаль</b> — бывшие послы Короны: транспортное дело, коронный заказ и связи с Западом.</li>
 <li><b>Гунт</b> — Нижний город: Ржавые кварталы, перевозки, наём и люди, которых Аберама может вывести на площадь.</li>
@@ -651,7 +651,7 @@ function pageHouses() {
 ${councilHTML()}
 <div class="prose" style="margin-top:48px">
 <h2>Две стороны: Красные и Жёлтые</h2>
-<p>Прежде оба крупных завода принадлежали Виктору Дорну. После развода Табита Талбот получила производство деталей и протезов, Виктор сохранил крупнейший завод машин, танкеров и оружия. Противоположные взгляды владельцев раскололи город пополам.</p>
+<p>Прежде оба крупных завода принадлежали Виктору Дорну. После развода Табита Талбот получила производство деталей и протезов, Виктор сохранил крупнейший завод боевых машин и оружия. Противоположные взгляды владельцев раскололи город пополам.</p>
 </div>
 <div class="houses">${['talbot', 'dorn'].map(k => `<article class="panel house-card ${k === house ? 'lit' : ''}" data-hcard="${k}"><img src="${H[k].img}" alt="">${H[k].crest ? `<img class="hc-crest" src="${H[k].crest}" alt="Герб: ${H[k].name}" loading="lazy">` : ''}<div><div class="eyebrow ${k[0]}">${H[k].side}</div><h3>${H[k].name}</h3><p>${H[k].head}</p>${ul(H[k].points)}<p style="margin-top:14px"><button class="btn small" data-pick="${k}" aria-pressed="false">Выбрать сторону</button></p></div></article>`).join('')}</div>
 <div class="prose" style="margin-top:32px">
@@ -1288,7 +1288,7 @@ function pageSystem() {
 <section class="content"><div class="wrap">
 <div class="sec-head"><div class="eyebrow">Как бросаем</div><h2>Кубы и проверки</h2><p>Основной кубик один — d20 с плюсами. Сверху — только 1d4 и 1d6 урона, а для случая — Удача и рулетка 1d100. Место травмы бросают на d5.</p></div>
 <div class="cards-list">${DICE_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>
-<div class="sec-head" style="margin-top:60px"><div class="eyebrow">Броня и урон</div><h2>Сталь и магия</h2><p>Броня держит сталь, но не магию. Танка в латах вскрывают заклинания, яды и огонь.</p></div>
+<div class="sec-head" style="margin-top:60px"><div class="eyebrow">Броня и урон</div><h2>Сталь и магия</h2><p>Броня держит сталь, но не магию. Латника вскрывают заклинания, яды и огонь.</p></div>
 <div class="cards-list">${ARMOR_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>
 <div class="grid2" style="margin-top:24px">${DMG_SPLIT.map(([t, list]) => `<article class="panel"><h3 style="font-size:22px;margin:0 0 10px">${t}</h3>${list.map(x => `<p class="muted" style="margin:0;padding:8px 0;border-top:1px solid rgba(214,162,63,.15)">${x}</p>`).join('')}</article>`).join('')}</div>
 <h3 style="font-size:20px;color:var(--house-hi);margin:28px 0 10px">Примеры расчёта</h3>
