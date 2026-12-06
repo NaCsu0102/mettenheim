@@ -3406,17 +3406,17 @@ body.intro .hero-core .ring { animation: none !important; }
 .sx-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--house) 55%, var(--rivet)), transparent); }
 .sx-sub { margin: 8px 0 0; color: var(--smoke); font-size: 15px; }
 .sx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 16px; }
-.sx-card { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 14px; align-content: start; padding: 16px 18px; background: var(--iron); border: 1px solid var(--rivet); border-left: 3px solid color-mix(in srgb, var(--house) 70%, var(--rivet)); transition: border-color .25s, box-shadow .25s; }
-.sx-card:hover { border-color: color-mix(in srgb, var(--house) 55%, var(--rivet)); box-shadow: 0 0 18px var(--house-glow); }
+.sx-card { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 14px; align-content: start; padding: 16px 18px; background: var(--iron); border: 1px solid var(--rivet); border-left: 3px solid color-mix(in srgb, var(--sx) 70%, var(--rivet)); transition: border-color .25s, box-shadow .25s; }
+.sx-card:hover { border-color: color-mix(in srgb, var(--sx) 55%, var(--rivet)); box-shadow: 0 0 18px color-mix(in srgb, var(--sx) 35%, transparent); }
 .sx-card.wide { grid-column: 1 / -1; }
-.sx-ic { grid-row: span 3; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--house) 45%, var(--rivet)); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--house) 22%, var(--iron-2)), var(--soot)); color: var(--house-hi); font-size: 21px; line-height: 1; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.sx-ic { grid-row: span 3; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--sx) 45%, var(--rivet)); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sx) 22%, var(--iron-2)), var(--soot)); color: color-mix(in srgb, var(--sx) 75%, #fff); font-size: 21px; line-height: 1; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 .sx-card h4 { grid-column: 2; margin: 0; font: 600 18px/1.25 var(--f-display); color: var(--parch); }
-.sx-tag { grid-column: 2; justify-self: start; margin-top: 5px; font: 600 10.5px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--house-hi); }
+.sx-tag { grid-column: 2; justify-self: start; margin-top: 5px; font: 600 10.5px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--sx) 75%, #fff); }
 .sx-card p, .sx-card ul { grid-column: 2; }
 .sx-card p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--smoke); }
 .sx-card ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .sx-card li { position: relative; padding-left: 16px; margin: 3px 0; font-size: 14.5px; line-height: 1.55; color: var(--smoke); }
-.sx-card li::before { content: "◆"; position: absolute; left: 0; top: .1em; font-size: 8px; color: var(--house); }
+.sx-card li::before { content: "◆"; position: absolute; left: 0; top: .1em; font-size: 8px; color: var(--sx); }
 .sx .dice { margin-top: 16px; }
 @media (max-width: 640px) { .sx-head { padding: 28px 20px 22px; } .sx-body { padding: 4px 16px 26px; } .sx-tabs button { padding: 10px 14px; letter-spacing: .05em; } }
 
@@ -3456,14 +3456,23 @@ body.intro .hero-core .ring { animation: none !important; }
 .lab-odds small { font-size: 12.5px; color: var(--smoke); }
 .lab-hint { margin: 14px 0 0; text-align: center; color: var(--smoke); font-size: 15px; } .lab-hint b { color: var(--house-hi); }
 .sx-res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
-.res-tile { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 2px; padding: 24px 16px 20px; text-align: center; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--house) 16%, transparent), transparent 70%), var(--iron); border: 1px solid color-mix(in srgb, var(--house) 40%, var(--rivet)); }
-.res-tile .res-ic { position: absolute; right: -6px; bottom: -22px; font-size: 110px; line-height: 1; color: var(--house); opacity: .08; }
-.res-tile b { font: 800 64px/1 var(--f-display); color: var(--house-hi); text-shadow: 0 0 24px var(--house-glow); }
+.res-tile { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 2px; padding: 24px 16px 20px; text-align: center; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--sx) 16%, transparent), transparent 70%), var(--iron); border: 1px solid color-mix(in srgb, var(--sx) 40%, var(--rivet)); }
+.res-tile .res-ic { position: absolute; right: -6px; bottom: -22px; font-size: 110px; line-height: 1; color: var(--sx); opacity: .08; }
+.res-tile b { font: 800 64px/1 var(--f-display); color: color-mix(in srgb, var(--sx) 75%, #fff); text-shadow: 0 0 24px color-mix(in srgb, var(--sx) 35%, transparent); }
 .res-tile em { font: 700 13px var(--f-mono); font-style: normal; letter-spacing: .3em; color: var(--parch); }
 .res-tile span { margin-top: 6px; font: 600 15px var(--f-display); color: var(--parch); }
 .res-tile small { color: var(--smoke); font-size: 13px; }
-.sx-attr { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; margin-top: 36px; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--house) 40%, var(--rivet)); background: linear-gradient(90deg, color-mix(in srgb, var(--house) 16%, var(--iron)), var(--iron) 60%); }
+.sx-attr { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; margin-top: 36px; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--sx) 40%, var(--rivet)); background: linear-gradient(90deg, color-mix(in srgb, var(--sx) 16%, var(--iron)), var(--iron) 60%); }
 .sx-attr h3 { font-size: 28px; margin: 4px 0 2px; } .sx-attr p { margin: 0; color: var(--smoke); }
-.sx-attr-ic { flex: none; width: 60px; height: 60px; display: grid; place-items: center; font-size: 30px; color: var(--house-hi); border: 1px solid var(--house); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--house) 30%, var(--iron-2)), var(--soot)); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-.sx-attr-wm { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 120px; line-height: 1; color: var(--house); opacity: .07; pointer-events: none; }
+.sx-attr-ic { flex: none; width: 60px; height: 60px; display: grid; place-items: center; font-size: 30px; color: color-mix(in srgb, var(--sx) 75%, #fff); border: 1px solid var(--sx); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sx) 30%, var(--iron-2)), var(--soot)); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.sx-attr-wm { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 120px; line-height: 1; color: var(--sx); opacity: .07; pointer-events: none; }
 @media (max-width: 640px) { .lab-op { display: none; } .lab-strip { grid-template-columns: repeat(10, 1fr); } .lab-odds, .sx-res { grid-template-columns: 1fr; } .lab-num > b { font-size: 44px; } }
+
+.sx-th { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .sx-th { grid-template-columns: repeat(2, 1fr); } }
+
+.sx-ablock .sx-h { color: var(--sx); }
+.sx-ablock .sx-attr { border-color: color-mix(in srgb, var(--sx) 65%, var(--rivet)); background: linear-gradient(90deg, color-mix(in srgb, var(--sx) 24%, var(--iron)), var(--iron) 65%); }
+.sx-ablock .sx-attr .eyebrow { color: var(--sx); }
+.sx-ablock .sx-attr h3 { color: color-mix(in srgb, var(--sx) 70%, #fff); }
+.sx-ablock .sx-card { border-left-color: var(--sx); }

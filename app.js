@@ -1222,8 +1222,7 @@ const REP_RULES = [
 // Ролевая система: вкладки, у каждой свой цвет. Карточка: [иконка, название, метка, текст или список]
 const SYS_TABS = [
   { id: 'base', icon: '⚄', name: 'Основы', eyebrow: 'Ролевая система', title: 'Основы', lead: 'Один кубик — d20. Всё остальное — бонусы, которые к нему прибавляются.', secs: [
-    ['Проверка', [
-      ['⊕', 'Пороги', 'сложность', ['10 — лёгкая', '13 — обычная', '16 — трудная', '18 — почти невозможная']],
+    ['Правила броска', [
       ['✦', '20 и 1', 'исключение', ['20 — успех всегда', '1 — провал всегда']],
       ['⚔', 'Спасбросок', 'против', 'Атакующий и защищающийся бросают d20 + навык. Больше — победа, ничья — за тем, кто защищается.'],
       ['⚖', 'Преимущество и помеха', '2d20', ['Преимущество — берёшь больший', 'Помеха — берёшь меньший', 'Вместе гасят друг друга']],
@@ -1236,27 +1235,16 @@ const SYS_TABS = [
 ];
 const sysCard = ([ic, n, tag, body, wide]) => `<article class="sx-card${wide ? ' wide' : ''}"><span class="sx-ic" aria-hidden="true">${ic}&#xFE0E;</span><h4>${n}</h4><span class="sx-tag">${tag}</span>${Array.isArray(body) ? `<ul>${body.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${body}</p>`}</article>`;
 const sysSec = (title, cards, sub) => `<h3 class="sx-h">${title}</h3>${sub ? `<p class="sx-sub">${sub}</p>` : ''}<div class="sx-grid">${cards.join('')}</div>`;
-const SYS_RES = [['♥', 'ОЗ', 10, 'Очки здоровья', 'Упал до 0 — без сознания.'], ['≋', 'ОВ', 10, 'Очки выносливости', 'Тратятся на приёмы и заклинания.'], ['⇶', 'ОД', 4, 'Очки движения', 'Тайлов за ход.']];
-const labHTML = () => `<div class="sx-lab">
-  <div class="lab-eq">
-    <button type="button" class="lab-die" id="labRoll" data-nosnd aria-label="Бросить d20"><img src="assets/d20-gear.webp" alt=""><b id="labD">d20</b></button>
-    <span class="lab-op">+</span>
-    <div class="lab-num"><b id="labB">+4</b><small>бонус навыка</small><input type="range" id="labBonus" min="0" max="10" value="4" aria-label="Бонус навыка"></div>
-    <span class="lab-op">≥</span>
-    <div class="lab-num"><b id="labT">13</b><small>порог</small><div class="lab-th" role="group" aria-label="Порог">${[[10, 'лёгкая'], [13, 'обычная'], [16, 'трудная'], [18, 'почти невозможная']].map(([v, n]) => `<button type="button" data-th="${v}" title="${n}" aria-pressed="${v === 13}">${v}</button>`).join('')}</div></div>
-    <span class="lab-op">→</span>
-    <div class="lab-res" id="labRes"><b>?</b><small>нажми на кубик</small></div>
-  </div>
-  <div class="lab-strip" id="labStrip" aria-hidden="true"></div>
-  <div class="lab-odds"><div><b id="oN">—</b><small>обычный бросок</small></div><div class="adv"><b id="oA">—</b><small>с преимуществом · 2d20, больший</small></div><div class="dis"><b id="oD">—</b><small>с помехой · 2d20, меньший</small></div></div>
-  <p class="lab-hint" id="labHint"></p>
-</div>`;
+const SYS_TH = [[10, 'Лёгкая', 'С бонусом +4 — 75% успеха.', '#8fd36a'], [13, 'Обычная', 'С бонусом +4 — 60% успеха.', '#f2cc72'], [16, 'Трудная', 'С бонусом +4 — 45% успеха.', '#ee8a3c'], [18, 'Почти невозможная', 'С бонусом +4 — 35% успеха.', '#e2543c']];
+// цвета атрибутов — как у классов на древе навыков
+const ATTR_COL = { 'Боевые навыки': '#e2643c', 'Тело': '#a46cff', 'Разум': '#7cc95e', 'Воля': '#7fa8ff', 'Облик': '#2fd1bd' };
+const SYS_RES = [['♥', 'ОЗ', 10, 'Очки здоровья', 'Упал до 0 — без сознания.', '#e2543c'], ['≋', 'ОВ', 10, 'Очки выносливости', 'Тратятся на приёмы и заклинания.', '#2fd1bd'], ['⇶', 'ОД', 4, 'Очки движения', 'Тайлов за ход.', '#7cc95e']];
 function sysPanel(t) {
   let body;
-  if (t.id === 'stats') body = STATS.map(([a, ic, d, list]) => `<div class="sx-attr"><span class="sx-attr-ic" aria-hidden="true">${ic}&#xFE0E;</span><div><div class="eyebrow">Атрибут · ${list.length} ${list.length > 4 ? 'навыков' : 'навыка'}</div><h3>${a}</h3><p>${d}</p></div><span class="sx-attr-wm" aria-hidden="true">${ic}&#xFE0E;</span></div><div class="sx-grid">${list.map(([n, i, x]) => sysCard([i, n, 'навык', x])).join('')}</div>`).join('')
-    + sysSec('Удача', [sysCard(['☘', 'Удача', 'особый атрибут', 'Без навыков. Бросается, когда исход решает случай. Очками и древом не поднимается — только награда мастера.', 'wide'])]);
-  else body = `<h3 class="sx-h">Попробуй бросок</h3>${labHTML()}` + t.secs.map(([h, cards]) => sysSec(h, cards.map(sysCard))).join('')
-    + `<h3 class="sx-h">Базовые ресурсы</h3><div class="sx-res">${SYS_RES.map(([ic, k, v, n, d]) => `<div class="res-tile"><span class="res-ic" aria-hidden="true">${ic}&#xFE0E;</span><b>${v}</b><em>${k}</em><span>${n}</span><small>${d}</small></div>`).join('')}</div>`
+  if (t.id === 'stats') body = STATS.map(([a, ic, d, list]) => `<div class="sx-ablock" style="--sx:${ATTR_COL[a]}"><div class="sx-attr"><span class="sx-attr-ic" aria-hidden="true">${ic}&#xFE0E;</span><div><div class="eyebrow">Атрибут · ${list.length} ${list.length > 4 ? 'навыков' : 'навыка'}</div><h3>${a}</h3><p>${d}</p></div><span class="sx-attr-wm" aria-hidden="true">${ic}&#xFE0E;</span></div><div class="sx-grid">${list.map(([n, i, x]) => sysCard([i, n, 'навык', x])).join('')}</div></div>`).join('')
+    + `<div class="sx-ablock" style="--sx:#f2cc72">` + sysSec('Удача', [sysCard(['☘', 'Удача', 'особый атрибут', 'Без навыков. Бросается, когда исход решает случай. Очками и древом не поднимается — только награда мастера.', 'wide'])]) + '</div>';
+  else body = `<h3 class="sx-h">Проверка · d20 + бонус навыка ≥ порог</h3><div class="sx-res sx-th">${SYS_TH.map(([v, n, d, col]) => `<div class="res-tile" style="--sx:${col}"><b>${v}</b><em>порог</em><span>${n}</span><small>${d}</small></div>`).join('')}</div>` + t.secs.map(([h, cards]) => sysSec(h, cards.map(sysCard))).join('')
+    + `<h3 class="sx-h">Базовые ресурсы</h3><div class="sx-res">${SYS_RES.map(([ic, k, v, n, d, col]) => `<div class="res-tile" style="--sx:${col}"><span class="res-ic" aria-hidden="true">${ic}&#xFE0E;</span><b>${v}</b><em>${k}</em><span>${n}</span><small>${d}</small></div>`).join('')}</div>`
     + `<h3 class="sx-h">Бросить кубы</h3>${diceHTML()}`;
   return `<section class="sx-panel" data-sx="${t.id}"><header class="sx-head"><div class="eyebrow">${t.eyebrow}</div><h2>${t.title}</h2><p>${t.lead}</p></header><div class="sx-body">${body}</div></section>`;
 }
@@ -1272,36 +1260,6 @@ function mountSystem() {
   $$('[data-sxt]').forEach(b => b.addEventListener('click', () => { pick(b.dataset.sxt); MH.store.set('sysTab', b.dataset.sxt); }));
   const saved = MH.store.get('sysTab', 'base'); if (SYS_TABS.some(t => t.id === saved)) pick(saved);
   mountDice($('[data-dice]').parentElement);
-  mountLab();
-}
-function mountLab() {
-  const el = $('.sx-lab'); if (!el) return;
-  let B = 4, T = 13, last = null;
-  const pct = p => Math.round(p * 100) + '%';
-  const ok = f => f === 20 || (f !== 1 && f + B >= T);
-  const draw = () => {
-    const p = Array.from({ length: 20 }, (_, i) => ok(i + 1)).filter(Boolean).length / 20;
-    $('#labB').textContent = '+' + B; $('#labT').textContent = T;
-    $$('[data-th]', el).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.th === T)));
-    $('#labStrip').innerHTML = Array.from({ length: 20 }, (_, i) => { const f = i + 1; return `<span class="${f === 20 ? 'crit' : f === 1 ? 'fum' : ok(f) ? 'ok' : 'no'}${f === last ? ' hit' : ''}">${f}</span>`; }).join('');
-    $('#oN').textContent = pct(p); $('#oA').textContent = pct(1 - (1 - p) ** 2); $('#oD').textContent = pct(p * p);
-    const need = Math.min(20, Math.max(2, T - B));
-    $('#labHint').innerHTML = need >= 20 ? `Порог ${T} при бонусе +${B} берётся только чистой 20.` : `Нужно выкинуть <b>${need}</b> или больше: ${21 - need} граней из 20. Единица проваливает всегда, двадцатка проходит всегда.`;
-  };
-  $('#labBonus').addEventListener('input', e => { B = +e.target.value; last = null; draw(); });
-  $$('[data-th]', el).forEach(b => b.addEventListener('click', () => { T = +b.dataset.th; last = null; play('click'); draw(); }));
-  $('#labRoll').addEventListener('click', () => {
-    const die = $('#labRoll'), d = $('#labD'), res = $('#labRes'); play('dice');
-    die.classList.remove('spin'); void die.offsetWidth; die.classList.add('spin');
-    let n = 0; const tick = setInterval(() => { d.textContent = 1 + Math.floor(Math.random() * 20); if (++n > 9) {
-      clearInterval(tick); const f = 1 + Math.floor(Math.random() * 20); last = f; d.textContent = f;
-      const good = ok(f), tot = f + B;
-      res.className = 'lab-res ' + (good ? 'win' : 'lose');
-      res.innerHTML = `<b>${f === 20 ? 'КРИТ' : f === 1 ? 'ПРОВАЛ' : good ? 'УСПЕХ' : 'МИМО'}</b><small>${f} + ${B} = ${tot}${f === 20 || f === 1 ? '' : (good ? ' ≥ ' : ' < ') + T}</small>`;
-      draw();
-    } }, 45);
-  });
-  draw();
 }
 function pageForge() { return head({ eyebrow: 'Мастерская · заготовка', title: 'Оружейная', lead: 'Выбери оружие, поставь особые улучшения в слоты и подбери боеприпас. Урон считается в ЕУ, дистанция — в тайлах, способности оружие получает только от улучшений.', bg: 'assets/codex/workshop-v2.webp', crumbs: 'Мастерская' }) + subnav(WORK_NAV, 'forge') + `<section class="content"><div class="wrap" id="forgeMount"></div></section>`; }
 function pageBody() { return head({ eyebrow: 'Мастерская · протезист', title: 'Протезы и конструкты', lead: 'Меттенхейм чинит людей так же, как машины. Живым ставят протезы и импланты — от простой руки до нейроускорителя, — пока тело выдерживает нагрузку. Конструкты меняют детали целиком: ядро, каркас, оптику, руки.', bg: 'assets/codex/workshop-v2.webp', crumbs: 'Мастерская' }) + subnav(WORK_NAV, 'body') + `<section class="content"><div class="wrap" id="bodyMount"></div></section>`; }
