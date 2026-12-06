@@ -21,7 +21,7 @@ const BR_OFF = [-27, -9, 9, 27];
 const BR_OFF5 = [-28, -14, 0, 14, 28]; // у мага пять школ
 // Ветви общих способностей у каждой стартовой точки. Названия — заготовки, меняй свободно.
 const BRANCHES = {
-  fighter: ['Сила', 'Выносливость', 'Натиск', 'Оборона'],
+  fighter: ['Сила', 'Живучесть', 'Натиск', 'Оборона'],
   rogue: ['Ловкость', 'Скрытность', 'Яды', 'Обман'],
   mage: ['Школа Стихий', 'Школа Материи', 'Школа Теней', 'Школа Крови', 'Школа Исцеления'],
   shooter: ['Меткость', 'Порох', 'Дистанция', 'Выслеживание'],
@@ -30,14 +30,14 @@ const BRANCHES = {
 // Какую характеристику качает ветвь, цена узлов в опыте и бонус. Кап +10 на характеристику.
 // Главный куб ветви (способность и вершина). Малые узлы дают +1 к соседним кубам класса — см. TALENTS.
 const BRANCH_STAT = {
-  'Сила': 'Атлетичность', 'Выносливость': 'Иммунитет', 'Натиск': 'Инициатива', 'Оборона': 'Защита',
-  'Ловкость': 'Ловкость', 'Скрытность': 'Скрытность', 'Яды': 'Медицина', 'Обман': 'Внимательность',
+  'Сила': 'Атлетичность', 'Живучесть': 'Иммунитет', 'Натиск': 'Инициатива', 'Оборона': 'Защита',
+  'Ловкость': 'Ловкость', 'Скрытность': 'Скрытность', 'Яды': 'Алхимия', 'Обман': 'Внимательность',
   'Меткость': 'Атака', 'Порох': 'Ремесло', 'Дистанция': 'Инициатива', 'Выслеживание': 'Внимательность',
   'Механика': 'Механика', 'Люмерит': 'Маг. защита', 'Ремонт': 'Медицина', 'Конструкции': 'Образование',
   'Школа Стихий': 'Магия', 'Школа Материи': 'Маг. защита', 'Школа Теней': 'Самообладание', 'Школа Крови': 'Магия', 'Школа Исцеления': 'Медицина'
 };
 const BRANCH_ICON = {
-  'Сила': 'br-strength', 'Выносливость': 'br-endurance', 'Натиск': 'br-onslaught', 'Оборона': 'br-defense',
+  'Сила': 'br-strength', 'Живучесть': 'br-endurance', 'Натиск': 'br-onslaught', 'Оборона': 'br-defense',
   'Ловкость': 'br-agility', 'Скрытность': 'br-stealth', 'Яды': 'br-poison', 'Обман': 'br-deceit',
   'Меткость': 'br-aim', 'Порох': 'br-powder', 'Дистанция': 'br-range', 'Выслеживание': 'br-tracking',
   'Механика': 'br-mechanics', 'Люмерит': 'br-lumerite', 'Ремонт': 'br-repair', 'Конструкции': 'br-constructs',
@@ -109,10 +109,10 @@ const TALENTS = {
       ['Ломатель брони', 'Сокрушение снимает с цели 1 КБ до конца боя, до −2 с одной цели.']]],
     ['Молот гнева', 'Вершина. Раз за бой Сокрушение ничего не стоит. При полной Закалке (3) урон +2d6 вместо 1d6, а цель Оглушена на 1 ход.', { 'Атлетичность': 2 }]
   ],
-  'fighter-1': [ // Выносливость
+  'fighter-1': [ // Живучесть
     ['Второе дыхание', 'Приём. ДОП, 1–3 Закалки: за каждую восстановите 1 ОЗ и 2 ОВ.', { 'Иммунитет': 1 }],
     ['Крепкая шкура', 'Боль и зараза доходят медленнее.', { 'Иммунитет': 1 }],
-    ['Развилка стойкости', 'Выберите, что даёт Закалка, пока вы её копите.', { 'Самообладание': 1 }, [
+    ['Развилка живучести', 'Выберите, что даёт Закалка, пока вы её копите.', { 'Самообладание': 1 }, [
       ['Железная шкура', 'Пока у вас 2+ Закалки, КБ +1.'],
       ['Кровь не стынет', 'Второе дыхание снимает с вас один дебафф.']]],
     ['Несгибаемый', 'Вершина. Первый раз за бой, падая до 0 ОЗ, встаёте с 1d4 ОЗ и полной Закалкой. Срабатывает раньше «На краю».', { 'Иммунитет': 2 }]
@@ -863,9 +863,19 @@ const PAD_MODS = [
   ['lum', 'Люмеритовая вставка', { mdef: 1, wgt: 1 }],
   ['engrave', 'Гравировка мастера', {}, '+1 к Самообладанию против Страха']
 ];
+// Щиты: [id, название, бонусы, описание, тир, рецепт, станок]. КБ щита прибавляется к КБ доспеха.
+const SHIELDS = [
+  ['', '— без щита —', {}, '', 0],
+  ['buckler', 'Баклер', { kb: 1, wgt: 1 }, 'Кулачный щит. Рука почти свободна: в ней можно держать пистоль, фокус или факел.', 1, [['iron_ingot', 4], ['leather', 1], ['rivets', 5]], 'armor'],
+  ['round', 'Круглый щит', { kb: 1, def: 1, wgt: 2 }, 'Пехотный щит из досок, окованный сталью.', 1, [['wood', 6], ['iron_ingot', 4], ['leather', 2], ['rivets', 10]], 'armor'],
+  ['heater', 'Каплевидный щит', { kb: 2, wgt: 3 }, 'Стальной щит от плеча до колена.', 2, [['plate', 3], ['leather', 2], ['rivets', 15]], 'armor'],
+  ['tower', 'Ростовой щит', { kb: 3, mob: -1, wgt: 5 }, 'Стена из клёпаной стали: −1 тайл движения. Не держится с лёгким корпусом.', 2, [['plate', 6], ['wood', 4], ['leather', 3], ['rivets', 25]], 'armor'],
+  ['lum', 'Люмеритовый щит', { kb: 2, mdef: 1, wgt: 3 }, 'Стальной щит с люмеритовой жилой: держит и сталь, и магию.', 3, [['plate', 3], ['lum_plate', 2], ['lum_wire', 1], ['rivets', 15]], 'lum']
+];
+const SHIELD_RULE = 'Щит занимает одну руку: с двуручным оружием, луком и арбалетом его не держат. КБ щита прибавляется к КБ доспеха.';
 const ArmorLiving = {
   mount(el) {
-    const st = Object.assign({ c: 'medium', w: {}, pad: {}, u: {} }, MH.store.get('armor', {}));
+    const st = Object.assign({ c: 'medium', w: {}, pad: {}, u: {}, sh: '' }, MH.store.get('armor', {}));
     if (!CORPUS[st.c]) st.c = 'medium';
     el.innerHTML = `<div class="corpus-pick" role="radiogroup" aria-label="Корпус брони">${Object.entries(CORPUS).map(([k, c]) => `<button type="button" role="radio" data-corpus="${k}"><b>${c.name}</b><small>${c.sub}</small><span>${ARMOR_STATS.map(([s, l]) => `${l} ${c.base[s]}`).join(' · ')}</span></button>`).join('')}</div>
       <div class="armor"><div class="panel mannequin" id="aMan"><img src="assets/art/armor-base.webp" alt="Корпус брони"><span class="corpus-badge" id="aBadge"></span></div><div class="panel lit"><div class="bench-top" style="margin-bottom:16px"><div><div class="eyebrow" id="aSub"></div><h3 style="font-size:30px" id="aName"></h3></div><button class="btn small ghost" id="aClear">Снять всё</button></div><div class="armor-slots" id="aSlots"></div></div><aside class="panel" id="aStats"></aside></div>
@@ -890,21 +900,27 @@ const ArmorLiving = {
       Object.entries(uo[2]).forEach(([k, v]) => cur[k] += v);
       html += `<div class="slot unique ${uv ? 'filled' : ''}"><div class="sl"><span>${U.name}</span><span class="uniq">особая деталь</span></div><div class="muted" style="font-size:13px">${U.note}</div>
         <select data-uniq="1" aria-label="${U.name}">${U.opts.map(([id, n]) => `<option value="${id}" ${id === uv ? 'selected' : ''}>${n}</option>`).join('')}</select>${uo[3] ? `<div class="fx">${uo[3]}</div>` : ''}</div>`;
+      if (st.sh === 'tower' && st.c === 'light') st.sh = '';
+      const sh = SHIELDS.find(x => x[0] === st.sh) || SHIELDS[0];
+      Object.entries(sh[2]).forEach(([k, v]) => cur[k] += v);
+      html += `<div class="slot unique ${st.sh ? 'filled' : ''}"><div class="sl"><span>Щит</span><span class="uniq">в руку</span></div><div class="muted" style="font-size:13px">${SHIELD_RULE}</div>
+        <select data-shield="1" aria-label="Щит">${SHIELDS.map(([id, n]) => `<option value="${id}" ${id === st.sh ? 'selected' : ''} ${id === 'tower' && st.c === 'light' ? 'disabled' : ''}>${n}${id ? ' — КБ +' + SHIELDS.find(x => x[0] === id)[2].kb : ''}</option>`).join('')}</select>${sh[3] ? `<div class="fx">${sh[3]}</div>` : ''}</div>`;
       q('#aSlots', el).innerHTML = html;
       Object.keys(cur).forEach(k => cur[k] = Math.floor(cur[k] + 1e-9));
       q('#aStats', el).innerHTML = `<div class="eyebrow">Итог комплекта</div><h3 style="font-size:24px;margin:6px 0 16px">${C.name}</h3>
-        <div class="gauges">${ARMOR_STATS.map(([k, l]) => gauge(l, cur[k], C.base[k], { hp: 6, def: 10, mdef: 10, kb: 3, mob: 6, wgt: 20 }[k], k === 'wgt')).join('')}</div>
+        <div class="gauges">${ARMOR_STATS.map(([k, l]) => gauge(l, cur[k], C.base[k], { hp: 6, def: 10, mdef: 10, kb: 6, mob: 6, wgt: 25 }[k], k === 'wgt')).join('')}</div>
         <div class="eyebrow" style="margin-top:16px">Особенность корпуса</div>
         <div class="wab"><b>«${C.ab[0]}» [${C.ab[1]}]</b><span>${C.ab[2]}</span></div>
-        ${uv ? `<div class="wab"><b>${uo[1]}</b><span>${uo[3] || ''}</span></div>` : ''}
+        ${uv ? `<div class="wab"><b>${uo[1]}</b><span>${uo[3] || ''}</span></div>` : ''}${st.sh ? `<div class="wab"><b>${sh[1]}</b><span>${sh[3]}</span></div>` : ''}
         ${cur.mob <= 2 ? '<p class="note" style="margin-top:14px">Движение низкое: плутам и магам в таком доспехе будет тяжело.</p>' : ''}<p class="muted" style="font-size:12.5px;margin-top:12px">Защита и Маг. защита от брони идут в общий кап +10 вместе с древом, расой и предметами. Детали дают доли пункта — полный набор из четырёх деталей округляется вниз.</p>`;
       qa('[data-wt]', el).forEach(b => b.onclick = () => { if (b.disabled) return; st.w[b.dataset.slot] = b.dataset.wt; play('click'); save(); draw(); });
       qa('[data-pad]', el).forEach(x => x.onchange = () => { st.pad[x.dataset.pad] = x.value; save(); draw(); });
+      const ss = q('[data-shield]', el); if (ss) ss.onchange = () => { st.sh = ss.value; play('click'); save(); draw(); };
       const us = q('[data-uniq]', el); if (us) us.onchange = () => { st.u[st.c] = us.value; play('click'); save(); draw(); };
     }
     const save = () => MH.store.set('armor', st);
     qa('[data-corpus]', el).forEach(b => b.onclick = () => { st.c = b.dataset.corpus; play('card'); save(); draw(); });
-    q('#aClear', el).onclick = () => { st.w = {}; st.pad = {}; st.u = {}; save(); draw(); };
+    q('#aClear', el).onclick = () => { st.w = {}; st.pad = {}; st.u = {}; st.sh = ''; save(); draw(); };
     draw();
   }
 };
@@ -1362,6 +1378,8 @@ function craftItems() {
     const fx = WEIGHTS[k][1], m = s.mult || 1, t = k === 'heavy' ? 2 : 1;
     out.push({ cat: 'armor', grp: 'Детали брони: наручи, наплечники, пластины, поножи', st: 'armor', tier: t, rec: pieceRec(s, k), name: `${s.name} — ${WEIGHTS[k][0].toLowerCase()}`, sub: `${T(t)} тир · ${s.note}`, img: `${s.id}-${k}`, stats: `защита +${fmtFrac(fx.def * m)}${fx.mdef ? ' · маг. защита +' + fmtFrac(fx.mdef * m) : ''}${fx.mob ? ' · движение −' + fmtFrac(-fx.mob * m) : ''} · вес +${fx.wgt}`, note: '' });
   }));
+  SHIELDS.filter(s => s[0]).forEach(([id, name, fx, note, tr, rec, stn]) => out.push({ cat: 'armor', grp: 'Щиты', st: stn, tier: tr, rec, name, sub: `${T(tr)} тир · щит, одна рука`, img: '',
+    stats: Object.entries(fx).map(([k, v]) => `${(ARMOR_STATS.find(a => a[0] === k) || [k, k])[1].toLowerCase()} ${v > 0 ? '+' : ''}${v}`).join(' · '), note }));
   PAD_MODS.filter(p => p[0]).forEach(([id, name, fx, note]) => { const t = id === 'lum' ? 3 : id === 'engrave' ? 2 : 1; out.push({ cat: 'armor', grp: 'Накладки', st: id === 'lum' ? 'lum' : 'armor', tier: t, rec: PAD_REC[id], name: `Накладка: ${name}`, sub: `${T(t)} тир · навеска на корпус`, img: 'pad-' + id,
     stats: Object.entries(fx).filter(([, v]) => v).map(([k, v]) => `${(ARMOR_STATS.find(a => a[0] === k) || [k, k])[1].toLowerCase()} +${v}`).join(' · ') || '—', note: note || '' }); });
   MODS.forEach(m => out.push({ cat: 'mod', grp: `Улучшения ${T(m.t)} тира`, st: m.id === 'lumcore' ? 'lum' : 'bench', tier: m.t, rec: M_REC[m.id], name: m.name, sub: `${T(m.t)} тир · ${m.fam.length >= 9 ? 'любое оружие' : [...new Set(m.fam.map(f => (WEAPON_GROUPS.find(g => g[0] === f) || [])[1]))].join(', ').toLowerCase()}`, img: m.noArt ? '' : m.id,
