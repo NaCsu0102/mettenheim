@@ -674,8 +674,6 @@ function pageRivalry() {
 <h2>Шахты во все стороны</h2>${R.mines.map(p => `<p>${p}</p>`).join('')}
 <h2>Как выбрать сторону</h2>
 <div class="grid2">${R.choose.map(([w, t]) => `<div class="panel"><h4 style="font-family:var(--f-display);font-weight:400;font-size:19px;margin-bottom:4px">${w}</h4><p class="muted" style="font-size:15px">${t}</p></div>`).join('')}</div>
-<h2>Вопросы для квенты</h2><ul>${R.quenta.map(li).join('')}</ul>
-<p class="note">Принадлежность к Дому отражает взгляды и интересы персонажа, а не светлую или тёмную сторону. Подробно о каждом Доме — в главе <a href="#houses">Дома Меттенхейма</a>, о Люмерите — в главе <a href="#lumerite">Люмерит</a>.</p>
 <p style="margin-top:24px"><a class="btn" href="#anketa">Создать персонажа</a></p>
 </div></div></section>`;
 }
