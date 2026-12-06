@@ -1310,7 +1310,7 @@ const BP_CRAFTS = [
 const BP_TIER = [
   { t: 1, name: 'I тир', seal: 'латунная печать', dc: 10, copy: [['fiber', 3], ['coal_powder', 1]], get: 'Торговцы гильдий — дёшево. Копии на чертёжном столе. На старте у персонажа 3 чертежа I тира любых ремёсел — по предыстории.' },
   { t: 2, name: 'II тир', seal: 'серебряная печать', dc: 14, copy: [['cloth', 2], ['coal_powder', 1], ['silver', 1]], get: 'Мастера Домов за очки фракции, награды за задания, находки на событиях. Копии на чертёжном столе.' },
-  { t: 3, name: 'III тир', seal: 'золотая печать с люмеритом', dc: 0, copy: null, get: 'Только с событий, из закрытых архивов или от Дома с пулом IV уровня. Не копируется — каждый на счету.' }
+  { t: 3, name: 'III тир', seal: 'золотая печать с люмеритом', dc: 0, copy: null, get: 'Только с событий, из закрытых архивов или от Дома, открывшего третью разработку ветви. Не копируется — каждый на счету.' }
 ];
 const BP_RULES = [
   ['Один чертёж — одна вещь', 'Чертёж — расходник, как материал. Каждый заход крафта тратит 1 чертёж нужного ремесла и тира. Если рецепт даёт несколько штук за заход — патроны, заготовки, — чертёж всё равно один.'],
@@ -1372,7 +1372,7 @@ function craftItems() {
   MEDS.forEach(m => out.push({ aid: m[0], cat: 'med', grp: `${T(m[2])} тир — лекарства`, st: 'medic', tier: m[2], name: m[1], sub: `${T(m[2])} тир · лекарство`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
   PARTS.filter(p => !p[7]).forEach(p => out.push({ aid: p[0], cat: 'body', grp: `Протезы и импланты · ${p[1] === 'arm' ? 'Руки' : BODY_SLOTS[p[1]][0]}`, st: 'prosth', tier: p[3], name: p[2], sub: `${T(p[3])} тир · нагрузка ${p[4]} · ${p[6] === 'c' ? 'только конструкты' : p[6] === 'l' ? 'только живые' : 'живые и конструкты'}`, img: '', stats: p[5], note: poolNote(p), rec: partRec(p) }));
   CONSTRUCT_CONS.forEach(c => out.push({ aid: c[0], cat: 'body', grp: 'Батареи и обслуживание конструктов', st: 'prosth', tier: c[2], name: c[1], sub: `${T(c[2])} тир · для конструктов`, img: '', stats: c[5], note: '', rec: c[3], out: c[4] }));
-  DORN_MAT.forEach(m => out.push({ aid: m[0], cat: 'comp', grp: 'Материалы Дома Дорн', st: 'forge', tier: Math.min(3, Math.ceil(m[2] / 2) + 1), name: m[1], sub: `Дорн · пул ${m[2]}-го уровня · ${MAT_FOR[m[6]]}`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
+  DORN_MAT.forEach(m => out.push({ aid: m[0], cat: 'comp', grp: 'Материалы Дома Дорн', st: 'forge', tier: Math.min(3, Math.ceil(m[2] / 2) + 1), name: m[1], sub: `Дорн · разработка Дома · ${MAT_FOR[m[6]]}`, img: '', stats: m[5], note: '', rec: m[3], out: m[4] }));
   Object.entries(COMP).forEach(([id, c]) => out.push({ aid: id, cat: 'comp', grp: COMP_GRP[c[2]] || 'Прочие заготовки', st: c[2], tier: c[1], name: c[0], sub: `${T(c[1])} тир · заготовка`, img: RES_IMG.has(id) ? 'res:' + id : '', stats: c[5], note: '', rec: c[3], out: c[4] }));
   GATHER_TOOLS.forEach(t => out.push({ aid: t.id, cat: 'tool', grp: `Инструменты добычи · ${TIER_ROMAN(t.t)} тир`, st: t.st, tier: t.t, name: t.name, sub: `${TIER_ROMAN(t.t)} тир · ${t.role}`, img: '', stats: `Выход ${t.out}`, note: t.fx, rec: t.rec }));
   GATHER_GRP.forEach(([gn, ids]) => ids.forEach(id => { const g = GATHER[id]; out.push({ aid: id, cat: 'mat', grp: gn, st: 'gather', tier: g[3], name: g[0], sub: `${T(g[3])} тир · сбор и закупка`, img: '', stats: g[2], note: '' }); }));
@@ -2034,12 +2034,12 @@ const PARTS = [
   ['kick', 'legs', 'Пневмоудар', 3, 3, 'Удар ногой 2 ЕУ, цель отлетает на 2 тайла.', 'lc']
 ];
 const PART_BY = Object.fromEntries(PARTS.map(p => [p[0], p]));
-// Органы — импланты головы и торса. Улучшать их нельзя никому, пока общий пул Дома Талбот не дойдёт до II уровня.
+// Органы — импланты головы и торса. Улучшать их нельзя никому, пока Дом Талбот не разработает «Органы».
 // Стартовые органы конструкта остаются у всех.
 const ORGAN_SLOTS = ['brain', 'eyes', 'ears', 'voice', 'heart', 'lungs', 'spine', 'skin'];
 const isOrgan = p => ORGAN_SLOTS.includes(p[1]) && !p[7];
-const partPool = p => Math.max({ 1: 0, 2: 2, 3: 4 }[p[3]], isOrgan(p) ? 2 : 0); // уровень пула Талбота, 0 — открыто сразу
-const poolNote = p => { const n = partPool(p); return n ? `Талбот: пул ${n}-го уровня${isOrgan(p) && p[3] < 3 ? ' · орган' : ''}` : ''; };
+const partPool = p => Math.max({ 1: 0, 2: 2, 3: 4 }[p[3]], isOrgan(p) ? 2 : 0); // 0 — открыто сразу, 2 — II тир и органы, 4 — III тир
+const poolNote = p => { const n = partPool(p); return n ? `Талбот: разработка «${n === 4 ? (p[6].includes('c') && !p[6].includes('l') ? 'Вторая модель' : 'Мастерские протезы') : isOrgan(p) ? 'Органы' : 'Улучшенные протезы'}»` : ''; };
 const CORE_CAP = { core1: 18, core2: 26, core3: 36 };
 const FLESH_LIMIT = 10;
 function partRec(p) {
@@ -2235,11 +2235,11 @@ const BodyLab = {
     const fits = (p, slot) => p[6].includes(st.mode) && (p[1] === slot || (p[1] === 'arm' && slot.startsWith('arm')));
     const zones = [...new Set(Object.values(BODY_SLOTS).map(s => s[1]))];
     el.innerHTML = `<div class="bl-mode" role="radiogroup" aria-label="Тело"><button type="button" data-mode="l"><b>Живое тело</b><small>Протезы и импланты. Предел плоти ${FLESH_LIMIT}</small></button><button type="button" data-mode="c"><b>Конструкт</b><small>Детали, ядро и ёмкость 18–36. Стартовый набор</small></button></div>
-      <label class="bl-lv"><span>Пул Дома Талбот</span><select id="bLv">${FACTION_LV.map(([t, n], i) => `<option value="${i + 1}"${st.lv === i + 1 ? ' selected' : ''}>${'I II III IV V'.split(' ')[i]} · ${n} (${t} ОФ)</option>`).join('')}</select><small>Что из протезов и органов уже открыл Дом. Закрытое в списках помечено замком.</small></label>
+      <label class="bl-lv"><span>Разработки Дома Талбот</span><select id="bLv">${[[1, 'Ничего не разработано'], [2, 'II тир и органы'], [4, 'III тир']].map(([v, n]) => `<option value="${v}"${st.lv === v ? ' selected' : ''}>${n}</option>`).join('')}</select><small>Что из протезов и органов уже разработал Дом. Закрытое в списках помечено замком.</small></label>
       <div class="bl-wrap"><section class="bl-body" id="bBody"></section><aside class="panel bl-side" id="bSide"></aside></div>
       <div id="bExtra"></div>
-      <div class="sec-head" style="margin:44px 0 16px"><div class="eyebrow">Каталог</div><h2>Протезы, импланты и детали</h2><p>I тир рук, ног и деталей корпуса делает любой инженер. II и III тир — улучшенные и мастерские протезы Талботов: открываются уровнем общего пула фракции (II — 2-й уровень, III — 4-й). Нажми на карточку, чтобы раскрыть рецепт.</p></div>
-      <p class="note bl-organ">Органы — импланты головы и торса: мозг, глаза, уши, голос, сердце, лёгкие, позвоночник и кожа. Сначала их не улучшить ни живым, ни конструктам: технологию открывает Дом Талбот, когда его общий пул доходит до II уровня. После этого органы I и II тира доступны, III тир — с 4-го уровня. Стартовые органы конструкта есть у всех.</p>
+      <div class="sec-head" style="margin:44px 0 16px"><div class="eyebrow">Каталог</div><h2>Протезы, импланты и детали</h2><p>I тир рук, ног и деталей корпуса делает любой инженер. II и III тир — улучшенные и мастерские протезы Талботов: их открывают разработки Дома Талбот, за которые члены Дома голосуют каждую неделю. Нажми на карточку, чтобы раскрыть рецепт.</p></div>
+      <p class="note bl-organ">Органы — импланты головы и торса: мозг, глаза, уши, голос, сердце, лёгкие, позвоночник и кожа. Сначала их не улучшить ни живым, ни конструктам: технологию открывает разработка Дома Талбот «Органы». После неё органы I и II тира доступны, III тир — с разработкой «Вторая модель». Стартовые органы конструкта есть у всех.</p>
       <div id="bCat"></div>`;
     function drawBody() {
       qa('[data-mode]', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === st.mode)));
@@ -2569,22 +2569,66 @@ const CurseLab = {
   }
 };
 
-/* ======================= ФРАКЦИИ =======================
-   Очки фракции (ОФ) приносят игроки. Все они идут в общий пул Дома, уровни пула открывают вещи для всех членов. */
-const FACTION_LV = [[0, 'Основание'], [150, 'Признание'], [400, 'Влияние'], [800, 'Власть'], [1500, 'Наследие']];
+/* ======================= ФРАКЦИИ: ДРЕВО РАЗРАБОТОК =======================
+   Очки фракции (ОФ) приносят игроки, они идут в общий пул Дома. Каждую неделю члены Дома голосуют,
+   в какую разработку вложить очки недели. Разработка открывается, когда набирает свою цену. */
+const RES_COST = [100, 200, 300, 400];
 const FP_SOURCES = [['Участие в ивенте на стороне Дома', '+10'], ['Выполненный заказ или поручение Дома', '+5'], ['Победа в стычке с другим Домом', '+15'], ['Сдача в казну: 10 слитков, 50 трав или 5 заготовок II тира', '+1'], ['Новый игрок принят в Дом', '+5'], ['Проваленное поручение или предательство', '−5 … −20']];
-const TALBOT_LV = [
-  ['Знак Талботов', 'Протезы и импланты I тира, собранные в мастерских Дома: −1 нагрузка у протезов рук и ног. Органы пока не улучшить никому — ни живым, ни конструктам.'],
-  ['Улучшенные протезы', 'Открыто улучшение органов: импланты головы и торса I и II тира для живых и конструктов — мозг, глаза, уши, голос, сердце, лёгкие, позвоночник, кожа. И рецепт протезов II тира: Скрытый клинок, Гидравлический поршень, Паровые ускорители и другие.'],
-  ['Мастерские Дома', 'Ремонт протезов и деталей конструктов членам Дома — без затрат. Люмеритовые батареи II тира в лавке Дома.'],
-  ['Мастерские протезы', 'Открыт III тир: Люмеритовый нейроконтур, Прицельная сетка, Люмеритовая катушка, Сердце Талботов, детали конструктов III тира.'],
-  ['Наследие Табиты', 'Предел плоти членов Дома +2. Батарея Талботов и Сердце Талботов — по одной за ивент без крафта.']
+const VOTE_RULES = [
+  ['Раз в неделю', 'В воскресенье члены Дома голосуют, в какую разработку вложить очки, накопленные за неделю. У каждого один голос.'],
+  ['Что можно выбрать', 'Первые разработки всех трёх ветвей доступны сразу. Следующая в ветви — только после того, как открыта предыдущая.'],
+  ['Цена', 'Шаги ветви стоят 100, 200, 300 и 400 ОФ. Вложенное не сгорает: разработка откроется, когда наберёт свою цену, а на следующей неделе можно доложить в неё или начать другую.'],
+  ['Ничья', 'При равенстве голосов решает глава Дома — его слово передаёт мастер.'],
+  ['Где голосуют', 'Пока — в канале своего Дома в Discord. Голосование в личном кабинете появится позже.']
 ];
+// Разработки: [id, название, что даёт, материал Дорна (если есть)]
+const RESEARCH = {
+  talbot: {
+    root: ['Мастерские Талботов', 'С чего начинается Дом: протезы и детали I тира делает любой инженер, а мастерские Талботов принимают заказы своих.'],
+    branches: [
+      ['Протезы', 'Руки, ноги и всё, что заменяет живое тело.', [
+        ['p1', 'Знак Талботов', 'Протезы и импланты I тира из мастерских Дома: −1 нагрузка у протезов рук и ног.'],
+        ['p2', 'Улучшенные протезы', 'Рецепты протезов II тира: Скрытый клинок, Гидравлический поршень, Паровые ускорители и другие.'],
+        ['p3', 'Мастерские протезы', 'Протезы III тира: Люмеритовый нейроконтур, Прицельная сетка, Люмеритовая катушка.'],
+        ['p4', 'Наследие Табиты', 'Предел плоти членов Дома +2.']]],
+      ['Конструкты', 'Каркас, ядро и органы — тело, собранное заново.', [
+        ['c1', 'Мастерские Дома', 'Ремонт протезов и деталей конструктов членам Дома — без затрат.'],
+        ['c2', 'Органы', 'Импланты головы и торса I и II тира для живых и конструктов: мозг, глаза, уши, голос, сердце, лёгкие, позвоночник, кожа.'],
+        ['c3', 'Вторая модель', 'Детали конструктов и органы III тира.'],
+        ['c4', 'Сердце Талботов', 'Одно Сердце Талботов за ивент каждому конструкту Дома — без крафта.']]],
+      ['Лазарет', 'Лечение, кровь и энергия.', [
+        ['l1', 'Полевые наборы', 'Перевязка от члена Дома восстанавливает на 1 ОЗ больше.'],
+        ['l2', 'Батареи Дома', 'Люмеритовые батареи II тира в лавке Дома.'],
+        ['l3', 'Донорский банк', 'Раз за ивент член Дома после боя восстанавливает 1d6 ОЗ.'],
+        ['l4', 'Батарея Талботов', 'Одна Батарея Талботов за ивент каждому члену Дома — без крафта.']]]
+    ]
+  },
+  dorn: {
+    root: ['Заводы Дорна', 'С чего начинается Дом: оружие и броня I тира в лавках Дома, военный заказ города и Короны.'],
+    branches: [
+      ['Клинки', 'Сталь для холодного и тяжёлого оружия.', [
+        ['k1', 'Дорнская сталь', '', 'dornsteel'],
+        ['k2', 'Красная закалка', '', 'redtemper'],
+        ['k3', 'Бронированная пластина', '', 'tanksteel'],
+        ['k4', 'Багровый люмерит', '', 'crimsonlum']]],
+      ['Огнестрел', 'Стволы, порох и пули.', [
+        ['o1', 'Калёный ствол', '', 'hotbarrel'],
+        ['o2', 'Пороховой сплав', '', 'powderalloy'],
+        ['o3', 'Литой сердечник', '', 'slugcore'],
+        ['o4', 'Батарея Дорна', 'Мортира и гатлинг членов Дома +1 ЕУ. На ивент Дом выставляет одно тяжёлое орудие.']]],
+      ['Броня и машины', 'Латы, ремонт и боевые машины.', [
+        ['b1', 'Оружейные мастерские', 'Ремонт оружия и брони членам Дома — без затрат.'],
+        ['b2', 'Латы Дорна', 'Тяжёлый корпус брони у членов Дома даёт +1 к Защите.'],
+        ['b3', 'Заводская переборка', '', 'bulkhead'],
+        ['b4', 'Боевая машина Дома', 'На ивент Дом выводит боевую машину: её ведёт мастер или член Дома.']]]
+    ]
+  }
+};
 const DORN_MAT = [
-  // [id, название, уровень пула, рецепт, выход, эффект, к чему]
+  // [id, название, ступень (для тира рецепта), рецепт, выход, эффект, к чему]
   ['dornsteel', 'Дорнская сталь', 1, [['steel', 2], ['coke', 2], ['oil', 1]], 1, '+1 к атаке оружием из неё. Заменяет сталь в любом рецепте.', 'all'],
   ['redtemper', 'Красная закалка', 1, [['oil', 3], ['sulfur', 1], ['coal', 2]], 1, 'Клинок не ломается и не выбивается. Атака Апарту +1 ЕУ.', 'melee'],
-  ['tanksteel', 'Броневая сталь', 2, [['dornsteel', 3], ['rivets', 10], ['lead', 2]], 1, '+1 ЕУ двуручному и тяжёлому оружию. −1 к Инициативе.', 'heavy'],
+  ['tanksteel', 'Бронированная пластина', 2, [['dornsteel', 3], ['rivets', 10], ['lead', 2]], 1, '+1 ЕУ двуручному и тяжёлому оружию. −1 к Инициативе.', 'heavy'],
   ['hotbarrel', 'Калёный ствол', 2, [['dornsteel', 2], ['oil', 2], ['coke', 1]], 1, 'Огнестрел: +2 тайла дальности.', 'fire'],
   ['powderalloy', 'Пороховой сплав Дорна', 3, [['brass', 2], ['gunpowder', 10], ['sulfur', 2]], 1, 'Огнестрел: +1 ЕУ. Выстрел слышно вдвое дальше.', 'fire'],
   ['slugcore', 'Литой сердечник', 3, [['dornsteel', 2], ['lead', 5]], 1, 'Дальнобойное оружие пробивает 1 КБ.', 'ranged'],
@@ -2592,43 +2636,49 @@ const DORN_MAT = [
   ['crimsonlum', 'Багровый люмерит', 5, [['lumsteel', 2], ['lum_pure', 3], ['dornsteel', 2]], 1, 'Игнорирует 1 КБ и магические щиты на 2. 1 раз за бой удар накладывает Горение.', 'all']
 ];
 const MAT_FOR = { all: 'любое оружие', melee: 'холодное оружие', heavy: 'двуручное и тяжёлое', fire: 'огнестрел', ranged: 'дальнобойное' };
+const MAT_NODE = Object.fromEntries(Object.values(RESEARCH).flatMap(h => h.branches.flatMap(b => b[2].filter(n => n[3]).map(n => [n[3], n[0]]))));
 const matFits = (m, w) => m[6] === 'all' || (m[6] === 'melee' && MELEE.includes(w.fam)) || (m[6] === 'heavy' && (w.hands === 2 || w.fam === 'heavy')) || (m[6] === 'fire' && FIRE.includes(w.fam)) || (m[6] === 'ranged' && RANGED.includes(w.fam));
+const resText = n => { if (!n[3]) return n[2]; const m = DORN_MAT.find(x => x[0] === n[3]); return `Материал: ${m[5]} Для: ${MAT_FOR[m[6]]}.`; };
 const Factions = {
   mount(el) {
-    const st = Object.assign({ h: document.documentElement.dataset.house === 'dorn' ? 'dorn' : 'talbot', pool: { talbot: 0, dorn: 0 }, w: 'sword', m: 'dornsteel' }, MH.store.get('faction', {}));
-    const save = () => MH.store.set('faction', st);
-    const lvOf = n => FACTION_LV.filter(([t]) => n >= t).length;
-    el.innerHTML = `<div class="fx-pick" role="radiogroup" aria-label="Дом"><button type="button" data-fh="talbot" class="fx-t"><img src="assets/houses/talbot-flag.webp" alt=""><b>Дом Талбот</b><small>Жёлтые · протезы и импланты</small></button><button type="button" data-fh="dorn" class="fx-d"><img src="assets/houses/dorn-flag.webp" alt=""><b>Дом Дорн</b><small>Красные · материалы для оружия</small></button></div>
-      <div class="fx-wrap"><section class="panel fx-pool" id="fxPool"></section><aside class="panel fx-src"><div class="eyebrow">Очки фракции</div><p class="muted" style="font-size:13px">Каждый член Дома приносит ОФ. Все очки идут в один общий пул Дома — уровни открывают вещи сразу для всех его членов. Пул не тратится, только растёт. Уровни у обоих Домов одинаковые.</p><ul class="cu-list">${FP_SOURCES.map(([t, v]) => `<li>${t}<em>${v}</em></li>`).join('')}</ul><p class="note" style="font-size:12.5px">Пул ведёт мастер. Ползунок слева — чтобы посмотреть, что открыто на каждом уровне. Числа черновые.</p></aside></div>
+    const st = Object.assign({ h: document.documentElement.dataset.house === 'dorn' ? 'dorn' : 'talbot', open: { talbot: [], dorn: [] }, w: 'sword', m: 'dornsteel' }, MH.store.get('research', {}));
+    const save = () => MH.store.set('research', st);
+    const isOpen = id => st.open[st.h].includes(id);
+    el.innerHTML = `<div class="fx-pick" role="radiogroup" aria-label="Дом"><button type="button" data-fh="talbot" class="fx-t"><img src="assets/houses/talbot-flag.webp" alt=""><b>Дом Талбот</b><small>Жёлтые · протезы, конструкты, лазарет</small></button><button type="button" data-fh="dorn" class="fx-d"><img src="assets/houses/dorn-flag.webp" alt=""><b>Дом Дорн</b><small>Красные · клинки, огнестрел, броня и машины</small></button></div>
+      <div class="fx-wrap"><section class="panel"><div class="eyebrow">Голосование</div><h3 style="margin:4px 0 12px">Как Дом выбирает разработки</h3><div class="cards-list">${VOTE_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div></section>
+      <aside class="panel fx-src"><div class="eyebrow">Очки фракции</div><p class="muted" style="font-size:13px">Каждый член Дома приносит ОФ. Все они идут в общий пул Дома, а голосование решает, на какую разработку их потратить.</p><ul class="cu-list">${FP_SOURCES.map(([t, v]) => `<li>${t}<em>${v}</em></li>`).join('')}</ul><p class="note" style="font-size:12.5px">Пул и открытые разработки ведёт мастер. Числа черновые.</p></aside></div>
       <div id="fxBody"></div>`;
     function draw() {
       qa('[data-fh]', el).forEach(b => b.setAttribute('aria-checked', String(b.dataset.fh === st.h)));
-      const pool = st.pool[st.h] || 0, lv = lvOf(pool), list = st.h === 'talbot' ? TALBOT_LV : DORN_MAT.map(m => [m[1], m[5]]);
-      q('#fxPool', el).innerHTML = `<div class="eyebrow">Общий пул · ${st.h === 'talbot' ? 'Дом Талбот' : 'Дом Дорн'}</div>
-        <label class="cu-op"><span>Пул: <b id="fxV">${pool}</b> ОФ</span><input type="range" min="0" max="2000" step="10" value="${pool}" id="fxR" aria-label="Пул очков фракции"></label>
-        <ol class="fx-lv" id="fxLv">${FACTION_LV.map(([t, n], i) => `<li class="${i < lv ? 'on' : ''}"><span>${'I II III IV V'.split(' ')[i]}</span><b>${n}</b><small>${t} ОФ</small></li>`).join('')}</ol>`;
-      q('#fxR', el).oninput = e => { st.pool[st.h] = +e.target.value; save(); q('#fxV', el).textContent = st.pool[st.h]; const l = lvOf(st.pool[st.h]); qa('#fxLv li', el).forEach((li, i) => li.classList.toggle('on', i < l)); body(); };
-      body();
-    }
-    function body() {
-      const lv = lvOf(st.pool[st.h] || 0);
-      if (st.h === 'talbot') {
-        q('#fxBody', el).innerHTML = `<div class="sec-head" style="margin:40px 0 14px"><div class="eyebrow">Дом Талбот</div><h2>Протезы и улучшения</h2><p>Талботы — завод деталей и протезов. Их пул открывает улучшенные и мастерские протезы, импланты и детали конструктов. Весь каталог — на странице <a href="#body">Протезы и конструкты</a>.</p></div>
-          <div class="fx-unlocks">${TALBOT_LV.map(([n, t], i) => `<div class="fx-u${i < lv ? ' on' : ''}"><span>${'I II III IV V'.split(' ')[i]}</span><div><b>${n}</b><p>${t}</p></div><em>${i < lv ? 'открыто' : FACTION_LV[i][0] + ' ОФ'}</em></div>`).join('')}</div>`;
-      } else {
+      const R = RESEARCH[st.h], talbot = st.h === 'talbot';
+      const state = (b, i) => isOpen(b[2][i][0]) ? 'on' : (i === 0 || isOpen(b[2][i - 1][0])) ? 'next' : 'off';
+      const lbl = { on: 'открыто', next: 'можно выбрать', off: 'закрыто' };
+      let html = `<div class="sec-head" style="margin:40px 0 14px"><div class="eyebrow">${talbot ? 'Дом Талбот · Жёлтые' : 'Дом Дорн · Красные'}</div><h2>Древо разработок</h2><p>${talbot ? 'Талботы — Дом тела: сильные протезы, улучшения конструктов и лечение. Весь каталог — на странице <a href="#body">Протезы и конструкты</a>.' : 'Дорны — Дом стали: материалы для оружия, огнестрел, броня и боевые машины. На одно оружие — один материал Дорна.'} Три ветви по четыре шага, у обоих Домов шаги равны по силе.</p></div>
+        <div class="rs-tree rs-${st.h}"><div class="rs-root"><b>${R.root[0]}</b><p>${R.root[1]}</p></div>
+        <div class="rs-branches">${R.branches.map(b => `<div class="rs-branch"><div class="rs-bhead"><b>${b[0]}</b><small>${b[1]}</small></div>${b[2].map((n, i) => { const s = state(b, i); return `<button type="button" class="rs-node ${s}" data-rn="${n[0]}" aria-pressed="${s === 'on'}"><span class="rs-step">${'I II III IV'.split(' ')[i]}</span><b>${n[1]}</b><p>${resText(n)}</p><em>${lbl[s]} · ${RES_COST[i]} ОФ</em></button>`; }).join('')}</div>`).join('')}</div></div>
+        <p class="note" style="margin-top:14px">Нажми на разработку, чтобы отметить её открытой и посмотреть, что станет доступно дальше. Это только примерка — настоящее состояние Дома ведёт мастер.</p>`;
+      if (!talbot) {
         const w = WEAPONS.find(x => x.id === st.w) || WEAPONS[0], m = DORN_MAT.find(x => x[0] === st.m) || DORN_MAT[0];
-        const ok = matFits(m, w), open = m[2] <= lv;
-        q('#fxBody', el).innerHTML = `<div class="sec-head" style="margin:40px 0 14px"><div class="eyebrow">Дом Дорн</div><h2>Материалы для оружия</h2><p>Дорны владеют крупнейшим заводом машин и оружия. Их пул открывает лучшие материалы: оружие, собранное из них, получает постоянный бонус. На одно оружие — один материал Дорна.</p></div>
-          <div class="fx-fit panel"><div class="al-sub">Примерка материала</div><div class="fx-fit-row"><select id="fxW">${WEAPON_GROUPS.map(([g, gn]) => `<optgroup label="${gn}">${WEAPONS.filter(x => x.fam === g).map(x => `<option value="${x.id}"${x.id === w.id ? ' selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select><span>+</span><select id="fxM">${DORN_MAT.map(x => `<option value="${x[0]}"${x[0] === m[0] ? ' selected' : ''}>${x[1]} · ур. ${x[2]}</option>`).join('')}</select></div>
-            <div class="fx-res ${ok && open ? 'ok' : 'no'}"><b>${w.name} · ${m[1]}</b><p>${w.dmg} ЕУ${w.range ? ' · ' + tiles(w.range) : ''}${w.hands === 2 ? ' · двуручное' : ''}</p><p>${ok ? (open ? '✓ ' + m[5] : `Откроется на ${m[2]}-м уровне пула (${FACTION_LV[m[2] - 1][0]} ОФ).`) : `Не подходит: материал только для — ${MAT_FOR[m[6]]}.`}</p></div></div>
-          <div class="hl-mgrid" style="margin-top:14px">${DORN_MAT.map(x => `<article class="hl-med kc fx-mat${x[2] <= lv ? '' : ' locked'}" style="--kc:#c23b2c"><h4>${artOr(x[0], '<i>◆</i>', true)}${x[1]}</h4><p>Ур. ${x[2]} · ${MAT_FOR[x[6]]} · ${x[5]}</p><div class="cc-rec">${x[3].map(([i, n]) => matChip(i, n)).join('')}</div><button type="button" class="cc-chain" data-mchain="${x[0]}">Цепочка до сырья</button></article>`).join('')}</div>`;
-        q('#fxW', el).onchange = e => { st.w = e.target.value; save(); body(); };
-        q('#fxM', el).onchange = e => { st.m = e.target.value; save(); body(); };
+        const ok = matFits(m, w), open = isOpen(MAT_NODE[m[0]]);
+        html += `<div class="fx-fit panel" style="margin-top:24px"><div class="al-sub">Примерка материала Дорна</div><div class="fx-fit-row"><select id="fxW">${WEAPON_GROUPS.map(([g, gn]) => `<optgroup label="${gn}">${WEAPONS.filter(x => x.fam === g).map(x => `<option value="${x.id}"${x.id === w.id ? ' selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select><span>+</span><select id="fxM">${DORN_MAT.map(x => `<option value="${x[0]}"${x[0] === m[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div>
+          <div class="fx-res ${ok && open ? 'ok' : 'no'}"><b>${w.name} · ${m[1]}</b><p>${w.dmg} ЕУ${w.range ? ' · ' + tiles(w.range) : ''}${w.hands === 2 ? ' · двуручное' : ''}</p><p>${ok ? (open ? '✓ ' + m[5] : 'Откроется, когда Дом разработает этот материал.') : `Не подходит: материал только для — ${MAT_FOR[m[6]]}.`}</p></div></div>
+          <div class="hl-mgrid" style="margin-top:14px">${DORN_MAT.map(x => `<article class="hl-med kc fx-mat${isOpen(MAT_NODE[x[0]]) ? '' : ' locked'}" style="--kc:#c23b2c"><h4>${artOr(x[0], '<i>◆</i>', true)}${x[1]}</h4><p>${MAT_FOR[x[6]]} · ${x[5]}</p><div class="cc-rec">${x[3].map(([i, n]) => matChip(i, n)).join('')}</div><button type="button" class="cc-chain" data-mchain="${x[0]}">Цепочка до сырья</button></article>`).join('')}</div>`;
       }
+      q('#fxBody', el).innerHTML = html;
+      const fw = q('#fxW', el), fm = q('#fxM', el);
+      if (fw) fw.onchange = e => { st.w = e.target.value; save(); draw(); };
+      if (fm) fm.onchange = e => { st.m = e.target.value; save(); draw(); };
     }
     el.addEventListener('click', e => {
-      const h = e.target.closest('[data-fh]'), mc = e.target.closest('[data-mchain]');
+      const h = e.target.closest('[data-fh]'), mc = e.target.closest('[data-mchain]'), rn = e.target.closest('[data-rn]');
       if (h) { st.h = h.dataset.fh; play('click'); save(); draw(); }
+      else if (rn) {
+        const b = RESEARCH[st.h].branches.find(x => x[2].some(n => n[0] === rn.dataset.rn)), i = b[2].findIndex(n => n[0] === rn.dataset.rn), list = st.open[st.h];
+        if (list.includes(rn.dataset.rn)) b[2].slice(i).forEach(n => { const k = list.indexOf(n[0]); if (k >= 0) list.splice(k, 1); });
+        else if (i === 0 || list.includes(b[2][i - 1][0])) list.push(rn.dataset.rn);
+        else return;
+        play('click'); save(); draw();
+      }
       else if (mc) { const x = DORN_MAT.find(m => m[0] === mc.dataset.mchain); showChain(x[1], STATIONS.forge[0] + ' Дорна', x[3], x[4]); }
     });
     draw();
@@ -2656,7 +2706,7 @@ const ConstructArmor = {
     el.innerHTML = `<div class="armor"><div class="panel mannequin c-man"><div class="c-fig" id="cFig"></div><span class="corpus-badge" id="cBadge"></span><div class="c-cap" id="cCap"></div></div>
       <div class="panel lit"><div class="bench-top" style="margin-bottom:12px"><div><div class="eyebrow">Конструкт · улучшение частей тела</div><h3 style="margin:4px 0 0">Сборка корпуса</h3></div><button type="button" class="btn small ghost" id="cReset">Стартовый набор</button></div>
         <div class="gauges" id="cG"></div><div class="c-slots" id="cSlots"></div></div></div>
-      <p class="note" style="margin-top:18px">Конструкт не носит доспехи — защиту даёт обшивка и каркас. Каждую часть тела меняют на деталь выше тиром: I тир делает любой инженер, II и III — мастерские Талботов по уровню пула фракции. Органы головы — мозг, глаза, уши и голос — сначала остаются стартовыми: их улучшение открывает Дом Талбот со II уровня пула. Сумма нагрузки деталей не больше ёмкости ядра. Полный каталог, батареи и правила — в разделе <a href="#body">Протезы и конструкты</a>.</p>`;
+      <p class="note" style="margin-top:18px">Конструкт не носит доспехи — защиту даёт обшивка и каркас. Каждую часть тела меняют на деталь выше тиром: I тир делает любой инженер, II и III — мастерские Талботов, когда Дом их разработает. Органы головы — мозг, глаза, уши и голос — сначала остаются стартовыми: их улучшение открывает разработка Талботов «Органы». Сумма нагрузки деталей не больше ёмкости ядра. Полный каталог, батареи и правила — в разделе <a href="#body">Протезы и конструкты</a>.</p>`;
     function draw() {
       const cur = { ...C_BASE };
       const used = C_ORDER.map(k => PART_BY[st.pick[k]]).filter(Boolean);

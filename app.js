@@ -1219,18 +1219,18 @@ const DICE_RULES = [
   ['Ресурсы', 'ОЗ 10, ОВ 10, ОД 4 тайла у всех на старте. Растут от брони, древа и проклятий.']
 ];
 /* ---------- Личная репутация у Домов ---------- */
-// Ступень, название, награда у Талбота, награда у Дорна. Общий пул фракции открывает тиры для всего Дома, личная ступень — доступ для тебя.
+// Ступень, название, награда у Талбота, награда у Дорна. Разработки открывают вещи для всего Дома, личная ступень — доступ для тебя.
 const REP_STEPS = [
   ['I', 'Чужак', 'Мастерские Талбота принимают тебя как любого заказчика.', 'Заводы Дорна продают тебе только гражданское.'],
-  ['II', 'Знакомый', 'Протезы II тира и импланты органов — если общий пул их уже открыл.', 'Оружие II тира со скидкой в лавках Дорна.'],
+  ['II', 'Знакомый', 'Протезы II тира и импланты органов — если Дом их уже разработал.', 'Оружие II тира со скидкой в лавках Дорна.'],
   ['III', 'Свой', 'Бесплатный ремонт протезов в мастерских Талбота.', 'Военный патент: мушкеты, винтовки и тяжёлая броня без вопросов охраны Домов.'],
-  ['IV', 'Доверенный', 'Протезы III тира — если общий пул их уже открыл.', 'Оружие III тира и паровые доспехи — из материалов, открытых пулом.'],
+  ['IV', 'Доверенный', 'Протезы III тира — если Дом их уже разработал.', 'Оружие III тира и паровые доспехи — из материалов, которые Дом уже разработал.'],
   ['V', 'Голос Дома', 'Место за столом Жёлтых в Совете: твоё слово учитывают при решениях Дома.', 'Место за столом Красных в Совете: твоё слово учитывают при решениях Дома.']
 ];
 const REP_RULES = [
   ['Как растёт', 'Очки репутации дают задания Дома, поставки, защита его людей и сцены в его интересах: мастер начисляет 1–3 за событие. Ступень II — 5 очков, III — 15, IV — 30, V — 50 и решение главы Дома.'],
   ['Цена', 'Каждая новая ступень у одного Дома снимает 3 очка у другого. Встать за обоих можно, но выше III у второго Дома не подняться.'],
-  ['Личное и общее', 'Общий пул фракции открывает тиры для всего Дома. Личная ступень решает, пустят ли к ним тебя.']
+  ['Личное и общее', 'Разработки открывают вещи для всего Дома. Личная ступень решает, пустят ли к ним тебя.']
 ];
 /* ---------- Броня и урон ---------- */
 const ARMOR_RULES = [
@@ -1284,15 +1284,8 @@ function statsHTML() {
 function pageSystem() {
   return head({ eyebrow: 'Справочник сцены', title: 'Ролевая система', lead: 'Кубы, характеристики, ход и состояния. Найди нужное правило прямо во время сцены.', bg: 'assets/codex/deck.webp', crumbs: 'Классы' }) + subnav(CLS_NAV, 'system') + `
 <section class="content"><div class="wrap">
-<div class="sec-head"><div class="eyebrow">Как бросаем</div><h2>Кубы и проверки</h2><p>Основной кубик один — d20 с плюсами. Сверху — только 1d4 и 1d6 урона, а для случая — Удача и рулетка 1d100. Место травмы бросают на d5.</p></div>
+<div class="sec-head"><div class="eyebrow">Как бросаем</div><h2>Кубы и проверки</h2><p>Основной кубик один — d20 с плюсами. Урон даёт оружие, а для случая есть Удача и рулетка 1d100. Место травмы бросают на d5.</p></div>
 <div class="cards-list">${DICE_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>
-<div class="sec-head" style="margin-top:60px"><div class="eyebrow">Броня и урон</div><h2>Сталь и магия</h2><p>Броня держит сталь, но не магию. Латника вскрывают заклинания, яды и огонь.</p></div>
-<div class="cards-list">${ARMOR_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>
-<div class="grid2" style="margin-top:24px">${DMG_SPLIT.map(([t, list]) => `<article class="panel"><h3 style="font-size:22px;margin:0 0 10px">${t}</h3>${list.map(x => `<p class="muted" style="margin:0;padding:8px 0;border-top:1px solid rgba(214,162,63,.15)">${x}</p>`).join('')}</article>`).join('')}</div>
-<h3 style="font-size:20px;color:var(--house-hi);margin:28px 0 10px">Примеры расчёта</h3>
-<div class="cards-list">${DMG_EXAMPLES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>
-<div class="sec-head" style="margin-top:60px"><div class="eyebrow">Тяжело, но быстро</div><h2>Особые условия</h2><p>Бой с равным противником — 4–6 ходов. Лишний урон не берётся из воздуха: его дают позиция, беззащитность цели и хорошее оружие.</p></div>
-<div class="cards-list">${COMBAT_COND.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>
 <div class="sec-head" style="margin-top:60px"><div class="eyebrow">Характеристики</div><h2>Атрибуты и навыки</h2><p>Каждый навык — это куб: бонус, который прибавляется к d20. Бонус к атрибуту целиком (+1 к Телу) добавляется ко всем его навыкам. Облик и Удача очками не покупаются.</p></div>
 ${statsHTML()}
 <div class="sec-head" style="margin-top:60px"><div class="eyebrow">Анкета</div><h2>Стартовые кубы</h2><p>Так раздаются очки при создании персонажа. Основной куб на старте — около +4…+5: обычный порог 13 проходится в 60–65% случаев.</p></div>
@@ -1337,7 +1330,7 @@ function pageCursed() {
 }
 function pageCurses() { return head({ eyebrow: 'Системы · уникальность', title: 'Развитие Проклятых', lead: 'Проклятие растёт, когда им пользуются. Пять ступеней: каждая даёт силу и берёт свою цену. Сдержать рост можно, повернуть назад — нет.', bg: 'assets/codex/deck.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'curses') + `<section class="content"><div class="wrap" id="curseMount"></div></section>`; }
 function pageInventions() { return head({ eyebrow: 'Системы · инженер', title: 'Изобретения', lead: 'Помощник, боевая турель и автоматон в кейсе — три чертежа Инженера. Что они умеют и когда открываются.', bg: 'assets/codex/workshop-v2.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'inventions') + `<section class="content"><div class="wrap"><div class="sec-head"><div class="eyebrow">Чертежи инженера</div><h2>Три вида механизмов</h2><p>Чем дальше Инженер идёт по древу, тем больше слотов и сложнее чертежи. Ниже — что умеет каждый механизм.</p></div><div id="invMount"></div></div></section>`; }
-function pageFactions() { return head({ eyebrow: 'Системы · Дома', title: 'Фракции', lead: 'Игроки приносят Дому очки фракции, и всё идёт в общий пул. Уровни пула открывают то, чем Дом силён: у Талботов — протезы, у Дорна — материалы для оружия.', bg: 'assets/codex/housing.webp', crumbs: 'Меттенхейм' }) + `<section class="content"><div class="wrap"><div id="factionMount"></div>
+function pageFactions() { return head({ eyebrow: 'Системы · Дома', title: 'Фракции', lead: 'Игроки приносят Дому очки фракции, а раз в неделю голосуют, какую разработку Дом откроет следующей. У Талботов древо тела — протезы, конструкты и лазарет. У Дорнов древо стали — клинки, огнестрел, броня и машины.', bg: 'assets/codex/housing.webp', crumbs: 'Меттенхейм' }) + `<section class="content"><div class="wrap"><div id="factionMount"></div>
 <div class="sec-head" style="margin-top:60px"><div class="eyebrow">Ступени развития</div><h2>Личная репутация у Домов</h2><p>Город помнит, на чью сторону вы встали. Репутация у Домов открывает одни двери и закрывает другие.</p></div>
 <div class="grid2">${['talbot', 'dorn'].map(k => `<article class="panel"><img src="${M.houses[k].flag}" alt="" style="width:100%;height:120px;object-fit:cover;opacity:.6;margin-bottom:14px"><div class="eyebrow">${M.houses[k].side}</div><h3 style="font-size:26px;margin:6px 0 10px">Репутация: ${M.houses[k].name}</h3><div class="cards-list">${REP_STEPS.map(([n, s, t, d]) => `<div class="cardrow"><b>${n} · ${s}</b><p>${k === 'talbot' ? t : d}</p></div>`).join('')}</div></article>`).join('')}</div>
 <div class="cards-list" style="margin-top:18px">${REP_RULES.map(([n, d]) => `<div class="cardrow"><b>${n}</b><p>${d}</p></div>`).join('')}</div>

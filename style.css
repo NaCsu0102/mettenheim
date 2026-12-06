@@ -3367,3 +3367,22 @@ body.intro .hero-core .ring { animation: none !important; }
 .phr .phr { margin-top: 22px !important; }
 
 .phr-basic .phr-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 18px; }
+
+/* Древо разработок Домов */
+.rs-tree { --rc: #e0b040; display: grid; gap: 14px; }
+.rs-dorn { --rc: #c23b2c; }
+.rs-root { text-align: center; padding: 14px 18px; border: 1px solid var(--rc); background: color-mix(in srgb, var(--rc) 10%, #120d0a); max-width: 560px; justify-self: center; position: relative; }
+.rs-root b { font-family: var(--f-display); font-size: 21px; font-weight: 400; color: var(--parch); } .rs-root p { margin: 4px 0 0; font-size: 13.5px; color: var(--smoke); }
+.rs-root::after { content: ''; position: absolute; left: 50%; bottom: -15px; width: 1px; height: 14px; background: var(--rc); }
+.rs-branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; border-top: 1px solid color-mix(in srgb, var(--rc) 50%, transparent); padding-top: 14px; }
+.rs-branch { display: grid; gap: 10px; align-content: start; position: relative; }
+.rs-branch::before { content: ''; position: absolute; left: 50%; top: 40px; bottom: 30px; width: 1px; background: color-mix(in srgb, var(--rc) 35%, transparent); z-index: 0; }
+.rs-bhead { text-align: center; padding: 6px 4px 2px; position: relative; z-index: 1; background: var(--bg, #0d0907); }
+.rs-bhead b { display: block; font-size: 18px; color: var(--rc); } .rs-bhead small { color: var(--ash); font-size: 12.5px; }
+.rs-node { position: relative; z-index: 1; display: grid; gap: 3px; text-align: left; padding: 12px 14px 10px 44px; background: #120d0a; border: 1px solid var(--rivet); color: var(--parch); font: inherit; cursor: pointer; opacity: .55; }
+.rs-node .rs-step { position: absolute; left: 12px; top: 12px; font-family: var(--f-mono); color: var(--rc); font-size: 14px; }
+.rs-node b { font-size: 15.5px; } .rs-node p { margin: 0; font-size: 13px; color: var(--smoke); } .rs-node em { font-style: normal; font-family: var(--f-mono); font-size: 11px; color: var(--ash); }
+.rs-node.next { opacity: 1; border-style: dashed; border-color: var(--rc); }
+.rs-node.on { opacity: 1; border-color: var(--rc); background: color-mix(in srgb, var(--rc) 12%, #120d0a); box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 25%, transparent); }
+.rs-node.on em { color: #8fc27a; } .rs-node.off { cursor: default; }
+@media (max-width: 900px) { .rs-branches { grid-template-columns: 1fr; } .rs-branch::before { display: none; } }
