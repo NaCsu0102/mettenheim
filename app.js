@@ -113,7 +113,7 @@ const BOOK = [
     ['noctorn', 'Нокторн', [['noctorn', 'Нокторн'], ['cursed', 'Проклятые'], ['deck', 'Безделицы']]],
     ['magic', 'Магия и иные миры', [['magic', 'Магия и заклинания'], ['inferno', 'Инферно и Короли']]],
     ['races', 'Расы', [['races', 'Расы и отношения'], ...M.peoples.map(p => ['people-' + p.id, p.name])]]]],
-  ['Мануал системы', [['system', 'Ролевая система'], ['eloquence', 'Система Красноречия'], ['classes', 'Классы'], ['inventions', 'Система конструктов'], ['curses', 'Система Проклятых'], ['special', 'Особые механики']]],
+  ['Мануал системы', [['system', 'Ролевая система'], ['eloquence', 'Система Красноречия'], ['classes', 'Классы'], ['inventions', 'Система конструктов'], ['curses', 'Система Проклятых']]],
   ['Древо навыков', [['tree', 'Древо навыков']]],
   ['Мануал ремесла', [['recycle', 'Переработчик'], ['craft', 'Крафт-станция'], ['cooking', 'Кулинария'], ['alchemy', 'Алхимия'], ['healing', 'Лекари и травмы'],
     ['forge', 'Ремесленник', [['forge', 'Кузнечное дело'], ['armor', 'Бронник'], ['blueprints', 'Чертежи']]],
@@ -1395,11 +1395,6 @@ function pageNoctorn() {
   <a class="panel link-card" href="#deck"><div class="eyebrow">Вкладка</div><h3>Безделицы</h3><p>Тихие и гнилые вещицы, карты Аурица и Варна.</p></a>
 </div></div></div></section>`;
 }
-function pageSpecial() {
-  const cards = [['inferno', 'Голод и сделки инферналов', 'Эссенция, Голод, связь с Королём и дневник инфернала.'], ['deck', 'Безделицы и колоды', 'Одноразовые вещицы и карты: что дают и какую берут плату.'], ['curses', 'Ступени проклятия', 'Как растёт проклятие и как его сдерживать.'], ['system', 'Кубики и рулетка', 'Броски d4, d6, d20, d100 и рулетка удачи.'], ['factions', 'Счёт Домов и ступени', 'Общий пул фракции и личная репутация.'], ['start', 'Ограниченные места', 'Сколько инферналов, проклятых и гоблинов может быть на сервере.']];
-  return head({ eyebrow: 'Мануал системы', title: 'Особые механики', lead: 'Механики, которые нужны не всем: для особых народов, проклятых и редких предметов. Собраны здесь, чтобы не искать их по разделам.', bg: 'assets/codex/arcane-v2.webp', crumbs: 'Мануал системы' }) + `
-<section class="content"><div class="wrap"><div class="grid3">${cards.map(([r, t, d]) => `<a class="panel link-card" href="#${r}"><div class="eyebrow">Механика</div><h3>${t}</h3><p>${d}</p></a>`).join('')}</div></div></section>`;
-}
 function pageGuilds() { return head({ eyebrow: 'Город · цеха и общества', title: 'Гильдии и цеха', lead: 'Цеха, артели, ордена, службы и тайные общества Меттенхейма. Их ведут сами игроки: цели, устав, состав, объявления и летопись. Основать свою может любой, чей персонаж принят.', bg: 'assets/codex/city-v2.webp', crumbs: 'Сообщество' }) + `<section class="content"><div class="wrap" id="gdMount"></div></section>`; }
 function pageGuild() { return head({ eyebrow: 'Город · гильдия', title: 'Гильдия', lead: 'Цели, устав, состав и летопись — всё, что гильдия сделала в игре.', bg: 'assets/codex/city-v2.webp', crumbs: 'Сообщество' }) + `<section class="content"><div class="wrap" id="gdMount"></div></section>`; }
 function pageCabinet(mode) { const adm = mode === 'admin'; return head({ eyebrow: adm ? 'Для мастеров' : 'Для игроков', title: adm ? 'Кабинет мастера' : 'Личный кабинет', lead: adm ? 'Очередь отправленных квент. Прочитай, оставь комментарий и вынеси решение — игрок увидит его у себя в кабинете.' : 'Твои персонажи и квенты в одном месте. Пиши черновик, отправляй на проверку и получай ответ мастеров прямо здесь.', bg: 'assets/codex/history.webp', crumbs: adm ? 'Кабинет мастера' : 'Кабинет' }) + `<section class="content"><div class="wrap" id="cabMount"></div></section>`; }
@@ -1412,7 +1407,7 @@ const ROUTES = {
   gallery: [pageGallery, arg => window.Cabinet.gallery($('#galMount'), arg)],
   residents: [pageResidents, () => window.Cabinet.residentsPage($('#rsMount'))],
   guilds: [pageGuilds, () => window.Guilds.list($('#gdMount'))],
-  rivalry: [pageRivalry], launcher: [pageLauncher, mountLauncher], laws: [pageLaws], noctorn: [pageNoctorn], special: [pageSpecial],
+  rivalry: [pageRivalry], launcher: [pageLauncher, mountLauncher], laws: [pageLaws], noctorn: [pageNoctorn],
   guild: [pageGuild, arg => window.Guilds.page($('#gdMount'), arg)],
   inferno: [pageInferno],
   cabinet: [() => pageCabinet('player'), () => window.Cabinet.mount($('#cabMount'), 'player')], admin: [() => pageCabinet('admin'), () => window.Cabinet.mount($('#cabMount'), 'admin')],
@@ -1463,7 +1458,7 @@ function bookify(view, chapter) {
 }
 let lastRoute = null;
 /* тяжёлые арты (предметы ~5 МБ, иконки ~2 МБ) грузятся только для страниц, где они нужны */
-const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'special', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'races']);
+const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'guilds', 'guild', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'gallery', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'races']);
 const ART_V = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?')[1] || '';
 let artP = null;
 const loadArt = () => artP || (artP = Promise.all(['items-art.js', 'icons-art.js'].map(f => new Promise((res, rej) => {
