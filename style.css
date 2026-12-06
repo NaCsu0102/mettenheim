@@ -3386,3 +3386,32 @@ body.intro .hero-core .ring { animation: none !important; }
 .rs-node.on { opacity: 1; border-color: var(--rc); background: color-mix(in srgb, var(--rc) 12%, #120d0a); box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 25%, transparent); }
 .rs-node.on em { color: #8fc27a; } .rs-node.off { cursor: default; }
 @media (max-width: 900px) { .rs-branches { grid-template-columns: 1fr; } .rs-branch::before { display: none; } }
+
+/* ===== Ролевая система: вкладки и карточки ===== */
+.sx-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 26px; }
+.sx-tabs button { display: inline-flex; align-items: center; gap: 9px; padding: 11px 22px; border-radius: 14px; border: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, #1d1713, #120e0b); color: var(--smoke); font: 700 13px var(--f-display); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: border-color .25s, color .25s, box-shadow .25s, transform .2s; }
+.sx-tabs button:hover { color: var(--parch); transform: translateY(-1px); }
+.sx-tabs button[aria-selected="true"] { color: #fff; border-color: color-mix(in srgb, var(--sx) 80%, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sx) 40%, transparent), 0 0 22px color-mix(in srgb, var(--sx) 30%, transparent); }
+.sx-panel { border-radius: 26px; border: 1px solid color-mix(in srgb, var(--sx) 38%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--sx) 9%, #15110e), #0d0a08 340px); overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.35); animation: sxIn .45s var(--ease); }
+@keyframes sxIn { from { opacity: 0; transform: translateY(10px); } }
+.sx-head { padding: 38px 42px 30px; border-bottom: 1px solid rgba(255,255,255,.06); background: radial-gradient(120% 140% at 0 0, color-mix(in srgb, var(--sx) 18%, transparent), transparent 60%); }
+.sx-head .eyebrow { color: var(--sx); }
+.sx-head h2 { font-size: clamp(34px, 5vw, 54px); font-weight: 800; text-transform: uppercase; letter-spacing: .01em; color: #fff; margin: 10px 0 16px; text-shadow: 0 0 26px color-mix(in srgb, var(--sx) 45%, transparent); }
+.sx-head p { margin: 0; max-width: 820px; padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--sx) 60%, transparent); color: var(--parch); opacity: .85; font-size: 15px; }
+.sx-body { padding: 10px 42px 42px; }
+.sx-h { margin: 32px 0 6px; padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--sx) 35%, transparent); color: var(--sx); font-size: 19px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.sx-sub { margin: 10px 0 0; color: var(--smoke); font-size: 14px; }
+.sx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 18px; }
+.sx-card { padding: 22px 22px 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,.07); background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); transition: border-color .25s, transform .25s, box-shadow .25s; }
+.sx-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--sx) 45%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 18px color-mix(in srgb, var(--sx) 14%, transparent); }
+.sx-card.wide { grid-column: 1 / -1; }
+.sx-ic { display: block; font-size: 30px; line-height: 1; margin-bottom: 16px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
+.sx-card h4 { font-size: 19px; font-weight: 800; color: #fff; margin: 0 0 10px; }
+.sx-tag { display: inline-block; padding: 4px 10px; border-radius: 8px; background: color-mix(in srgb, var(--sx) 18%, #1a1512); color: color-mix(in srgb, var(--sx) 80%, #fff); font: 700 10.5px var(--f-display); letter-spacing: .12em; text-transform: uppercase; }
+.sx-card p, .sx-card li { color: var(--parch); opacity: .82; font-size: 14.5px; line-height: 1.6; }
+.sx-card p { margin: 14px 0 0; }
+.sx-card ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.sx-card li { position: relative; padding-left: 20px; margin: 4px 0; }
+.sx-card li::before { content: '✧'; position: absolute; left: 0; color: var(--sx); }
+.sx .dice { margin-top: 18px; }
+@media (max-width: 640px) { .sx-head { padding: 28px 22px 22px; } .sx-body { padding: 4px 18px 28px; } .sx-tabs button { padding: 10px 14px; letter-spacing: .06em; } }
