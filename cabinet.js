@@ -464,10 +464,10 @@ async function slotData() {
   try { slotCache = await api().slots(); slotAt = Date.now(); } catch (_) { slotCache = null; }
   return slotCache;
 }
-const SLOT_NAME = { infernal: ['инферналов', 'Инферналы'], curse: ['проклятых', 'Проклятые'], goblin: ['гоблинов', 'Гоблины'], orc: ['орков', 'Орки'] };
+const SLOT_NAME = { infernal: ['инферналов', 'Инферналы'], curse: ['проклятых', 'Проклятые'], goblin: ['гоблинов', 'Гоблины'], orc: ['орков', 'Орки'], asura: ['асуров', 'Асуры'] };
 function fillSlots(root) {
   const boxes = qa('.slot-box', root || document); if (!boxes.length) return;
-  const lim = (window.M && M.slots) || { infernal: 7, curse: 7, goblin: 15, orc: 7 };
+  const lim = (window.M && M.slots) || { infernal: 7, curse: 7, goblin: 15, orc: 7, asura: 4 };
   const paint = d => boxes.forEach(b => {
     const k = b.dataset.slot, L = lim[k] || 7, nm = SLOT_NAME[k] || [k, k];
     if (!d || !d[k]) { b.innerHTML = `<div class="sb-num">${L}</div><div><b>${nm[1]} — ограниченный набор: ${L} мест</b><span>Мест на сервере столько, сколько персонажей может быть одновременно. Счётчик свободных мест появится, когда кабинет подключён.</span></div>`; b.classList.remove('full'); return; }

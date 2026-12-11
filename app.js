@@ -490,6 +490,7 @@ function mountBuilder() {
   $('#pDel').onclick = () => { store.set('portrait', null); showP(null); };
 
   const isInf = () => !!people().infernal;
+  const isAsura = () => !!people().asura;
   const bgAllowed = b => isInf() ? !!b.infernal : !b.infernal && (!b.only || b.only.includes(origin().id));
   function banner() {
     const H = M.houses[house];
@@ -502,11 +503,11 @@ function mountBuilder() {
   function draw(swap) {
     if (!people().origins.some(o => o.id === st.o)) st.o = people().origins[0].id;
     if (!bgAllowed(M.backgrounds.find(b => b.id === st.bg) || {})) st.bg = isInf() ? 'renegade' : 'military';
-    if (isInf()) st.u = 'none';
+    if (isInf() || isAsura()) st.u = 'none';
     $('#bGender').innerHTML = chip('g', 'female', 'Женский', st.g) + chip('g', 'male', 'Мужской', st.g);
-    $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', orcs: 'Орк', infernals: 'Инфернал' })[p.id] || p.name, st.p, p.emblem)).join('');
+    $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', orcs: 'Орк', infernals: 'Инфернал', asuras: 'Асур' })[p.id] || p.name, st.p, p.emblem)).join('');
     $('#bOrigin').innerHTML = people().origins.map(o => chip('o', o.id, o.name, st.o)).join('');
-    $('#bOriginNote').innerHTML = `${st.p === 'goblins' || st.p === 'orcs' ? `<div class="slot-box" data-slot="${st.p === 'orcs' ? 'orc' : 'goblin'}" style="margin-bottom:12px"></div>` : ''}<strong>${origin().name}</strong><p>${origin().tagline} ${origin().culture.split('. ').slice(0, 2).join('. ')}.</p>`;
+    $('#bOriginNote').innerHTML = `${st.p === 'goblins' || st.p === 'orcs' || st.p === 'asuras' ? `<div class="slot-box" data-slot="${st.p === 'orcs' ? 'orc' : st.p === 'asuras' ? 'asura' : 'goblin'}" style="margin-bottom:12px"></div>` : ''}<strong>${origin().name}</strong><p>${origin().tagline} ${origin().culture.split('. ').slice(0, 2).join('. ')}.</p>`;
     $('#bClass').innerHTML = M.classes.map(c => chip('c', c.id, c.name, st.c, c.emblem)).join('');
     const chaos = origin().id === 'ice' ? 'ice' : 'fire', KS = M.kings.filter(k => k.chaos === chaos);
     if (isInf() && !KS.some(k => k.id === st.ik)) st.ik = KS[0].id;
@@ -515,14 +516,14 @@ function mountBuilder() {
     const sealBox = $('#bSeal'), sealKey = isInf() ? chaos + st.ik : '';
     sealBox.hidden = !isInf();
     if (sealBox.dataset.key !== sealKey) { sealBox.dataset.key = sealKey; sealBox.innerHTML = isInf() ? sealsHTML(KS, KK, chaos) : ''; }
-    $('#bUnique').innerHTML = isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><p class="muted">${KK ? `Печать: Дом ${KK.gen}. ` : ""}Сменить её можно выше, под происхождением.</p>` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
+    $('#bUnique').innerHTML = isAsura() ? `<div class="note" style="margin:0 0 12px"><strong>Асур уже уникален.</strong> Проклятие и Конструкт ему недоступны: проклятие не держится в материале.</div>` : isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><p class="muted">${KK ? `Печать: Дом ${KK.gen}. ` : ""}Сменить её можно выше, под происхождением.</p>` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
     $('#bUniqueNote').hidden = st.u !== 'construct';
     const curse = M.curses.find(x => x.id === st.cu) || M.curses[0];
     $('#bCurse').hidden = st.u !== 'curse';
     $('#bCurseKind').innerHTML = M.curses.map(x => chip('cu', x.id, x.name, st.cu, x.emblem)).join('');
     $('#bCurseImg').src = curse.emblem; $('#bCurseTitle').textContent = curse.name; $('#bCurseText').textContent = curse.text;
-    const uEmb = isInf() ? 'assets/emblems/infernal.webp' : st.u === 'construct' ? 'assets/emblems/construct.webp' : st.u === 'curse' ? curse.emblem : '';
-    const uName = isInf() ? 'Инфернал · ' + origin().name + (KK ? ' · Дом ' + KK.gen : '') : st.u === 'construct' ? 'Конструкт' : st.u === 'curse' ? 'Проклятие · ' + curse.name : '';
+    const uEmb = isAsura() ? 'assets/emblems/asura.webp' : isInf() ? 'assets/emblems/infernal.webp' : st.u === 'construct' ? 'assets/emblems/construct.webp' : st.u === 'curse' ? curse.emblem : '';
+    const uName = isAsura() ? 'Асур · ' + origin().name : isInf() ? 'Инфернал · ' + origin().name + (KK ? ' · Дом ' + KK.gen : '') : st.u === 'construct' ? 'Конструкт' : st.u === 'curse' ? 'Проклятие · ' + curse.name : '';
     const list = M.backgrounds.filter(bgAllowed);
     $('#bBg').innerHTML = list.map(b => `<button type="button" class="bg-card" data-bg="${b.id}" aria-pressed="${b.id === st.bg}"><img src="${b.img}" alt="" loading="lazy"><span>${b.name}</span></button>`).join('');
     const bgo = M.backgrounds.find(b => b.id === st.bg); $('#bBgTitle').textContent = bgo ? bgo.name : ''; if (bgo) $('#bBgImg').src = bgo.img;
@@ -1059,14 +1060,14 @@ function launcherHTML() {
 function pageStart() {
   const steps = [
     ['Познакомься с миром', 'Меттенхейм живёт между двумя заводами и двумя взглядами на будущее. Прочитай о городе, Люмерите и домах Талбот и Дорн.', 'city', 'Открыть город'],
-    ['Выбери народ и класс', 'Люди, полуэльфы, дворфы, гоблины, орки или инферналы. Пять классов: Боец, Плут, Маг, Стрелок и Инженер. Посмотри древо развития своего класса. Часть мест ограничена — смотри выше.', 'races', 'Изучить народы'],
+    ['Выбери народ и класс', 'Люди, полуэльфы, дворфы, гоблины, орки, инферналы или асуры. Пять классов: Боец, Плут, Маг, Стрелок и Инженер. Посмотри древо развития своего класса. Часть мест ограничена — смотри выше.', 'races', 'Изучить народы'],
     ['Прочитай правила', 'Ознакомься с правилами сообщества и ролевой игры, прежде чем вступать в сцену.', 'rules', 'Правила сервера'],
     ['Собери анкету', 'Выбери сторону, происхождение и предысторию, напиши квенту. Войди в личный кабинет через Discord и отправь квенту мастерам — ответ придёт в кабинет и в личку.', 'anketa', 'Открыть анкету'],
     ['Дождись решения мастеров', 'Мастер прочитает квенту и примет её, вернёт на доработку или отклонит. Решение придёт в кабинет и в личку Discord. После принятия бот откроет тебе личный канал персонажа, выдаст роли и сменит ник на «номер | имя».', 'cabinet', 'Личный кабинет'],
     ['Подключись', 'Скачай лаунчер, дождись «Проверено» и нажми «ИГРАТЬ». Зайти на сервер и создать персонажа можно сразу, ещё до проверки квенты. Выйти за пределы начальной локации можно только после того, как мастера одобрят квенту. Требования и порядок установки — ниже на этой странице.', 'launcher', 'Страница лаунчера']
   ];
   return head({ eyebrow: 'Первые шаги', title: 'Как начать играть', lead: 'От знакомства с городом до первой ролевой сцены — шаг за шагом.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'start') + `
-<section class="content"><div class="wrap">${launcherBar('Моды весят около 50 ГБ. Поставь лаунчер заранее, пока мастера читают квенту.')}<div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div><div><b>7</b><span>Орки</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
+<section class="content"><div class="wrap">${launcherBar('Моды весят около 50 ГБ. Поставь лаунчер заранее, пока мастера читают квенту.')}<div class="panel start-slots"><div class="eyebrow">Ограниченные места</div><h3>Не все роли бесконечны</h3><div class="ss-grid"><div><b>7</b><span>Инферналы</span></div><div><b>7</b><span>Проклятые</span></div><div><b>15</b><span>Гоблины</span></div><div><b>7</b><span>Орки</span></div><div><b>4</b><span>Асуры</span></div></div><p class="muted">Счётчики свободных мест — в анкете. Пока квента на проверке, место держится за тобой.</p></div><ol class="steps" style="list-style:none;padding:0;margin:0;max-width:820px">${steps.map(([t, d, r, b], i) => `<li class="panel step reveal" style="animation-delay:${i * 70}ms"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${d}</p><p style="margin-top:12px"><a class="btn small ghost" href="#${r}">${b}</a></p></div></li>`).join('')}</ol>${launcherHTML()}</div></section>`;
 }
 function pageFaq() {
   return head({ eyebrow: 'Помощь игрокам', title: 'Частые вопросы', lead: 'Собранные вопросы о сервере, персонажах, классах и ремесле.', bg: 'assets/codex/archive.webp', crumbs: 'Начать' }) + subnav(START_NAV, 'faq') + `
@@ -1494,6 +1495,7 @@ function route() {
     if (subs && subs.length > 1 && at) at.insertAdjacentHTML('afterbegin', `<nav class="grp-tabs" aria-label="Вкладки раздела">${subs.map(([sid, st]) => `<a href="#${sid}"${sid === chapter ? ' aria-current="page"' : ''}>${st}</a>`).join('')}</nav>`); }
   if (chapter === 'people-infernals') { const m = $('.doc-main', view) || $('section.content .wrap', view); const tabs = m && $('.grp-tabs', m), h = '<div class="slot-box" data-slot="infernal"></div>'; if (tabs) tabs.insertAdjacentHTML('afterend', h); else if (m) m.insertAdjacentHTML('afterbegin', h); }
   if (chapter === 'people-orcs') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="orc"></div>'); }
+  if (chapter === 'people-asuras') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="asura"></div>'); }
   if (chapter === 'people-goblins') { const m = $('.doc-main', view) || $('section.content .wrap', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="goblin"></div>'); }
   if (chapter === 'curses') { const m = $('.doc-main', view); if (m) m.insertAdjacentHTML('afterbegin', '<div class="slot-box" data-slot="curse"></div>'); }
   window.Cabinet && window.Cabinet.fillSlots(view);
