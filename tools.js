@@ -1567,7 +1567,7 @@ const Recycler = {
 
 /* ======================= КРАСНОРЕЧИЕ =======================
    Бросок — d20. Одежда задаёт бонус Красноречия (+1/+3/+5). Духи и баня — временные +1. Кап +10.
-   Украшения дают особые умения, а полный комплект одного уровня — бонус комплекта. Всё черновое. */
+   Украшения — часть образа. Одежда не по месту даёт помеху. Всё черновое. */
 const ELOQ = {
   clothes: [
     { id: 1, img: 'peasant', name: 'Крестьянская одежда', die: 1, text: 'Домотканое, латаное, практичное. На рынке своя, в салоне — чужая.' },
@@ -1577,27 +1577,24 @@ const ELOQ = {
   tiers: ['Нет', 'Простое', 'Городское', 'Богатое'],
   tierNote: ['', 'латунь, цветное стекло', 'серебро, кварц, полудрагоценные камни', 'золото, драгоценные камни'],
   slots: [['neck', 'Украшение на шею', 'кулон, ожерелье, цепь'], ['hands', 'Украшение на руки', 'кольца, браслеты'], ['ears', 'Украшение на уши', 'серьги, каффы']],
-  // умения украшений [название, описание]
-  perks: {
-    neck: [null, ['Талисман на удачу', 'Раз за ситуацию выпала 1 на Красноречии — бросьте рулетку 1d100: угадали, и бросок переигрывается.'], ['Медальон доверия', '+1 к Красноречию со стражей, клерками и мастерами цехов.'], ['Знак положения', '+1 к Красноречию со знатью; слуги и привратники пропускают без вопросов.']],
-    hands: [null, ['Ловкие пальцы', '+1 к торгу на рынке и в лавках Ржавых кварталов.'], ['Печатка', '+1 к Красноречию, когда заключаешь сделку или договор.'], ['Перстень с камнем', 'Раз за ситуацию — преимущество на Красноречие при торге или подкупе.']],
-    ears: [null, ['Слух улицы', 'В трактирах и на рынке тебе пересказывают свежие слухи.'], ['Изящество', '+1 к Красноречию в светской беседе и на приёмах.'], ['Блеск', 'Собеседник замечает тебя первым: +1 к Красноречию при знакомстве.']]
-  },
-  sets: [null,
-    ['Свой человек', 'Полный простой комплект: +1 к Красноречию с рабочими, крестьянами и гоблинами — тебя считают своим.'],
-    ['Почтенный горожанин', 'Полный городской комплект: стража и чиновники не относятся к тебе с подозрением; +1 к Красноречию в городе.'],
-    ['Блеск богатства', 'Полный богатый комплект: преимущество на все броски торговли, торговцы сбавляют цену на 10%.']],
+  // где идёт разговор: [id, название, кто там, у какой одежды помеха и на что]
+  places: [
+    ['poor', 'Бедные кварталы', 'Ржавые кварталы, рынок, цеха, деревня', { 3: 'Красноречие с помехой: богатым здесь не верят' }],
+    ['town', 'Город', 'улицы, лавки, конторы, стража', {}],
+    ['rich', 'Знать и Верхний город', 'аристократы, богатые кварталы, приёмы', { 1: 'Красноречие и Запугивание с помехой: оборванца здесь не слушают и не боятся' }]
+  ],
   buffs: { perfume: ['Духи', 6, 'perfume', '+1 к Красноречию'], washed: ['Помылся', 12, 'washed', '+1 к Красноречию'] }
 };
 const fmtLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} ч ${m % 60} мин` : `${m} мин`; };
 const Eloquence = {
   mount(el) {
-    const st = Object.assign({ c: 1, neck: 0, hands: 0, ears: 0, buff: {} }, MH.store.get('eloq', {}));
+    const st = Object.assign({ c: 1, p: 'town', neck: 0, hands: 0, ears: 0, buff: {} }, MH.store.get('eloq', {}));
     if (typeof st.buff !== 'object' || !st.buff) st.buff = {};
     el.innerHTML = `<div class="eloq">
       <div class="eloq-main">
         <section><div class="eyebrow">1 · Одежда — задаёт бонус Красноречия</div><div class="eloq-clothes" id="eClothes"></div></section>
-        <section><div class="eyebrow">2 · Украшения — особые умения и бонус за полный комплект</div><div class="eloq-slots" id="eSlots"></div></section>
+        <section><div class="eyebrow">2 · Где идёт разговор</div><div class="weight-pick" id="ePlace"></div></section>
+        <section><div class="eyebrow">Украшения — для образа</div><div class="eloq-slots" id="eSlots"></div></section>
         <section><div class="eyebrow">3 · Уход — временные бафы</div><div class="eloq-care" id="eCare"></div></section>
       </div>
       <aside class="panel eloq-out" id="eOut"></aside>
@@ -1605,37 +1602,39 @@ const Eloquence = {
     <div class="panel eloq-rules"><div class="eyebrow">Как это работает</div>
       <p>Красноречие бросается как всё остальное — <b>d20</b> с плюсами. <b>Одежда</b> задаёт бонус: крестьянская +1, горожанина +3, богатые одежды +5. Это главный путь развития Красноречия: еда и зелья его не поднимают, а на древе есть только один узел — «Подвешенный язык», +1. Кап — +10.</p>
       <p><b>Духи</b> дают +1 к Красноречию на 6 часов, <b>баня</b> — +1 на 12 часов. Потом баф спадает, и его нужно обновить. Таймер считается по реальному времени.</p>
-      <p><b>Украшения</b> не меняют бонус одежды, а дают особые умения. Если собрать на шею, руки и уши украшения одного уровня, открывается <b>бонус комплекта</b>. Украшение дороже одежды не работает — золото на крестьянине выглядит краденым.</p></div>`;
+      <p><b>Одежда по месту.</b> В <b>богатой одежде</b> среди бедных — в Ржавых кварталах, на рынке, в цехах — Красноречие с помехой: богатым там не верят. В <b>бедной одежде</b> среди аристократов и в богатых кварталах — Красноречие и Запугивание с помехой: оборванца не слушают и не боятся. <b>Одежда горожанина</b> — середина: помех нет нигде.</p>
+      <p><b>Украшения</b> особых умений не дают, они — часть образа. Но украшение дороже одежды выглядит краденым: такой образ считается бедным среди знати.</p></div>`;
     let timer = null;
     function active(k) { const t = st.buff[k]; return t && t > Date.now(); }
     function calc() {
       const C = ELOQ.clothes.find(c => c.id === st.c);
       let bonus = 0; const parts = [], perks = [], warn = [];
       Object.entries(ELOQ.buffs).forEach(([k, [n]]) => { if (active(k)) { bonus += 1; parts.push([n, '+1', fmtLeft(st.buff[k] - Date.now())]); } });
-      ELOQ.slots.forEach(([k, n]) => { const t = st[k]; if (!t) return; if (t > st.c) warn.push(`${n}: ${ELOQ.tiers[t].toLowerCase()} не по одежде — умение не работает`); else perks.push(ELOQ.perks[k][t]); });
-      const tiers = ELOQ.slots.map(([k]) => st[k]);
-      const set = tiers[0] && tiers.every(t => t === tiers[0]) && tiers[0] <= st.c ? ELOQ.sets[tiers[0]] : null;
-      return { C, bonus, parts, perks, warn, set };
+      ELOQ.slots.forEach(([k, n]) => { const t = st[k]; if (t && t > st.c) warn.push(`${n}: ${ELOQ.tiers[t].toLowerCase()} не по одежде — выглядит краденым`); });
+      const P = ELOQ.places.find(p => p[0] === st.p) || ELOQ.places[1];
+      const look = warn.length && P[0] === 'rich' ? 1 : st.c;
+      const dis = P[3][look] || '';
+      return { C, bonus, parts, warn, P, dis };
     }
     function draw() {
       q('#eClothes', el).innerHTML = ELOQ.clothes.map(c => `<button type="button" data-c="${c.id}" aria-pressed="${st.c === c.id}"><img class="eloq-img" src="assets/eloq/clothes-${c.img}.webp" alt=""><b>${c.name}</b><small>${c.text}</small><span>d20 +${c.die}</span></button>`).join('');
-      q('#eSlots', el).innerHTML = ELOQ.slots.map(([k, n, ex]) => { const p = st[k] ? ELOQ.perks[k][st[k]] : null; return `<div class="eloq-slot"><div class="sl"><span>${n}</span><small>${ex}</small></div><div class="weight-pick">${ELOQ.tiers.map((t, i) => `<button type="button" data-s="${k}" data-v="${i}" aria-pressed="${st[k] === i}" title="${i ? ELOQ.perks[k][i][0] + ' — ' + ELOQ.tierNote[i] : ''}" class="eloq-tier${i > st.c ? ' over' : ''}">${i ? `<img src="assets/eloq/${k}-${i}.webp" alt="">` : '<span class="none">—</span>'}<span>${t}</span></button>`).join('')}</div>${p ? `<div class="fx"><b>«${p[0]}»</b> — ${p[1]} <span class="muted">· ${ELOQ.tierNote[st[k]]}</span></div>` : ''}</div>`; }).join('');
+      q('#eSlots', el).innerHTML = ELOQ.slots.map(([k, n, ex]) => { return `<div class="eloq-slot"><div class="sl"><span>${n}</span><small>${ex}</small></div><div class="weight-pick">${ELOQ.tiers.map((t, i) => `<button type="button" data-s="${k}" data-v="${i}" aria-pressed="${st[k] === i}" title="${ELOQ.tierNote[i]}" class="eloq-tier${i > st.c ? ' over' : ''}">${i ? `<img src="assets/eloq/${k}-${i}.webp" alt="">` : '<span class="none">—</span>'}<span>${t}</span></button>`).join('')}</div></div>`; }).join('');
+      q('#ePlace', el).innerHTML = ELOQ.places.map(([id, n, who]) => `<button type="button" data-p="${id}" aria-pressed="${st.p === id}" title="${who}"><span>${n}</span></button>`).join('');
       q('#eCare', el).innerHTML = Object.entries(ELOQ.buffs).map(([k, [n, h, img, fx]]) => { const on = active(k); return `<div class="eloq-toggle${on ? ' on' : ''}"><img class="eloq-img sm" src="assets/eloq/${img}.webp" alt=""><div><b>${n}</b><small>${fx} на ${h} ч${on ? ` · осталось <em data-left="${k}">${fmtLeft(st.buff[k] - Date.now())}</em>` : ''}</small><div class="eloq-bar"><i style="width:${on ? Math.max(0, (st.buff[k] - Date.now()) / (h * 36e5) * 100) : 0}%"></i></div><div class="eloq-acts"><button type="button" class="btn small${on ? ' ghost' : ''}" data-buff="${k}">${on ? 'Обновить' : k === 'perfume' ? 'Надушиться' : 'Помыться'}</button>${on ? `<button type="button" class="btn small ghost" data-unbuff="${k}">Снять</button>` : ''}</div></div></div>`; }).join('');
       const r = calc(), tot = Math.min(10, r.C.die + r.bonus);
       q('#eOut', el).innerHTML = `<div class="eyebrow">Бросок Красноречия</div>
-        <div class="eloq-die" id="eDie"><b>d20<i>+${tot}</i></b><span>${r.C.name}</span></div>
-        <button class="btn" id="eRoll" style="width:100%;margin:6px 0 14px">Бросить d20 +${tot}</button>
+        <div class="eloq-die" id="eDie"><b>d20<i>+${tot}</i></b><span>${r.C.name} · ${r.P[1]}</span></div>
+        ${r.dis ? `<p class="minus" style="font-size:13px;margin:4px 0 0">Помеха. ${r.dis}.</p>` : ''}
+        <button class="btn" id="eRoll" style="width:100%;margin:6px 0 14px">Бросить d20 +${tot}${r.dis ? ' с помехой' : ''}</button>
         <div class="eloq-res" id="eRes"></div>
         ${r.parts.length ? `<div class="eyebrow" style="margin-top:12px">Бафы</div>${r.parts.map(([n, v, left]) => `<div class="wrow"><span>${n}</span><b>${v}</b><em>ещё ${left}</em></div>`).join('')}` : '<p class="muted" style="font-size:13px;margin-top:10px">Бафов нет. Духи и баня дают по +1.</p>'}
-        ${r.set ? `<div class="eyebrow" style="margin-top:14px">Бонус комплекта</div><div class="wab set"><b>«${r.set[0]}»</b><span>${r.set[1]}</span></div>` : ''}
-        ${r.perks.length ? `<div class="eyebrow" style="margin-top:14px">Умения украшений</div>${r.perks.map(p => `<div class="wab"><b>«${p[0]}»</b><span>${p[1]}</span></div>`).join('')}` : ''}
         ${r.warn.map(w => `<p class="minus" style="font-size:13px;margin:8px 0 0">${w}</p>`).join('')}`;
-      q('#eRoll', el).onclick = () => { const n = 20, v = 1 + Math.floor(Math.random() * n); play('dice'); const d = q('#eDie', el); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll'); q('#eRes', el).innerHTML = `Выпало <b>${v}</b> + ${tot} = <b>${v + tot}</b>${v === n ? ' — блестяще!' : v === 1 ? ' — неловкая пауза…' : ''}`; };
+      q('#eRoll', el).onclick = () => { const n = 20, d1 = 1 + Math.floor(Math.random() * n), d2 = 1 + Math.floor(Math.random() * n), v = r.dis ? Math.min(d1, d2) : d1; play('dice'); const d = q('#eDie', el); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll'); q('#eRes', el).innerHTML = `${r.dis ? `Кубы ${d1} и ${d2}, берём меньший. ` : ''}Выпало <b>${v}</b> + ${tot} = <b>${v + tot}</b>${v === n ? ' — блестяще!' : v === 1 ? ' — неловкая пауза…' : ''}`; };
     }
     const save = () => MH.store.set('eloq', st);
     el.addEventListener('click', e => {
-      const c = e.target.closest('[data-c]'), sl = e.target.closest('[data-s]'), b = e.target.closest('[data-buff]'), u = e.target.closest('[data-unbuff]');
-      if (c) st.c = +c.dataset.c; else if (sl) st[sl.dataset.s] = +sl.dataset.v;
+      const c = e.target.closest('[data-c]'), pl = e.target.closest('[data-p]'), sl = e.target.closest('[data-s]'), b = e.target.closest('[data-buff]'), u = e.target.closest('[data-unbuff]');
+      if (c) st.c = +c.dataset.c; else if (pl) st.p = pl.dataset.p; else if (sl) st[sl.dataset.s] = +sl.dataset.v;
       else if (b) st.buff[b.dataset.buff] = Date.now() + ELOQ.buffs[b.dataset.buff][1] * 36e5;
       else if (u) delete st.buff[u.dataset.unbuff]; else return;
       play('click'); save(); draw();

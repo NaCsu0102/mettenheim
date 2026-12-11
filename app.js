@@ -1179,7 +1179,7 @@ function mountClasses(id) {
 }
 function pageTree() { return `<h1 class="sr-only">Древо талантов</h1><div id="treeMount"></div>`; }
 function pageHealing() { return head({ eyebrow: 'Системы · лекарь', title: 'Лекари и травмы', lead: 'После боя в Меттенхейме остаются не только шрамы. Травмы бывают лёгкие, средние и тяжёлые, а лекари — трёх тиров: чем выше тир, тем больше коек и тем тяжелее раны, которые он берёт без риска.', bg: 'assets/codex/faith.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'healing') + `<section class="content"><div class="wrap" id="healMount"></div></section>`; }
-function pageEloquence() { return head({ eyebrow: 'Системы · социальные сцены', title: 'Красноречие', lead: 'Как тебя слушают, зависит от того, как ты выглядишь. Бросок — d20, а одежда задаёт к нему бонус, духи и баня дают временный +1, а украшения — особые умения и бонус за полный комплект.', bg: 'assets/codex/history.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'eloquence') + `<section class="content"><div class="wrap" id="eloqMount"></div></section>`; }
+function pageEloquence() { return head({ eyebrow: 'Системы · социальные сцены', title: 'Красноречие', lead: 'Как тебя слушают, зависит от того, как ты выглядишь. Бросок — d20, а одежда задаёт к нему бонус, духи и баня дают временный +1. Одежда не по месту — помеха: богатым не верят в бедных кварталах, оборванцев не слушают среди знати.', bg: 'assets/codex/history.webp', crumbs: 'Классы и системы' }) + subnav(CLS_NAV, 'eloquence') + `<section class="content"><div class="wrap" id="eloqMount"></div></section>`; }
 /* ---------- Характеристики (кубы) ---------- */
 const STATS = [
   ['Боевые навыки', '⚔', 'Насколько хорошо персонаж сражается.', [
