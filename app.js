@@ -508,7 +508,9 @@ function mountBuilder() {
     $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', orcs: 'Орк', infernals: 'Инфернал', asuras: 'Асур' })[p.id] || p.name, st.p, p.emblem)).join('');
     $('#bOrigin').innerHTML = people().origins.map(o => chip('o', o.id, o.name, st.o)).join('');
     $('#bOriginNote').innerHTML = `${st.p === 'goblins' || st.p === 'orcs' || st.p === 'asuras' ? `<div class="slot-box" data-slot="${st.p === 'orcs' ? 'orc' : st.p === 'asuras' ? 'asura' : 'goblin'}" style="margin-bottom:12px"></div>` : ''}<strong>${origin().name}</strong><p>${origin().tagline} ${origin().culture.split('. ').slice(0, 2).join('. ')}.</p>`;
-    $('#bClass').innerHTML = M.classes.map(c => chip('c', c.id, c.name, st.c, c.emblem)).join('');
+    const noC = people().noClass || [];
+    if (noC.includes(st.c)) st.c = M.classes.find(c => !noC.includes(c.id)).id;
+    $('#bClass').innerHTML = M.classes.filter(c => !noC.includes(c.id)).map(c => chip('c', c.id, c.name, st.c, c.emblem)).join('');
     const chaos = origin().id === 'ice' ? 'ice' : 'fire', KS = M.kings.filter(k => k.chaos === chaos);
     if (isInf() && !KS.some(k => k.id === st.ik)) st.ik = KS[0].id;
     const KK = M.kings.find(k => k.id === st.ik);
@@ -1109,6 +1111,7 @@ function pagePeople(id) {
 ${p.id === 'goblins' ? '<img class="wide-art" src="assets/art/head-goblins.webp" alt="">' : p.id === 'orcs' ? '<img class="wide-art" src="assets/art/head-orcs.webp" alt="Орочья семья после смены в Ржавых кварталах">' : ''}${fnTop ? fnHTML : ''}<div class="prose" style="margin-bottom:30px">${p.about.map(t => `<p class="lead" style="font-size:18px">${t}</p>`).join('')}</div>
 ${p.origins.length > 1 ? `<div class="origin-tabs" id="oTabs" role="tablist">${p.origins.map((o, i) => `<button class="chip" role="tab" data-ot="${o.id}" aria-pressed="${i === 0}"><img src="${o.emblem}" alt="">${o.name}</button>`).join('')}</div>` : ''}
 <div id="oView" style="margin-top:20px"></div>
+${p.rules ? `<div class="sec-head" style="margin-top:56px"><div class="eyebrow">${p.name}</div><h2>Особые правила</h2></div><div class="grid2">${p.rules.map(([e, t, d]) => `<article class="panel"><div class="eyebrow">${e}</div><h3 style="margin:6px 0 8px">${t}</h3><p class="muted" style="margin:0">${d}</p></article>`).join('')}</div>` : ''}
 ${fnTop ? '' : fnHTML}
 <p style="margin-top:40px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#anketa">Создать персонажа</a><a class="btn ghost" href="#people-${next.id}">Следующий народ: ${next.name} →</a></p>
 </div></section>`;
@@ -1134,7 +1137,7 @@ function mountPeople(id) {
   let g = 'male', c = 'fighter';
   const show = oid => {
     const o = p.origins.find(x => x.id === oid) || p.origins[0];
-    const pics = []; for (const gg of ['male', 'female']) for (const cc of ['fighter', 'rogue', 'mage', 'shooter', 'engineer']) pics.push([gg, cc]);
+    const pics = []; for (const gg of ['male', 'female']) for (const cc of ['fighter', 'rogue', 'mage', 'shooter', 'engineer']) if (!(p.noClass || []).includes(cc)) pics.push([gg, cc]);
     const rk = RACE_KEY[p.id + '-' + o.id];
     $('#oView').innerHTML = `${rk ? `<figure class="race-banner"><img src="assets/races/race-${rk}.webp" alt="${p.name} · ${o.name}" loading="lazy"><figcaption><span class="eyebrow">${p.name}</span><b>${o.name}</b></figcaption></figure>` : ''}<div class="people-hero">
       <div class="reveal" style="display:grid;gap:18px">
