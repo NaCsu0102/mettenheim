@@ -27,7 +27,7 @@ const HUNGER_RULES = [
   ['Согласие', 'Питаться персонажем другого игрока можно только с его согласия вне игры.']
 ];
 const SPEND_ALL = [
-  ['Дар Дома', '1–2', 'Действие и частота — в карточке Дома. Особое умение вашего Короля — в карточке Дома. У каждого дара есть применение вне боя и в бою.'],
+  ['Дар Дома', '1–2', 'Открывается на II ступени ветви (25 Эссенции за всё время). Действие и частота — в карточке Дома. Особое умение вашего Короля — в карточке Дома. У каждого дара есть применение вне боя и в бою.'],
   ['Закрыть рану', '1', '[ДОП] Восстановить 1d4 ОЗ.'],
   ['Удержать личину', '1', '[ПАС] До конца ситуации удержать человеческий облик при Одичании. Голод при этом не снижается.'],
   ['Сделка', '+3', '[ПАС] Не тратит, а приносит 3 Эссенции — в момент, когда условия сделки выполнены. Сделку заключают и огненные, и ледяные.']
@@ -113,8 +113,8 @@ function pageHTML(part) {
   <article class="panel"><div class="eyebrow">Траты · все</div>${costTable(SPEND_ALL)}</article>
 </div>
 <div class="grid2" style="margin-top:18px">
-  <article class="panel inf-chaos fire"><div class="eyebrow">Траты · огненные</div>${costTable(SPEND_FIRE)}</article>
-  <article class="panel inf-chaos ice"><div class="eyebrow">Траты · ледяные</div>${costTable(SPEND_ICE)}</article>
+  <article class="panel inf-chaos fire"><div class="eyebrow">Траты · огненные · с I ступени ветви</div>${costTable(SPEND_FIRE)}</article>
+  <article class="panel inf-chaos ice"><div class="eyebrow">Траты · ледяные · с I ступени ветви</div>${costTable(SPEND_ICE)}</article>
 </div>
 <article class="panel" style="margin-top:18px"><div class="eyebrow">Магия сделок · огненные и ледяные</div><p>${DEALS.law}</p>
   <div class="grid2"><p><b>Огненные.</b> ${DEALS.fire}</p><p><b>Ледяные.</b> ${DEALS.ice}</p></div><p class="muted">${DEALS.report}</p>
