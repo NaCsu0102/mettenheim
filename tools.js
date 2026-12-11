@@ -171,31 +171,31 @@ const TALENTS = {
      Здесь задаются только бонусы к кубам и малый узел школы (+2 к резервуару). */
   'mage-0': [ // Стихии
     ['', '', { 'Магия': 1 }],
-    ['Чутьё стихий', 'Огонь, вода, воздух и земля откликаются на вас быстрее. Ступень Подмастерье: ещё 2 простых в пул. Резервуар +2.', { 'Магия': 1, 'Резервуар': 2 }],
+    ['Чутьё стихий', 'Огонь, вода, воздух и земля откликаются на вас быстрее. Ступень Подмастерье: ещё 1 простое в пул. Резервуар +2.', { 'Магия': 1, 'Резервуар': 2 }],
     ['', '', { 'Маг. защита': 1 }, []],
     ['', '', { 'Магия': 2 }]
   ],
   'mage-1': [ // Материи — материя и пространство
     ['', '', { 'Маг. защита': 1 }],
-    ['Чувство пространства', 'Вы чувствуете вес и расстояние, не глядя: где пустота за стеной, кто стоит за спиной. Ступень Подмастерье: ещё 2 простых в пул. Резервуар +2.', { 'Внимательность': 1, 'Резервуар': 2 }],
+    ['Чувство пространства', 'Вы чувствуете вес и расстояние, не глядя: где пустота за стеной, кто стоит за спиной. Ступень Подмастерье: ещё 1 простое в пул. Резервуар +2.', { 'Внимательность': 1, 'Резервуар': 2 }],
     ['', '', { 'Защита': 1 }, []],
     ['', '', { 'Маг. защита': 2 }]
   ],
   'mage-2': [ // Тени
     ['', '', { 'Самообладание': 1 }],
-    ['Шаг из темноты', 'Тени ближе, чем кажется. Ступень Подмастерье: ещё 2 простых в пул. Резервуар +2.', { 'Скрытность': 1, 'Резервуар': 2 }],
+    ['Шаг из темноты', 'Тени ближе, чем кажется. Ступень Подмастерье: ещё 1 простое в пул. Резервуар +2.', { 'Скрытность': 1, 'Резервуар': 2 }],
     ['', '', { 'Внимательность': 1 }, []],
     ['', '', { 'Самообладание': 2 }]
   ],
   'mage-3': [ // Крови — урон и исцеление
     ['', '', { 'Магия': 1 }],
-    ['Чужой пульс', 'Вы слышите, как бьётся сердце рядом, и чуете открытую рану. Ступень Подмастерье: ещё 2 простых в пул. Резервуар +2.', { 'Медицина': 1, 'Резервуар': 2 }],
+    ['Чужой пульс', 'Вы слышите, как бьётся сердце рядом, и чуете открытую рану. Ступень Подмастерье: ещё 1 простое в пул. Резервуар +2.', { 'Медицина': 1, 'Резервуар': 2 }],
     ['', '', { 'Магия': 1 }, []],
     ['', '', { 'Магия': 2 }]
   ],
   'mage-4': [ // Исцеления — маг-целитель
     ['', '', { 'Медицина': 1 }],
-    ['Тёплые руки', 'Вы чувствуете раны и болезнь на ощупь. Ступень Подмастерье: ещё 2 простых в пул. Резервуар +2.', { 'Медицина': 1, 'Резервуар': 2 }],
+    ['Тёплые руки', 'Вы чувствуете раны и болезнь на ощупь. Ступень Подмастерье: ещё 1 простое в пул. Резервуар +2.', { 'Медицина': 1, 'Резервуар': 2 }],
     ['', '', { 'Маг. защита': 1 }, []],
     ['', '', { 'Медицина': 2 }]
   ],
@@ -275,7 +275,7 @@ const TREE_RULES = [
   ['Порядок', 'Узел можно изучить, только если рядом уже есть изученный.'],
   ['Всё — плюсы к кубам', 'Каждый узел даёт бонус к кубу: малые и способности +1, вершины +2. Узлы мастерства дают +1 к Атаке определённым оружием, к Магии посохами или к Ремеслу и Добыче своего дела.'],
   ['Кап древа +6', 'Древо поднимает любой куб максимум до +6, вместе с бонусом к оружию: Атака +5 и «Атака · мечи» +2 дают с мечом +6, а не +7. Лишнее сгорает. До общего капа +10 добирают раса, предметы, еда, зелья и протезы.'],
-  ['Развилка', 'Ромб А|Б: выбери один из двух вариантов. Сменить выбор можно только вместе со сбросом узла — раз в сессию.'],
+  ['Развилка', 'Ромб А|Б: выбери один из двух вариантов. У мага развилка школы — Адепт: два средних заклинания из четырёх. Сменить выбор можно только вместе со сбросом узла — раз в сессию.'],
   ['Ресурс класса', 'Приёмы тратят ресурс класса: Боец — Закалку, Плут — Хитрость, Маг — кристаллы и резервуар (6 ячеек выдержки, древом до 10), Стрелок — Фокус, Инженер — Детали.'],
   ['Красноречие', 'Растёт от одежды и украшений. На древе его поднимает только один узел мастерства — «Подвешенный язык», +1.'],
   ['Вершины и школы', 'Не больше двух вершин и двух школ магии на персонажа.'],
@@ -284,12 +284,12 @@ const TREE_RULES = [
   ['Сброс', 'Раз в сессию можно забыть узлы и вернуть половину потраченного опыта.']
 ];
 
-// Ветви мага берут заклинания из M.spells: узел школы — все простые, развилка — одно среднее, вершина — сложное.
+// Ветви мага берут заклинания из M.spells: узел школы — простые, развилка — два средних, вершина — сложное.
 (M.spells || []).forEach((s, k) => {
   const t = TALENTS['mage-' + k]; if (!t) return;
   const nm = x => x.map(z => z[0]).join(', ');
   t[0] = ['Простые заклинания', `${s.school}. Ступень Ученик: возьми в пул 3 простых заклинания (1 ячейка) из списка: ${nm(s.simple)}. Если это первая школа мага — она становится своей: создавать можно только её заклинания. Подробно — на странице «Магия».`, t[0][2]];
-  t[2] = ['Развилка: среднее заклинание', `Ступень Адепт: одно из ${s.mid.length} средних заклинаний в пул (3 кристалла).`, t[2][2], s.mid.map(z => [z[0], 'Среднее (3 кристалла): ' + z[3]])];
+  t[2] = ['Развилка: среднее заклинание', `Ступень Адепт: два из ${s.mid.length} средних заклинаний в пул (3 кристалла). Отметь оба варианта.`, t[2][2], s.mid.map(z => [z[0], 'Среднее (3 кристалла): ' + z[3]])];
   t[3] = ['Вершина: сложное заклинание', 'Ступень Мастер: одно из двух сложных заклинаний в пул (5 кристаллов).', t[3][2], s.hard.map(z => [z[0], 'Сложное (5 кристаллов): ' + z[3]])];
 });
 
@@ -331,10 +331,12 @@ function buildWorld() {
   const jumps = [];
   return { nodes, links, jumps };
 }
+const FORK_PICKS = id => /^mage-\d-2$/.test(id) ? 2 : 1;
+const forkArr = (forks, id) => forks[id] == null ? [] : [].concat(forks[id]);
 window.MH_TREE_NAMES = (got, forks) => {
   const by = Object.fromEntries(buildWorld().nodes.map(n => [n.id, n])); forks = forks || {};
   return (got || []).map(id => by[id]).filter(n => n && n.type !== 'root' && n.type !== 'bridge')
-    .map(n => n.type === 'fork' && n.opts && forks[n.id] != null && n.opts[forks[n.id]] ? n.opts[forks[n.id]][0] : n.name);
+    .map(n => n.type === 'fork' && n.opts && forkArr(forks, n.id).some(i => n.opts[i]) ? forkArr(forks, n.id).filter(i => n.opts[i]).map(i => n.opts[i][0]).join(' + ') : n.name);
 };
 
 const Tree = {
@@ -350,13 +352,13 @@ const Tree = {
     // Путь хранится по стартовому направлению (класс из анкеты). Старт: центр + свой класс.
     const load = () => { got = new Set((MH.store.get('tree3:' + cid, ['core', cid]) || []).filter(id => byId[id])); got.add('core'); got.add(cid); sel = cid; forks = MH.store.get('tree3f:' + cid, {}) || {}; if (forks[cid] == null) forks[cid] = 0; };
     const save = () => { MH.store.set('tree3:' + cid, [...got]); Object.keys(forks).forEach(k => { if (!got.has(k)) delete forks[k]; }); MH.store.set('tree3f:' + cid, forks); };
-    const nodeName = n => n.type === 'fork' && forks[n.id] != null && n.opts ? n.opts[forks[n.id]][0] : n.name;
+    const nodeName = n => n.type === 'fork' && forks[n.id] != null && n.opts ? forkArr(forks, n.id).filter(i => n.opts[i]).map(i => n.opts[i][0]).join(' + ') : n.name;
     const classesOf = set => M.classes.filter(c => set.has(c.id)).map(c => c.id);
     const extraClasses = set => classesOf(set).filter(x => x !== cid).length;
     // картинки заклинаний мага: assets/spells/<школа>-m1…m4 (развилка) и -h1…h2 (вершина)
     const spellImg = (n, i) => { const m = /^mage-(\d)-(2|3)$/.exec(n.id), s = m && (M.spells || [])[+m[1]]; return s ? `<img class="tp-fork-ic" src="assets/spells/${s.art}-${m[2] === '2' ? 'm' : 'h'}${i + 1}.webp" alt="" loading="lazy" onerror="this.remove()">` : ''; };
     const GAP_OFF = GAPS.reduce((a, g, i) => (a.push((a[i - 1] || 0) + (i ? GAPS[i - 1].length : 0)), a), []);
-    const skillId = (n, opt) => { const gm = /^g(\d)-(\d)$/.exec(n.id); if (gm) return GAPS[+gm[1]] && GAPS[+gm[1]][+gm[2]] ? `mastery-${GAP_OFF[+gm[1]] + +gm[2] + 1}` : ''; const m = /^([a-z]+)-(\d)-(\d)$/.exec(n.id); if (!m) return ''; const j = +m[3]; const slot = j === 2 ? (n.opts ? '3' + 'abcd'[opt != null ? opt : (forks[n.id] != null ? forks[n.id] : 0)] : '3a') : String(j + 1 + (j === 3 ? 0 : 0)); return `skill-${m[1]}-${m[2]}-${j === 3 ? 4 : slot}`; };
+    const skillId = (n, opt) => { const gm = /^g(\d)-(\d)$/.exec(n.id); if (gm) return GAPS[+gm[1]] && GAPS[+gm[1]][+gm[2]] ? `mastery-${GAP_OFF[+gm[1]] + +gm[2] + 1}` : ''; const m = /^([a-z]+)-(\d)-(\d)$/.exec(n.id); if (!m) return ''; const j = +m[3]; const slot = j === 2 ? (n.opts ? '3' + 'abcd'[opt != null ? opt : (forks[n.id] != null ? forkArr(forks, n.id)[0] : 0)] : '3a') : String(j + 1 + (j === 3 ? 0 : 0)); return `skill-${m[1]}-${m[2]}-${j === 3 ? 4 : slot}`; };
     load();
     const R = { root: 44, ability: 24, upgrade: 30, minor: 15, fork: 19, school: 30, bridge: 11, gap: 17, core: 70 };
     const TYPE = { core: 'Центр древа', gap: 'Мастерство · оружие и ремесло', root: 'Класс', ability: 'Приём ветви', upgrade: 'Вершина ветви', minor: 'Малый узел', fork: 'Развилка · выбери одно', school: 'Школа магии', bridge: 'Перекрёсток' };
@@ -449,7 +451,7 @@ const Tree = {
         } else if (n.type === 'fork') {
           s += `<rect x="${n.x - r}" y="${n.y - r}" width="${r * 2}" height="${r * 2}" rx="4" transform="rotate(45 ${n.x} ${n.y})" fill="${on ? house : 'url(#tg1)'}" stroke="${ring}" stroke-width="2.5"/>`;
           if (on && forks[n.id] != null && ICON(skillId(n))) { const ir = r - 2; s += `<use href="#sy-${skillId(n)}" x="${n.x - ir}" y="${n.y - ir}" width="${ir * 2}" height="${ir * 2}" style="pointer-events:none"/>`; }
-          else s += `<text x="${n.x}" y="${n.y + 6}" text-anchor="middle" fill="${on ? '#1a130e' : '#b3a084'}" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="16" style="pointer-events:none">${on && forks[n.id] != null ? 'АБ'[forks[n.id]] : 'А|Б'}</text>`;
+          else s += `<text x="${n.x}" y="${n.y + 6}" text-anchor="middle" fill="${on ? '#1a130e' : '#b3a084'}" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="16" style="pointer-events:none">${on && forks[n.id] != null ? forkArr(forks, n.id).map(i => 'АБВГ'[i]).join('') : FORK_PICKS(n.id) > 1 ? '2' : 'А|Б'}</text>`;
         } else if (n.type === 'bridge') {
           s += `<rect x="${n.x - r}" y="${n.y - r}" width="${r * 2}" height="${r * 2}" transform="rotate(45 ${n.x} ${n.y})" fill="url(#tg1)" stroke="${ring}" stroke-width="2.5"/>`;
           if (on) s += `<circle cx="${n.x}" cy="${n.y}" r="5" fill="${hi}"/>`;
@@ -500,11 +502,11 @@ const Tree = {
         <p>${esc(cdat.text || '')}</p>${(cdat.cubes || []).length ? `<div class="tcc-cubes">${cdat.cubes.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}<a class="btn small ghost" href="#class-${cdat.id}">Подробнее о классе</a>`;
         cc.classList.remove('in'); void cc.offsetWidth; cc.classList.add('in'); q('.tcc-x', cc).onclick = () => { cc.hidden = true; }; } }
       q('#tPanel', el).innerHTML = `
-        <section class="tp-node">${ICON(skillId(n)) ? `<img class="tp-icon tp-skill" src="${ICON(skillId(n))}" alt="">` : n.branch && BRANCH_ICON[n.branch] ? `<img class="tp-icon" src="assets/art/${BRANCH_ICON[n.branch]}.webp" alt="">` : ''}<div class="eyebrow">${TYPE[n.type]}${n.branch ? ' · ' + esc(n.branch) : ''}</div><h3>${esc(nodeName(n))}</h3>
+        <section class="tp-node">${ICON(skillId(n)) ? `<img class="tp-icon tp-skill" src="${ICON(skillId(n))}" alt="">` : n.branch && BRANCH_ICON[n.branch] ? `<img class="tp-icon" src="assets/art/${BRANCH_ICON[n.branch]}.webp" alt="">` : ''}<div class="eyebrow">${n.type === 'fork' && FORK_PICKS(n.id) > 1 ? 'Развилка · выбери два' : TYPE[n.type]}${n.branch ? ' · ' + esc(n.branch) : ''}</div><h3>${esc(nodeName(n))}</h3>
           <div class="tp-tags"><span class="tag ${on || n.id === cid ? 'house' : 'stub'}">${why}</span>${n.type !== 'core' && cost(n) ? `<span class="tag">${cost(n)} опыта</span>` : ''}${bonusText(n) ? `<span class="tag house">${bonusText(n)}</span>` : ''}</div>
           ${over ? `<p class="note" style="font-size:13px">${st} упрётся в кап +${TREE_CAP}: часть бонуса сгорит.</p>` : ''}
           <p class="muted">${esc(n.desc)}</p>
-          ${n.opts ? `<div class="tp-fork">${n.opts.map(([on2, od], i) => `<button type="button" data-fork="${i}" aria-pressed="${forks[n.id] === i}"${!on && !can ? ' disabled' : ''}>${spellImg(n, i) || iconImg(skillId(n, i), 'tp-fork-ic')}<b>${'АБВГДЕЖЗ'[i]} · ${esc(on2)}</b><span>${esc(od)}</span></button>`).join('')}</div>` : ''}
+          ${n.opts ? `<div class="tp-fork">${n.opts.map(([on2, od], i) => `<button type="button" data-fork="${i}" aria-pressed="${forkArr(forks, n.id).includes(i)}"${!on && !can ? ' disabled' : ''}>${spellImg(n, i) || iconImg(skillId(n, i), 'tp-fork-ic')}<b>${'АБВГДЕЖЗ'[i]} · ${esc(on2)}</b><span>${esc(od)}</span></button>`).join('')}</div>` : ''}
           ${n.type === 'root' && n.id !== cid && !on ? `<button class="btn small ghost" id="tSwitch">Сделать стартовым</button>` : ''}
           ${n.type !== 'core' && n.id !== cid ? (on ? `<button class="btn small ghost" id="tDrop">${n.type === 'root' ? 'Выйти из класса' : 'Забыть узел'}</button>` : n.opts ? '' : `<button class="btn small" id="tTake" ${can ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'}>Изучить</button>`) : ''}
         </section>
@@ -522,7 +524,7 @@ const Tree = {
       const t = q('#tTake', el), d = q('#tDrop', el), w = q('#tSwitch', el);
       const nx = q('#tpNext', el); if (nx) nx.ontoggle = () => { nextOpen = nx.open; };
       if (t) t.onclick = () => take(sel);
-      qa('[data-fork]', el).forEach(b => b.onclick = () => { const i = +b.dataset.fork; if (got.has(sel)) { if (forks[sel] == null) { forks[sel] = i; save(); play('click'); draw(); } else if (forks[sel] !== i) alert('Развилку меняют только вместе со сбросом узла: сначала забудь его, потом выбери заново.'); } else if (canTake(sel)) { forks[sel] = i; take(sel); } });
+      qa('[data-fork]', el).forEach(b => b.onclick = () => { const i = +b.dataset.fork; if (got.has(sel)) { const cur = forkArr(forks, sel); if (cur.includes(i)) return; if (cur.length < FORK_PICKS(sel)) { forks[sel] = FORK_PICKS(sel) > 1 ? [...cur, i] : i; save(); play('click'); draw(); } else alert('Развилку меняют только вместе со сбросом узла: сначала забудь его, потом выбери заново.'); } else if (canTake(sel)) { forks[sel] = FORK_PICKS(sel) > 1 ? [i] : i; take(sel); } });
       if (d) d.onclick = () => { if (sel === cid || sel === 'core') return; got.delete(sel); got = connected(got); save(); draw(); };
       if (w) w.onclick = () => switchTo(n.id);
       q('#tReset2', el).onclick = reset;
