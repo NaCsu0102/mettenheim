@@ -420,7 +420,7 @@ th { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-tr
 .rel-cell { width: 100%; padding: 8px 4px; border: 1px solid transparent; background: none; font-family: var(--f-mono); font-size: 12px; }
 .rel-cell:hover { border-color: var(--brass); }
 .rel-cell[aria-pressed="true"] { border-color: var(--house); }
-.t-ally { color: #9fc48a; } .t-calm { color: var(--smoke); } .t-tense { color: var(--warn); } .t-foe { color: #e0705c; } .t-self { color: var(--ash); } .t-unknown { color: #8fa7c4; } .t-sym { color: #c9a3d6; }
+.t-ally { color: #9fc48a; } .t-calm { color: var(--smoke); } .t-tense { color: var(--warn); } .t-foe { color: #e0705c; } .t-self { color: var(--ash); } .t-unknown { color: #8fa7c4; } .t-sym { color: #c9a3d6; } .t-rev { color: #e3c77a; }
 .rel-why { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .rel-why details { padding: 12px 16px; }
 .rel-why summary { cursor: pointer; font-family: var(--f-display); font-size: 20px; color: var(--parch); }
