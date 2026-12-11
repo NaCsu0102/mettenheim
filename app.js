@@ -1088,6 +1088,8 @@ function pageRaces() {
 <div class="legend" style="margin-bottom:12px"><span class="t-ally">● союз</span><span class="t-calm">● терпимость</span><span class="t-tense">● напряжение</span><span class="t-foe">● вражда</span><span class="t-unknown">● неизвестность</span></div>
 <div class="panel rel" style="padding:8px 12px"><table><thead><tr><th></th>${R.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${R.rows.map(([who, ...cells], i) => `<tr><td>${who}</td>${cells.map(([t, l, d], j) => `<td>${t === 'self' ? `<span class="t-self mono" style="font-size:12px">${l}</span>` : `<button class="rel-cell t-${t}" data-rel="${i}-${j}" aria-pressed="false">${l}</button>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <div class="note" id="relOut" style="margin-top:14px">Выбери ячейку таблицы.</div>
+<div class="sec-head" style="margin-top:48px"><div class="eyebrow">Пояснения</div><h2>Почему так</h2><p>Как каждый народ относится к остальным — коротко, по строкам таблицы.</p></div>
+<div class="rel-why">${R.rows.map(([who, ...cells]) => `<details class="panel"><summary>${who}</summary><ul>${cells.map(([t, l, d], j) => t === 'self' ? '' : `<li><b>${R.cols[j]}</b> <span class="t-${t}">${l}</span><p>${d}</p></li>`).join('')}</ul></details>`).join('')}</div>
 </div></section>`;
 }
 function mountRaces() {
