@@ -102,7 +102,7 @@ const TALENTS = {
      Красноречие в древе качает только узел мастерства «Подвешенный язык». */
   /* ---------------- БОЕЦ · Закалка ---------------- */
   'fighter-0': [ // Сила
-    ['Сокрушение', 'Приём. [ОСН] 2 ОВ и 1 Закалка, до трёх раз за бой: удар оружием +1d6 урона, цель отброшена на 1 тайл — встречная Атлетичность против Атлетичности.', { 'Атлетичность': 1 }],
+    ['Сокрушение', 'Приём. [ОСН] 2 ОВ и 1 Закалка, два раза за бой: удар оружием +1d6 урона, цель отброшена на 1 тайл — встречная Атлетичность против Атлетичности.', { 'Атлетичность': 1 }],
     ['Закалка мышц', 'Тело привыкло к весу стали.', { 'Атака': 1 }],
     ['Развилка силы', 'Выберите, как работает Сокрушение.', { 'Атлетичность': 1 }, [
       ['Землетряс', '[ПАС] Сокрушение бьёт всех врагов в соседних тайлах: без +1d6, но каждый отброшен.'],
@@ -599,15 +599,15 @@ const WEAPONS = [
   { id: 'rapier', fam: 'sword', name: 'Рапира', kind: 'melee', note: 'Тонкий колющий клинок дуэлянта', dmg: 2, hands: 1, ap: true, extra: 'Точное: +1 к Атаке, в дуэли один на один ещё +1' },
   { id: 'broadsword', fam: 'sword', name: 'Палаш', kind: 'melee', note: 'Прямой тяжёлый клинок кавалерии', dmg: 4, hands: 1, ap: true, extra: 'Тяжёлое: нужна Атлетичность +2, иначе −1 к Атаке' },
   { id: 'canesword', fam: 'sword', name: 'Трость-шпага', kind: 'melee', note: 'Клинок спрятан в трости', dmg: 2, hands: 1, ap: true, extra: 'Точное: +1 к Атаке. В ножнах выглядит как обычная трость' },
-  { id: 'greatsword', fam: 'sword', name: 'Двуручный меч', kind: 'melee', note: 'Длинный клинок, держит дистанцию', dmg: 5, hands: 2, ap: true, extra: 'Парирование: +1 к Защите, пока меч в руках' },
-  { id: 'chainsword', fam: 'sword', name: 'Цепной меч', kind: 'melee', note: 'Паровой привод гонит зубья по кромке', dmg: 5, hands: 2, ap: true, extra: 'Громкий: слышно за 10 тайлов' },
+  { id: 'greatsword', fam: 'sword', name: 'Двуручный меч', kind: 'melee', note: 'Длинный клинок, держит дистанцию', dmg: 5, hands: 2, ap: true, extra: 'Тяжёлое двуручное: удар — 2 ОВ. Парирование: +1 к Защите, пока меч в руках' },
+  { id: 'chainsword', fam: 'sword', name: 'Цепной меч', kind: 'melee', note: 'Паровой привод гонит зубья по кромке', dmg: 5, hands: 2, ap: true, extra: 'Тяжёлое двуручное: удар — 2 ОВ. Громкий: слышно за 10 тайлов' },
   { id: 'dagger', fam: 'dagger', name: 'Кинжал', kind: 'melee', note: 'Короткий, легко спрятать', dmg: 2, hands: 1, ap: true, extra: 'Быстрое: вторая атака [ДОП] за 1 ресурс класса и 1 ОВ, раз за ход' },
   { id: 'stiletto', fam: 'dagger', name: 'Стилет', kind: 'melee', note: 'Узкое жало, ищет щели в броне', dmg: 2, hands: 1, ap: true, extra: 'Точное: +1 к Атаке' },
   { id: 'cleaver', fam: 'dagger', name: 'Тесак', kind: 'melee', note: 'Одноручный, рубящий', dmg: 3, hands: 1, ap: true },
   { id: 'axe', fam: 'blunt', name: 'Боевой топор', kind: 'melee', note: 'Одноручный, рубящий', dmg: 3, hands: 1, ap: true },
   { id: 'mace', fam: 'blunt', name: 'Булава', kind: 'melee', note: 'Дробит и мнёт доспех', dmg: 3, hands: 1, ap: true, extra: 'Дробящее: −1 к КБ цели' },
   { id: 'gauntlet', fam: 'blunt', name: 'Паровой кастет', kind: 'melee', note: 'Латная перчатка с поршнем', dmg: 3, hands: 1, ap: true, extra: 'Дробящее: −1 к КБ цели. Рука остаётся свободной для предметов' },
-  { id: 'hammer', fam: 'blunt', name: 'Паровой молот', kind: 'melee', note: 'Двуручный, дробящий', dmg: 5, hands: 2, ap: true, extra: 'Дробящее: −1 к КБ цели' },
+  { id: 'hammer', fam: 'blunt', name: 'Паровой молот', kind: 'melee', note: 'Двуручный, дробящий', dmg: 5, hands: 2, ap: true, extra: 'Тяжёлое двуручное: удар — 2 ОВ. Дробящее: −1 к КБ цели' },
   { id: 'spear', fam: 'polearm', name: 'Копьё', kind: 'melee', note: 'Древковое, колющее', dmg: 3, hands: 2, range: 2, ap: true },
   { id: 'halberd', fam: 'polearm', name: 'Алебарда', kind: 'melee', note: 'Топор, крюк и пика на одном древке', dmg: 4, hands: 2, range: 2, ap: true },
   { id: 'glaive', fam: 'polearm', name: 'Глефа', kind: 'melee', note: 'Длинный клинок на древке', dmg: 4, hands: 2, range: 2, ap: true },
@@ -635,10 +635,10 @@ const MODS = [
   // ---- I тир: холодное
   { id: 'wrap', t: 1, fam: MELEE, name: 'Кожаная обмотка', fx: { atk: 1 } },
   { id: 'pommel', t: 1, fam: ['sword', 'dagger'], name: 'Утяжелённое навершие', fx: { dmg: 1 }, minus: '−1 к Инициативе' },
-  { id: 'serrated', t: 1, fam: ['sword', 'dagger', 'blunt'], name: 'Зазубренная кромка', ab: ['Резня', 'ОСН', '1 ОВ, 2 раза за бой — гарантированно накладывает Кровотечение при успешной атаке.'] },
-  { id: 'poisongroove', t: 1, fam: ['dagger', 'sword'], name: 'Желобок для яда', ab: ['Отравленное лезвие', 'ОСН', '1 ОВ, 2 раза за бой — гарантированно накладывает Отравление при успешной атаке.'] },
+  { id: 'serrated', t: 1, fam: ['sword', 'dagger', 'blunt'], name: 'Зазубренная кромка', ab: ['Резня', 'ОСН', '1 ОВ, 2 раза за бой — успешная атака накладывает Кровотечение. Иммунитет 13 — устоять.'] },
+  { id: 'poisongroove', t: 1, fam: ['dagger', 'sword'], name: 'Желобок для яда', ab: ['Отравленное лезвие', 'ОСН', '1 ОВ, 2 раза за бой — успешная атака накладывает Отравление. Иммунитет 13 — устоять.'] },
   { id: 'temper', t: 1, fam: MELEE, name: 'Закалённая сталь', ab: ['Несгибаемый', 'ПАС', 'Оружие не ломается и не выбивается при критическом провале.'] },
-  { id: 'spikes', t: 1, fam: ['blunt'], name: 'Шипы', ab: ['Оглушение', 'ОСН', '1 ОВ, 2 раза за бой — при успешном попадании накладывает статус «Оглушён».'] },
+  { id: 'spikes', t: 1, fam: ['blunt'], name: 'Шипы', ab: ['Оглушение', 'ОСН', '1 ОВ, 2 раза за бой — успешное попадание накладывает статус «Оглушён». Иммунитет 13 — устоять.'] },
   // ---- I тир: дальнее
   { id: 'sight', t: 1, fam: RANGED, name: 'Мушка и целик', fx: { atk: 1 } },
   { id: 'rifling', t: 1, fam: ['pistol', 'long'], name: 'Нарезной ствол', fx: { range: 2 } },
@@ -797,7 +797,7 @@ const Forge = {
         ${row('Снаряд', w.ammo ? AMMO_CLASS[w.ammo] : 'нет — ближний бой')}
         ${w.ammo ? `<div class="ammo-pick" role="group" aria-label="Боеприпас">${AMMO.filter(a => a.cls === w.ammo).map(a => `<button type="button" data-ammo="${a.id}" aria-pressed="${r.ammo && r.ammo.id === a.id}">${a.name}</button>`).join('')}</div><p class="ammo-fx">${ammoFx(r.ammo)}</p>` : ''}
         ${w.extra ? `<p class="wextra">${w.extra}</p>` : ''}
-        <p class="muted" style="font-size:13px;margin:6px 0 0">Удар или выстрел — 1 ОВ. Способность оружия заменяет удар и стоит сколько указано. Реакции и пассивные способности ОВ не тратят.</p>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">Удар или выстрел — 1 ОВ, тяжёлым двуручным — 2 ОВ. Способность оружия заменяет удар и стоит сколько указано. Реакции и пассивные способности ОВ не тратят.</p>
         <div class="eyebrow" style="margin-top:16px">Способности</div>
         ${r.abs.length ? r.abs.map(m => `<div class="wab"><b>«${m.ab[0]}» [${m.ab[1]}]</b><span>${m.ab[2]}</span></div>`).join('') : '<p class="muted" style="font-size:14px">У оружия нет своих способностей — их дают особые улучшения в слотах.</p>'}
         ${r.minus.length ? `<div class="eyebrow" style="margin-top:14px">Недостатки</div>${r.minus.map(x => `<p class="minus" style="font-size:14px;margin:4px 0">${x}</p>`).join('')}` : ''}
