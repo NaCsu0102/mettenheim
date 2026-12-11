@@ -420,7 +420,7 @@ th { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-tr
 .rel-cell { width: 100%; padding: 8px 4px; border: 1px solid transparent; background: none; font-family: var(--f-mono); font-size: 12px; }
 .rel-cell:hover { border-color: var(--brass); }
 .rel-cell[aria-pressed="true"] { border-color: var(--house); }
-.t-ally { color: #9fc48a; } .t-calm { color: var(--smoke); } .t-tense { color: var(--warn); } .t-foe { color: #e0705c; } .t-self { color: var(--ash); }
+.t-ally { color: #9fc48a; } .t-calm { color: var(--smoke); } .t-tense { color: var(--warn); } .t-foe { color: #e0705c; } .t-self { color: var(--ash); } .t-unknown { color: #8fa7c4; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 12px; }
 
 /* вера */
