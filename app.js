@@ -522,7 +522,7 @@ function mountBuilder() {
     $('#bCurse').hidden = st.u !== 'curse';
     $('#bCurseKind').innerHTML = M.curses.map(x => chip('cu', x.id, x.name, st.cu, x.emblem)).join('');
     $('#bCurseImg').src = curse.emblem; $('#bCurseTitle').textContent = curse.name; $('#bCurseText').textContent = curse.text;
-    const uEmb = isAsura() ? 'assets/emblems/asura.webp' : isInf() ? 'assets/emblems/infernal.webp' : st.u === 'construct' ? 'assets/emblems/construct.webp' : st.u === 'curse' ? curse.emblem : '';
+    const uEmb = isAsura() ? 'assets/emblems/asura.webp' : isInf() ? origin().emblem : st.u === 'construct' ? 'assets/emblems/construct.webp' : st.u === 'curse' ? curse.emblem : '';
     const uName = isAsura() ? 'Асур · ' + origin().name : isInf() ? 'Инфернал · ' + origin().name + (KK ? ' · Дом ' + KK.gen : '') : st.u === 'construct' ? 'Конструкт' : st.u === 'curse' ? 'Проклятие · ' + curse.name : '';
     const list = M.backgrounds.filter(bgAllowed);
     $('#bBg').innerHTML = list.map(b => `<button type="button" class="bg-card" data-bg="${b.id}" aria-pressed="${b.id === st.bg}"><img src="${b.img}" alt="" loading="lazy"><span>${b.name}</span></button>`).join('');
