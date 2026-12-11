@@ -1102,12 +1102,14 @@ function mountRaces() {
 function pagePeople(id) {
   const p = M.peoples.find(x => x.id === id) || M.peoples[0];
   const idx = M.peoples.indexOf(p), next = M.peoples[(idx + 1) % M.peoples.length];
+  const fnTop = p.footnote && p.footnote.top;
+  const fnHTML = p.footnote ? `<aside class="note" style="${fnTop ? 'margin:0 0 30px' : 'margin-top:34px'}">${p.footnote.img ? `<img src="${p.footnote.img}" alt="" loading="lazy" style="width:100%;border-radius:6px;margin:0 0 14px;display:block">` : ''}<strong>${p.footnote.title}</strong>${p.footnote.text.map(t => `<p style="margin:8px 0 0">${t}</p>`).join('')}</aside>` : '';
   return head({ eyebrow: 'Расы Лимна', title: p.name, lead: p.short, bg: 'assets/codex/peoples.webp', crumbs: '<a href="#races">Расы</a>' }) + subnav(PEOPLE_NAV, 'people-' + p.id) + `
 <section class="content"><div class="wrap">
-${p.id === 'goblins' ? '<img class="wide-art" src="assets/art/head-goblins.webp" alt="">' : p.id === 'orcs' ? '<img class="wide-art" src="assets/art/head-orcs.webp" alt="Орочья семья после смены в Ржавых кварталах">' : ''}<div class="prose" style="margin-bottom:30px">${p.about.map(t => `<p class="lead" style="font-size:18px">${t}</p>`).join('')}</div>
+${p.id === 'goblins' ? '<img class="wide-art" src="assets/art/head-goblins.webp" alt="">' : p.id === 'orcs' ? '<img class="wide-art" src="assets/art/head-orcs.webp" alt="Орочья семья после смены в Ржавых кварталах">' : ''}${fnTop ? fnHTML : ''}<div class="prose" style="margin-bottom:30px">${p.about.map(t => `<p class="lead" style="font-size:18px">${t}</p>`).join('')}</div>
 ${p.origins.length > 1 ? `<div class="origin-tabs" id="oTabs" role="tablist">${p.origins.map((o, i) => `<button class="chip" role="tab" data-ot="${o.id}" aria-pressed="${i === 0}"><img src="${o.emblem}" alt="">${o.name}</button>`).join('')}</div>` : ''}
 <div id="oView" style="margin-top:20px"></div>
-${p.footnote ? `<aside class="note" style="margin-top:34px">${p.footnote.img ? `<img src="${p.footnote.img}" alt="" loading="lazy" style="width:100%;border-radius:6px;margin:0 0 14px;display:block">` : ''}<strong>${p.footnote.title}</strong>${p.footnote.text.map(t => `<p style="margin:8px 0 0">${t}</p>`).join('')}</aside>` : ''}
+${fnTop ? '' : fnHTML}
 <p style="margin-top:40px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#anketa">Создать персонажа</a><a class="btn ghost" href="#people-${next.id}">Следующий народ: ${next.name} →</a></p>
 </div></section>`;
 }
