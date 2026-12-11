@@ -611,7 +611,7 @@ const WEAPONS = [
   { id: 'spear', fam: 'polearm', name: 'Копьё', kind: 'melee', note: 'Древковое, колющее', dmg: 3, hands: 2, range: 2, ap: true },
   { id: 'halberd', fam: 'polearm', name: 'Алебарда', kind: 'melee', note: 'Топор, крюк и пика на одном древке', dmg: 4, hands: 2, range: 2, ap: true },
   { id: 'glaive', fam: 'polearm', name: 'Глефа', kind: 'melee', note: 'Длинный клинок на древке', dmg: 4, hands: 2, range: 2, ap: true },
-  { id: 'pistol', ammo: 'ball', fam: 'pistol', name: 'Капсюльный пистоль', kind: 'ranged', note: 'Однозарядный', dmg: 4, hands: 1, range: 3, extra: 'После выстрела — [ОСН] на перезарядку' },
+  { id: 'pistol', ammo: 'ball', fam: 'pistol', name: 'Капсюльный пистоль', kind: 'ranged', note: 'Двуствольный', dmg: 4, hands: 1, range: 3, extra: '2 выстрела до перезарядки, потом [ОСН] на перезарядку' },
   { id: 'pepperbox', ammo: 'ball', fam: 'pistol', name: 'Перечница', kind: 'ranged', note: 'Многоствольный пистоль', dmg: 2, hands: 1, range: 3, extra: '4 выстрела до перезарядки. Быстрое: второй выстрел [ДОП] за 1 ресурс класса и 1 ОВ, раз за ход' },
   { id: 'revolver', ammo: 'cart', fam: 'pistol', name: 'Револьвер', kind: 'ranged', note: 'Барабан на шесть зарядов', dmg: 3, hands: 1, range: 4, extra: '6 выстрелов до перезарядки' },
   { id: 'musket', ammo: 'ball', fam: 'long', name: 'Мушкет', kind: 'ranged', note: 'Гладкоствольный, дым и грохот', dmg: 5, hands: 2, range: 8, extra: 'После выстрела — [ОСН] на перезарядку' },
