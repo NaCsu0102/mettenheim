@@ -774,7 +774,7 @@ function pageFaith() {
 <div class="grid3" style="margin-top:18px">${P.currents.map(([e, n, d]) => `<article class="panel"><div class="eyebrow">${e}</div><h3 style="margin:6px 0 8px">${n}</h3><p class="muted">${d}</p></article>`).join('')}</div>
 <p class="note" style="margin-top:18px">${P.note}</p>
 
-<div class="sec-head" style="margin-top:70px"><div class="eyebrow">Вера Юга</div><h2>Культы Юга</h2><p>Юг живёт верой в предначертанность. У каждого великого Дома свой покровитель — древнее существо, которому служат жрецы и храмовые армии. Знать и духовенство здесь почти неотличимы.</p></div>
+<div class="sec-head" style="margin-top:70px"><div class="eyebrow">Вера Юга</div><h2>Культы Юга</h2><p>Юг живёт верой в предначертанность и почитает демонов. У каждого великого Дома свой покровитель — древний демон, которому служат жрецы и храмовые армии. Для южанина это не ересь, а вера отцов: демону молятся, приносят жертвы и заключают с ним договоры. Знать и духовенство здесь почти неотличимы.</p></div>
 <div class="grid3">${M.southCults.map(c => cultCard(c, 'Покровитель')).join('')}</div>
 
 <div class="sec-head" style="margin-top:56px"><div class="eyebrow">Вера Востока</div><h2>Культы Востока</h2><p>На Востоке богам не молятся — им платят. Каждый великий Дом держит свой обряд силы: железо, зверя или духов леса. Простые восточники в культы не посвящены, но знают их знаки и боятся их.</p></div>
