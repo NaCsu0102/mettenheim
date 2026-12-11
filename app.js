@@ -109,7 +109,7 @@ const BOOK = [
   ['Меттенхейм', [['city', 'История города и Люмерит', [['city', 'Город'], ['history', 'История города'], ['lumerite', 'Люмерит']]],
     ['houses', 'Дома и фракции', [['houses', 'Дома Меттенхейма'], ['rivalry', 'Красные и Жёлтые'], ['factions', 'Фракции, счёт и ступени']]],
     ['laws', 'Городская власть и законы']]],
-  ['Мировой кодекс', [['limn', 'Мифология Лимна', [['limn', 'Лимн и его боги'], ['world', 'История мира'], ['chronicle', 'Хроники'], ['faith', 'Вера'], ['map', 'Карта мира']]],
+  ['Мировой кодекс', [['limn', 'Мифология Лимна', [['limn', 'Лимн и его боги'], ['worlds', 'Миры, касающиеся Лимна'], ['world', 'История мира'], ['chronicle', 'Хроники'], ['faith', 'Вера'], ['map', 'Карта мира']]],
     ['noctorn', 'Нокторн', [['noctorn', 'Нокторн'], ['cursed', 'Проклятые'], ['deck', 'Безделицы']]],
     ['magic', 'Магия и заклинания'],
     ['inferno', 'Инферно', [['inferno', 'Мир Инферно'], ['infhouses', 'Дома Королей']]],
@@ -491,7 +491,7 @@ function mountBuilder() {
 
   const isInf = () => !!people().infernal;
   const isAsura = () => !!people().asura;
-  const bgAllowed = b => isInf() ? !!b.infernal : !b.infernal && (!b.only || b.only.includes(origin().id));
+  const bgAllowed = b => isAsura() ? !!b.asura : isInf() ? !!b.infernal : !b.infernal && !b.asura && (!b.only || b.only.includes(origin().id));
   function banner() {
     const H = M.houses[house];
     $('#aBannerImg').src = H.banner; $('#aBannerSide').textContent = house === 'dorn' ? 'КРАСНАЯ СТОРОНА' : 'ЖЁЛТАЯ СТОРОНА'; $('#aBannerName').textContent = H.name.toUpperCase();
@@ -502,7 +502,7 @@ function mountBuilder() {
   }
   function draw(swap) {
     if (!people().origins.some(o => o.id === st.o)) st.o = people().origins[0].id;
-    if (!bgAllowed(M.backgrounds.find(b => b.id === st.bg) || {})) st.bg = isInf() ? 'renegade' : 'military';
+    if (!bgAllowed(M.backgrounds.find(b => b.id === st.bg) || {})) st.bg = isAsura() ? 'awakened' : isInf() ? 'renegade' : 'military';
     if (isInf() || isAsura()) st.u = 'none';
     $('#bGender').innerHTML = chip('g', 'female', 'Женский', st.g) + chip('g', 'male', 'Мужской', st.g);
     $('#bPeople').innerHTML = M.peoples.map(p => chip('p', p.id, ({ humans: 'Человек', elves: 'Полуэльф', dwarves: 'Дворф', goblins: 'Гоблин', orcs: 'Орк', infernals: 'Инфернал', asuras: 'Асур' })[p.id] || p.name, st.p, p.emblem)).join('');
@@ -516,7 +516,7 @@ function mountBuilder() {
     const sealBox = $('#bSeal'), sealKey = isInf() ? chaos + st.ik : '';
     sealBox.hidden = !isInf();
     if (sealBox.dataset.key !== sealKey) { sealBox.dataset.key = sealKey; sealBox.innerHTML = isInf() ? sealsHTML(KS, KK, chaos) : ''; }
-    $('#bUnique').innerHTML = isAsura() ? `<div class="note" style="margin:0 0 12px"><strong>Асур уже уникален.</strong> Проклятие и Конструкт ему недоступны: проклятие не держится в материале.</div>` : isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><p class="muted">${KK ? `Печать: Дом ${KK.gen}. ` : ""}Сменить её можно выше, под происхождением.</p>` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
+    $('#bUnique').innerHTML = isAsura() ? `<div class="note" style="margin:0 0 12px"><strong>Асур уже уникален.</strong> Проклятие и Конструкт ему недоступны: проклятие не держится в материале. Предыстория — только Пробуждённый.</div>` : isInf() ? `<div class="note" style="margin:0 0 12px"><strong>Инфернал уже уникален.</strong> Проклятие и Конструкт ему недоступны, а предыстория — только Отступник или Шпион.</div><div class="slot-box" data-slot="infernal"></div><p class="muted">${KK ? `Печать: Дом ${KK.gen}. ` : ""}Сменить её можно выше, под происхождением.</p>` : chip('u', 'none', 'Нет', st.u) + chip('u', 'curse', 'Проклятие', st.u, 'assets/emblems/possessed.webp') + chip('u', 'construct', 'Конструкт', st.u, 'assets/emblems/construct.webp');
     $('#bUniqueNote').hidden = st.u !== 'construct';
     const curse = M.curses.find(x => x.id === st.cu) || M.curses[0];
     $('#bCurse').hidden = st.u !== 'curse';
@@ -906,8 +906,6 @@ function pageLimn() {
 <div class="${N.after.length > 1 ? 'grid2' : ''}">${N.after.map(([t, d]) => `<article class="panel"><h3 style="margin:0 0 8px;font-size:22px">${t}</h3><p class="muted" style="margin:0">${d}</p></article>`).join('')}</div>
 <article class="panel noct"><div class="eyebrow">Вечное проклятие</div><h2>Нокторн</h2>${N.noctorn.map(x => `<p>${x}</p>`).join('')}</article>
 <div class="grid2" style="margin-top:18px">${N.terms.map(([n, d]) => `<article class="panel"><h3 style="margin:0 0 8px;font-size:22px">${n}</h3><p class="muted" style="margin:0">${d}</p></article>`).join('')}</div>
-<div class="sec-head" style="margin-top:64px"><div class="eyebrow">Перекрёстки миров</div><h2>Миры, касающиеся Лимна</h2><p>Мироздание состоит из бесконечного числа миров, соединённых перекрёстками лей-линий. Вот ближайшие к Лимну.</p></div>
-<div class="ww">${(M.worldsFull || []).map(w => `<article class="panel ww-card t-${w.tone}"><div class="ww-head"><div class="eyebrow">${w.ep}</div><h3>${w.name}</h3>${w.quote ? `<p class="ww-quote">${w.quote}</p>` : ''}</div>${(Array.isArray(w.text) ? w.text : [w.text]).map(x => `<p class="ww-text">${x}</p>`).join('')}${w.rows.length ? `<div class="ww-rows">${w.rows.map(([k, v]) => `<div><span>${k}</span><p>${v}</p></div>`).join('')}</div>` : ''}${w.tiers ? `<div class="ww-tiers"><div class="ww-tiers-h">${w.tiersTitle || ''}</div>${w.tiers.map(([m, r, g], i) => `<div class="ww-tier" style="--g:${g};--i:${w.ladder ? i : 0}"><i></i><b>${m}</b><span>${r}</span></div>`).join('')}</div>` : ''}${w.more ? `<details class="ww-more"><summary><span>Тайны мира</span><em>${w.more.length}</em></summary>${w.more.map(([h, d]) => `<div><b>${h}</b><p>${d}</p></div>`).join('')}</details>` : ''}${w.link ? `<a class="btn small ghost" href="${w.link}">Подробнее</a>` : ''}</article>`).join('')}</div>
 <div class="sec-head" style="margin-top:64px"><div class="eyebrow">Старая вера</div><h2>Хранители Природы</h2></div>
 <div class="mg-intro"><div class="mg-lore">${L.intro.map(x => `<p>${x}</p>`).join('')}</div>
 <aside class="mg-facts"><div><b>Круговорот мира</b><span>${L.cycle}</span></div><div><span style="font-style:italic;color:var(--parch)">${L.quote}</span></div></aside></div>
@@ -917,6 +915,12 @@ function pageLimn() {
 <div class="sec-head" style="margin-top:44px"><div class="eyebrow">Первородные</div><h2>Семь Старых Богов</h2><p>Сегодня их чтят тайно: Совет Меттенхейма запретил Старую веру. Троединство пришло из Терры Валор и рассказывает о сотворении по-своему — <a href="#faith">см. «Вера»</a>.</p></div>
 <div class="og-list">${L.gods.map(([n, ep, d, rule, q]) => `<article class="panel og"><div class="og-h"><h3>${n}</h3><span>${ep}</span></div><p>${d}</p><p class="og-rule"><b>Отвечал за:</b> ${rule}</p><p class="og-q">${q}</p></article>`).join('')}</div>
 <p style="margin-top:26px"><a class="btn" href="#world">Дальше — летопись после прихода людей</a></p>
+</div></section>`;
+}
+function pageWorlds() {
+  return head({ eyebrow: 'Перекрёстки миров', title: 'Миры, касающиеся Лимна', lead: 'Мироздание состоит из бесконечного числа миров, соединённых перекрёстками лей-линий. Вот ближайшие к Лимну.' }) + `
+<section class="content"><div class="wrap">
+<div class="ww">${(M.worldsFull || []).map(w => `<article class="panel ww-card t-${w.tone}"><div class="ww-head"><div class="eyebrow">${w.ep}</div><h3>${w.name}</h3>${w.quote ? `<p class="ww-quote">${w.quote}</p>` : ''}</div>${(Array.isArray(w.text) ? w.text : [w.text]).map(x => `<p class="ww-text">${x}</p>`).join('')}${w.rows.length ? `<div class="ww-rows">${w.rows.map(([k, v]) => `<div><span>${k}</span><p>${v}</p></div>`).join('')}</div>` : ''}${w.tiers ? `<div class="ww-tiers"><div class="ww-tiers-h">${w.tiersTitle || ''}</div>${w.tiers.map(([m, r, g], i) => `<div class="ww-tier" style="--g:${g};--i:${w.ladder ? i : 0}"><i></i><b>${m}</b><span>${r}</span></div>`).join('')}</div>` : ''}${w.more ? `<details class="ww-more"><summary><span>Тайны мира</span><em>${w.more.length}</em></summary>${w.more.map(([h, d]) => `<div><b>${h}</b><p>${d}</p></div>`).join('')}</details>` : ''}${w.link ? `<a class="btn small ghost" href="${w.link}">Подробнее</a>` : ''}</article>`).join('')}</div>
 </div></section>`;
 }
 function pageWorld() {
@@ -1408,7 +1412,7 @@ const ROUTES = {
   inferno: [pageInferno], infhouses: [pageInfHouses],
   cabinet: [() => pageCabinet('player'), () => window.Cabinet.mount($('#cabMount'), 'player')], admin: [() => pageCabinet('admin'), () => window.Cabinet.mount($('#cabMount'), 'admin')],
   city: [pageCity], history: [pageHistory, mountChrono], houses: [pageHouses, () => { $$('[data-goto]').forEach(b => b.addEventListener('click', () => { const t = document.getElementById(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); $$('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick !== house) applyHouse(b.dataset.pick, true); })); setVars(); MH.onHouse(hcards); }],
-  lumerite: [pageLumerite], faith: [pageFaith], magic: [pageMagic], limn: [pageLimn], map: [pageMap, mountMap], world: [pageWorld], deck: [pageDeck, mountDeck],
+  lumerite: [pageLumerite], faith: [pageFaith], magic: [pageMagic], limn: [pageLimn], worlds: [pageWorlds], map: [pageMap, mountMap], world: [pageWorld], deck: [pageDeck, mountDeck],
   rules: [pageRules, mountRuleSearch], discord: [pageDiscord, mountRuleSearch], start: [pageStart], faq: [pageFaq], modlist: [pageLauncher, mountLauncher],
   races: [pageRaces, mountRaces], classes: [pageClasses, mountClasses], system: [pageSystem, mountSystem], eloquence: [pageEloquence, () => window.Eloquence.mount($('#eloqMount'))], healing: [pageHealing, () => window.Healing.mount($('#healMount'))],
   tree: [pageTree], forge: [pageForge, () => window.Forge.mount($('#forgeMount'))], armor: [pageArmor, () => window.Armor.mount($('#armorMount'))], craft: [pageCraft, () => window.Craft.mount($('#craftMount'))], gathering: [pageGathering, () => window.Gathering.mount($('#gatherMount'))], blueprints: [pageBlueprints, () => window.Blueprints.mount($('#bpMount'))], recycle: [pageRecycle, () => window.Recycler.mount($('#recycleMount'))], alchemy: [pageAlchemy, () => window.Alchemy.mount($('#alchMount'))], cooking: [pageCooking, () => window.Cooking.mount($('#cookMount'))], body: [pageBody, () => window.BodyLab.mount($('#bodyMount'))], curses: [pageCurses, () => window.CurseLab.mount($('#curseMount'))], cursed: [pageCursed], factions: [pageFactions, () => window.Factions.mount($('#factionMount'))], inventions: [pageInventions, () => window.Inventor.mount($('#invMount'))]
@@ -1454,7 +1458,7 @@ function bookify(view, chapter) {
 }
 let lastRoute = null;
 /* тяжёлые арты (предметы ~5 МБ, иконки ~2 МБ) грузятся только для страниц, где они нужны */
-const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'infhouses', 'races']);
+const LIGHT = new Set(['home', 'anketa', 'cabinet', 'admin', 'residents', 'launcher', 'laws', 'noctorn', 'chat', 'news', 'hero', 'glossary', 'chronicle', 'privacy', 'city', 'history', 'limn', 'worlds', 'map', 'houses', 'rivalry', 'lumerite', 'faith', 'world', 'rules', 'discord', 'start', 'faq', 'modlist', 'inferno', 'infhouses', 'races']);
 const ART_V = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?')[1] || '';
 let artP = null;
 const loadArt = () => artP || (artP = Promise.all(['items-art.js', 'icons-art.js'].map(f => new Promise((res, rej) => {
