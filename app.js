@@ -341,7 +341,7 @@ function pageAnketa() {
 
         <div class="ftitle"><span>04</span><div><small>АРХЕТИП</small><strong>Уникальность</strong></div></div>
         <div class="chips" id="bUnique"></div>
-        <div class="onote" id="bUniqueNote" hidden><strong>КОНСТРУКТ</strong><p>Конструкты — существа, чьё тело не может функционировать без поддержки. Ядро, каркас и детали держат их в живых: стоит батарее сесть или ядру остановиться — тело встанет. Внутри оболочки сохраняются личность, память и сознание прежнего существа.</p></div>
+        <div class="onote" id="bUniqueNote" hidden><strong>КОНСТРУКТ</strong><p>Конструкты — существа, чьё тело не может функционировать без поддержки. Ядро, каркас и детали держат их в живых: стоит батарее сесть или ядру остановиться — тело встанет. Внутри оболочки сохраняются личность, память и сознание прежнего существа. В бою котёл копит Давление: его тратят на Форсаж или стравливают паром, а на максимуме наступает Перегрев.</p></div>
         <div id="bCurse" hidden><div class="slot-box" data-slot="curse"></div><div class="onote curse"><strong>ПРОКЛЯТИЕ — НЕ ДАР</strong><p>${M.curseNote}</p></div><div class="chips" id="bCurseKind" style="margin-top:10px"></div><div class="bg-pick curse-pick"><img id="bCurseImg" alt=""><div><strong id="bCurseTitle"></strong><p id="bCurseText"></p></div></div></div>
 
         <div class="ftitle"><span>05</span><div><small>ХАРАКТЕР</small><strong>То, что делает его живым</strong></div></div>
